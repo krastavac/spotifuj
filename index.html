@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotifuj — slobodni radio</title>
+<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača i formu za slanje muzike. Crveno zaglavlje sa logoom (crveni krug sa tri vijugava talasa), vinilna ploča i podebljana tipografija.">
+<meta name="description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe4,#151312);--ink:light-dark(#151312,#f3efe4);--red:#e5322b;--muted:light-dark(#5d5750,#b3aca2);--line:light-dark(#d8d1c2,#38332f);--card:light-dark(#fffdf7,#201d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
+.logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
+.logo .mark{width:40px;height:40px;flex:none}
+.logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+nav a[aria-current]{background:#151312}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><g fill="none" stroke="#e5322b" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
+  <nav>
+    <a href="#radio">Radio</a><a href="#izvodjaci">Izvođači</a><a href="#zasto">Zašto</a><a href="#posalji">Pošalji muziku</a>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+#radio .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;padding-block:48px}
+@media(max-width:780px){#radio .hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:28px}}
+.disc{width:min(100%,460px);aspect-ratio:1;margin:auto;border-radius:50%;position:relative;
+  background:repeating-radial-gradient(circle,#1b1918 0 2px,#262321 2px 4px);box-shadow:0 20px 50px #0004}
+.disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--bg)}
+.label{position:absolute;inset:31%;border-radius:50%;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5% 4% 6.5%}
+.label .lmark{width:clamp(20px,3vw,30px);height:clamp(20px,3vw,30px);flex:none;display:block}
+.label small{font:600 clamp(9px,1.4vw,12px) Archivo;opacity:.85}
+.label b{font:400 clamp(11px,2vw,17px)/1.05 "Archivo Black";overflow-wrap:break-word;max-width:100%}
+.spin{animation:spin 6s linear infinite}.spin.paused{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.onair{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--red);font-size:14px}
+.onair i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.live .onair i{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
+#title{font-size:clamp(32px,5vw,52px);margin:12px 0 8px;overflow-wrap:anywhere}
+#artist{font-size:22px;font-weight:600;margin:0}
+#album{color:var(--muted);margin:4px 0 20px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+#play{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:16px 30px;font-weight:600;font-size:18px;min-height:56px;display:inline-flex;gap:10px;align-items:center}
+#play svg,.skip svg{width:20px;height:20px;fill:currentColor}
+.skip{background:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:12px 22px;font-weight:600;min-height:56px;display:inline-flex;gap:8px;align-items:center}
+.vol{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.vol input{accent-color:var(--red);width:120px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:24px 0 6px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--red)}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.credit a{font-weight:600}
+#msg{color:var(--red);font-size:14px;min-height:1.4em;margin-top:10px}
+</style>
+<main>
+<section class="view" id="radio">
+  <div class="wrap hero">
+    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fff"/><g fill="none" stroke="#e5322b" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
+    <div id="now">
+      <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
+      <h1 id="title">…</h1>
+      <p id="artist"></p>
+      <p id="album"></p>
+      <div class="controls">
+        <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
+        <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
+        <label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+      </div>
+      <div class="bar"><span id="prog"></span></div>
+      <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
+      <div class="credit" id="credit"></div>
+      <div id="msg" role="status"></div>
+    </div>
+  </div>
+
+<style>
+.next{border-top:1.5px solid var(--ink);padding-block:28px 56px}
+.next h2{font-size:28px;margin-bottom:16px}
+.next ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.next li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.next time{font-weight:600;color:var(--red)}
+.next .t{font-weight:600}.next .a{color:var(--muted)}
+.next .d{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:14px;margin-top:14px}
+</style>
+  <div class="wrap next">
+    <h2>Sledeće u tvojoj plejlisti</h2>
+    <ol id="queue"></ol>
+    <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcije Netlabels na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+  </div>
+</section>
+
+<style>
+.page{padding-block:48px 64px}
+.page h1{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
+.lead{font-size:19px;max-width:65ch;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.artist{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.artist h3{font-size:22px;margin-bottom:6px}
+.artist p{margin:4px 0;color:var(--muted);font-size:15px}
+.artist a{font-weight:600}
+</style>
+<section class="view" id="izvodjaci"><div class="wrap page">
+  <h1>Izvođači u tvojoj plejlisti</h1>
+  <p class="lead">Svi oni su svoju muziku pustili slobodnom, pod licencom CC BY, CC BY-SA ili CC0: smete da je slušate, delite i prerađujete, dok god navodite autora. Ako vam se nešto dopadne, idite direktno kod njih.</p>
+  <div class="grid" id="artists"></div>
+</div></section>
+
+<style>
+.manifest{max-width:70ch}
+.manifest p{font-size:18px}
+.manifest h2{font-size:26px;margin:36px 0 10px}
+.big{font-family:"Archivo Black";font-size:clamp(26px,4vw,40px);line-height:1.1;color:var(--red);margin:0 0 28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:28px 0}
+.facts div{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px}
+.facts b{display:block;font:400 34px/1 "Archivo Black";color:var(--red)}
+</style>
+<section class="view" id="zasto"><div class="wrap page manifest">
+  <h1>Zašto Spotifuj</h1>
+  <p class="big">Muzika bez posrednika. Autor odlučuje, slušalac sluša, niko između ne uzima kontrolu.</p>
+  <div class="facts">
+    <div><b>0</b>reklama</div>
+    <div><b>0</b>praćenja i kolačića</div>
+    <div><b>0</b>dinara zarade</div>
+    <div><b>100%</b>slobodne muzike</div>
+  </div>
+  <p>Današnji sistem muzike je napravljen tako da između onoga ko pravi i onoga ko sluša stoji niz posrednika: platforme, izdavači, organizacije koje u ime autora naplaćuju i raspodeljuju. Mali autori od toga često vide sitniš, a kontrolu nad sopstvenim delom predaju nekom drugom.</p>
+  <p>Postoji i drugi put. Copyleft licence omogućavaju autoru da sam kaže: ovo je slobodno, uzmite, slušajte, delite, prerađujte, samo recite od koga je i ostavite slobodnim i dalje. Bez ugovora, bez naplate, bez dozvole posrednika.</p>
+  <p>Spotifuj pušta samo takvu muziku. Ne zarađuje ništa i ne želi da zarađuje. Svaka pesma ima ime autora i link ka njemu, da biste podršku dali direktno onome ko je muziku napravio.</p>
+  <h2>Kako radi</h2>
+  <p>Nema servera koji strimuje. Sajt je obična stranica, a muzika se pušta direktno iz slobodnih arhiva poput Internet Archive-a. Svako dobija svoju nasumičnu plejlistu iz hiljada slobodnih izdanja. Kod je otvoren: uzmite ga i napravite svoj radio.</p>
+</div></section>
+
+<style>
+form{display:grid;gap:14px;max-width:640px}
+label.f{display:grid;gap:6px;font-weight:600}
+input[type=text],input[type=url],input[type=email],textarea,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+textarea{min-height:110px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--red);margin-top:2px;flex:none}
+.send{justify-self:start;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:600;min-height:48px}
+#out{display:none;max-width:640px;margin-top:20px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:18px}
+#out pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:10px 0}
+</style>
+<section class="view" id="posalji"><div class="wrap page">
+  <h1>Pošalji svoju muziku</h1>
+  <p class="lead">Primamo muziku pod slobodnom licencom (CC BY ili CC BY-SA). Pošaljite link ka pesmama, mi ih preslušamo i ubacimo u program.</p>
+  <form id="sub">
+    <label class="f">Ime izvođača <input type="text" id="sName" required></label>
+    <label class="f">Link ka muzici (Internet Archive, Bandcamp, sopstveni sajt…) <input type="url" id="sLink" required placeholder="https://"></label>
+    <label class="f">Licenca
+      <select id="sLic"><option>CC BY-SA 4.0</option><option>CC BY 4.0</option><option>Drugo (napišite u poruci)</option></select></label>
+    <label class="f">Vaš email <input type="email" id="sMail" required></label>
+    <label class="f">Poruka (žanr, grad, par reči o vama) <textarea id="sNote"></textarea></label>
+    <label class="chk"><input type="checkbox" id="sOk" required> Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom slobodnom licencom.</label>
+    <button class="send">Pripremi poruku</button>
+  </form>
+  <div id="out" role="status">
+    <b>Poruka je spremna.</b> Pošaljite je na <a id="toLink"></a>:
+    <pre id="mailTxt"></pre>
+  </div>
+</div></section>
+</main>
+
+<style>
+footer{background:var(--ink);color:var(--bg);padding-block:28px;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="wrap">
+  <span>Spotifuj — slobodni radio. Bez reklama, bez praćenja, bez posrednika.</span>
+  <span>Muzika: autori navedeni uz svaku pesmu, licenca CC BY-SA. Kod sajta je slobodan.</span>
+</div></footer>
+
+<audio id="audio" preload="none"></audio>
+<script src="playlist.js"></script>
+<script>
+{
+// ---- Podešavanja ----
+const CONTACT = "radio@spotifuj.rs";      // promenite u svoju adresu
+const COLLECTION = "netlabels";           // Internet Archive kolekcija iz koje se bira muzika
+const POOL_PAGES = 40;                    // bira se iz najslušanijih POOL_PAGES × 100 izdanja
+
+// Dozvoljene licence: CC BY, CC BY-SA i CC0 / javno dobro. Bez NC (nekomercijalno) i ND (bez prerada).
+const okLicense = u => {
+  u = String(u || "").toLowerCase();
+  if (/publicdomain/.test(u)) return true;
+  return /creativecommons\.org\/licenses\/by(-sa)?\//.test(u);
+};
+const licName = u => {
+  u = String(u || "").toLowerCase();
+  if (/publicdomain\/zero/.test(u)) return "CC0";
+  if (/publicdomain/.test(u)) return "Javno dobro";
+  const v = (u.match(/\/(\d\.\d)\//) || [])[1];
+  return (/by-sa/.test(u) ? "CC BY-SA" : "CC BY") + (v ? " " + v : "");
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#";
+const dl = t => `https://archive.org/download/${encodeURIComponent(t.item)}/${t.file.split("/").map(encodeURIComponent).join("/")}`;
+const page = t => `https://archive.org/details/${encodeURIComponent(t.item)}`;
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const m = Math.floor(s / 60), x = String(s % 60).padStart(2, "0"); return `${m}:${x}`; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = v => Array.isArray(v) ? v[0] : v;
+const secs = v => { v = String(v || ""); if (v.includes(":")) return v.split(":").reduce((a, n) => a * 60 + (+n || 0), 0); return +v || 0; };
+
+const audio = $("audio");
+let items = [];          // Internet Archive identifikatori koji još nisu ispitani
+let queue = [];          // pesme koje slede
+let heard = [];          // pesme koje su svirale (za stranicu Izvođači)
+let cur = null, playing = false, filling = null;
+
+// 1) Nasumičan skup izdanja iz kolekcije (jedna stranica od 100, nasumično izabrana)
+async function loadItems() {
+  const pageNo = 1 + Math.floor(Math.random() * POOL_PAGES);
+  const q = `collection:${COLLECTION} AND mediatype:audio AND (licenseurl:*by-sa* OR licenseurl:*licenses\\/by\\/* OR licenseurl:*publicdomain*)`;
+  const u = "https://archive.org/advancedsearch.php?" + new URLSearchParams({
+    q, "fl[]": "identifier", "sort[]": "downloads desc", rows: "100", page: String(pageNo), output: "json"
+  });
+  const r = await fetch(u);
+  if (!r.ok) throw new Error("pretraga " + r.status);
+  const d = await r.json();
+  items = shuffle((d.response?.docs || []).map(x => x.identifier).filter(Boolean));
+}
+
+// 2) Za jedno izdanje: proveri licencu i uzmi do 2 nasumične mp3 pesme
+async function tracksFrom(id) {
+  const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}`);
+  if (!r.ok) return [];
+  const d = await r.json();
+  const m = d.metadata || {};
+  const lic = pick(m.licenseurl);
+  if (!okLicense(lic)) return [];
+  const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original" && secs(f.length) >= 60 && secs(f.length) <= 1200);
+  const album = pick(m.title) || id;
+  const artist = pick(m.creator) || "Nepoznat izvođač";
+  return shuffle(files).slice(0, 2).map(f => ({
+    item: id, file: f.name, len: secs(f.length),
+    title: f.title || f.name.replace(/\.mp3$/i, "").replace(/^\d+[\s._-]*/, "").replace(/_/g, " "),
+    artist: f.artist || f.creator || artist, album,
+    license: licName(lic), licenseUrl: lic
+  }));
+}
+
+// Dopuni red dok ne bude bar 7 pesama
+function fill() {
+  if (filling) return filling;
+  filling = (async () => {
+    try {
+      if (!items.length) await loadItems();
+      let tries = 0;
+      while (queue.length < 7 && items.length && tries++ < 25) {
+        try { queue.push(...await tracksFrom(items.pop())); } catch (e) {}
+        if (!items.length && queue.length < 7) await loadItems();
+        drawQueue();
+      }
+    } catch (e) {
+      // Internet Archive pretraga ne radi: pusti rezervnu plejlistu iz playlist.js
+      if (!queue.length && window.TRACKS?.length) queue = shuffle(window.TRACKS.slice());
+    }
+    filling = null; drawQueue();
+  })();
+  return filling;
+}
+
+function show(t) {
+  $("title").textContent = t.title;
+  $("artist").textContent = t.artist;
+  $("album").textContent = "sa izdanja " + t.album;
+  $("labelTxt").textContent = t.artist;
+  $("tLen").textContent = fmt(t.len);
+  $("credit").innerHTML = `<span>Autor: <a href="${page(t)}" target="_blank" rel="noopener">${esc(t.artist)}</a></span>
+    <span>Licenca: <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></span>
+    <span><a href="${page(t)}" target="_blank" rel="noopener">Ceo album i preuzimanje →</a></span>`;
+  document.title = `${t.title} · ${t.artist} — Spotifuj`;
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
+}
+
+function drawQueue() {
+  $("queue").innerHTML = queue.slice(0, 6).map(t =>
+    `<li><time>${fmt(t.len)}</time><span><span class="t">${esc(t.title)}</span> <span class="a">· ${esc(t.artist)}</span></span><span class="d">${esc(t.license)}</span></li>`
+  ).join("") || `<li><span></span><span class="a">Biram muziku…</span><span></span></li>`;
+}
+
+function drawArtists() {
+  const by = new Map();
+  heard.forEach(t => { const v = by.get(t.artist) || { albums: new Map(), n: 0 }; v.n++; v.albums.set(t.item, t); by.set(t.artist, v); });
+  $("artists").innerHTML = [...by.keys()].sort((a, b) => a.localeCompare(b)).map(a => {
+    const v = by.get(a);
+    return `<div class="artist"><h3>${esc(a)}</h3><p>${v.n} ${v.n === 1 ? "pesma" : v.n < 5 ? "pesme" : "pesama"} odslušano</p>` +
+      [...v.albums.values()].map(t => `<p><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · ${esc(t.license)}</p>`).join("") + `</div>`;
+  }).join("") || `<p class="note">Pustite radio, a ovde će se pojaviti izvođači koje ste čuli.</p>`;
+}
+
+let failStreak = 0;
+async function next() {
+  if (!queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
+  if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proverite internet vezu."; return; }
+  cur = queue.shift(); show(cur); drawQueue(); fill();
+  audio.src = dl(cur);
+  try { await audio.play(); $("msg").textContent = ""; failStreak = 0; } catch (e) {}
+}
+
+function setUI() {
+  $("disc").classList.toggle("paused", !playing);
+  document.body.classList.toggle("live", playing);
+  $("playTxt").textContent = playing ? "Pauza" : "Pusti radio";
+  $("play").setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio");
+  $("playIcon").setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z");
+}
+
+$("play").addEventListener("click", () => {
+  playing = !playing; setUI();
+  if (!playing) return audio.pause();
+  if (cur && audio.src) audio.play().catch(() => {});
+  else { $("msg").textContent = "Biram muziku…"; next(); }
+});
+$("skip").addEventListener("click", () => { playing = true; setUI(); next(); });
+$("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
+audio.volume = 0.9;
+audio.addEventListener("playing", () => { if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
+audio.addEventListener("ended", () => { if (playing) next(); });
+audio.addEventListener("error", () => {
+  if (!playing || !cur) return;
+  if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proverite internet vezu."; return; }
+  $("msg").textContent = "Ova pesma ne može da se učita, prelazim na sledeću.";
+  setTimeout(next, 500);
+});
+audio.addEventListener("timeupdate", () => {
+  const len = audio.duration || cur?.len || 1;
+  $("tNow").textContent = fmt(audio.currentTime);
+  if (audio.duration) $("tLen").textContent = fmt(audio.duration);
+  $("prog").style.width = Math.min(100, audio.currentTime / len * 100) + "%";
+});
+
+// Pošalji muziku: pripremi poruku (statičan sajt nema gde da šalje formu).
+$("sub").addEventListener("submit", e => {
+  e.preventDefault();
+  const txt = `Izvođač: ${$("sName").value}\nLink: ${$("sLink").value}\nLicenca: ${$("sLic").value}\nEmail: ${$("sMail").value}\n\n${$("sNote").value}\n\nPotvrđujem da sam autor i vlasnik snimka i da muziku puštam pod navedenom slobodnom licencom.`;
+  $("mailTxt").textContent = txt;
+  const a = $("toLink");
+  a.textContent = CONTACT;
+  a.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Muzika za Spotifuj: " + $("sName").value)}&body=${encodeURIComponent(txt)}`;
+  $("out").style.display = "block";
+});
+
+// Navigacija preko #oznake
+function route() {
+  const id = (location.hash || "#radio").slice(1);
+  const v = document.getElementById(id)?.classList.contains("view") ? id : "radio";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v));
+  document.querySelectorAll("nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
+$("title").textContent = "Pritisnite „Pusti radio“";
+$("artist").textContent = "Slobodna muzika sa Internet Archive-a";
+drawQueue(); drawArtists(); setUI();
+fill();
+}
+</script>
+</body>
+</html>
