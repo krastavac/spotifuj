@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotifuj — slobodni radio</title>
-<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača i formu za slanje muzike. Crveno zaglavlje sa logoom (crveni krug sa tri vijugava talasa), vinilna ploča i podebljana tipografija.">
+<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (crveni krug sa tri vijugava talasa), vinilna ploča i podebljana tipografija.">
 <meta name="description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -120,6 +120,41 @@ nav a[aria-current]{background:#151312}
     <h2>Sledeće u tvojoj plejlisti</h2>
     <ol id="queue"></ol>
     <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcije Netlabels na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+  </div>
+<style>
+.chat{border-top:1.5px solid var(--ink);padding-block:28px 56px}
+.chat h2{font-size:28px;margin-bottom:8px}
+.chat .ask{font-size:18px;max-width:62ch;margin:0 0 20px}
+#msgs{display:grid;gap:10px;max-height:460px;overflow-y:auto;padding:4px 4px 4px 0;margin-bottom:18px;overscroll-behavior:contain}
+.msg{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+.msg header{all:unset;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:4px}
+.msg b{font-weight:600}.msg time{color:var(--muted);font-size:13px}
+.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg a{color:var(--red);font-weight:600}
+.empty{color:var(--muted)}
+#chatForm{display:grid;gap:10px;max-width:760px}
+#chatForm .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#chatForm input[type=text]{flex:1 1 200px}
+#chatForm textarea{min-height:90px;resize:vertical}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.now{background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:600;min-height:44px}
+#chatMsg{min-height:1.4em;font-size:14px;color:var(--red)}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+</style>
+  <div class="wrap chat" id="razgovor">
+    <h2>Razgovor slušalaca</h2>
+    <p class="ask">Pišite utiske, predlažite kako da unapredimo Spotifuj, recite koju ste dobru stvar iskopali.</p>
+    <div id="msgs" role="log" aria-live="polite"><p class="empty">Učitavam poruke…</p></div>
+    <form id="chatForm" autocomplete="off">
+      <div class="row">
+        <input type="text" id="cName" maxlength="30" placeholder="Nadimak (nije obavezan)" aria-label="Nadimak">
+        <button type="button" class="now" id="cNow">Ubaci pesmu koja svira</button>
+      </div>
+      <textarea id="cText" maxlength="500" required placeholder="Tvoja poruka…" aria-label="Poruka"></textarea>
+      <label class="hp" aria-hidden="true">Sajt <input type="text" id="cSite" tabindex="-1"></label>
+      <div class="row"><button class="send" id="cSend">Pošalji</button><span id="chatMsg" role="status"></span><span class="count" id="cCount">0/500</span></div>
+    </form>
+    <p class="note">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</p>
   </div>
 </section>
 
@@ -390,6 +425,82 @@ route();
 $("title").textContent = "Pritisnite „Pusti radio“";
 $("artist").textContent = "Slobodna muzika sa Internet Archive-a";
 drawQueue(); drawArtists(); setUI();
+// ---- Razgovor slušalaca ----
+const CHAT_API = "https://in.co.rs/spotifuj-chat/chat.php";
+let lastId = 0, chatBusy = false;
+const ago = ts => {
+  const s = Math.floor(Date.now() / 1000) - ts;
+  if (s < 60) return "upravo";
+  if (s < 3600) return `pre ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `pre ${Math.floor(s / 3600)} h`;
+  return new Date(ts * 1000).toLocaleDateString("sr-Latn", { day: "numeric", month: "short" });
+};
+function msgEl(m) {
+  const d = document.createElement("article");
+  d.className = "msg"; d.dataset.id = m.id; d.dataset.ts = m.ts;
+  const h = document.createElement("header");
+  const b = document.createElement("b"); b.textContent = m.name;
+  const t = document.createElement("time"); t.textContent = ago(m.ts);
+  h.append(b, t);
+  const p = document.createElement("p");
+  // tekst kao čist tekst, a linkove pretvaramo u <a> bez ubacivanja HTML-a
+  m.text.split(/(https?:\/\/[^\s<>"']+)/g).forEach((part, i) => {
+    if (i % 2) { const a = document.createElement("a"); a.href = part; a.textContent = part; a.target = "_blank"; a.rel = "noopener nofollow ugc"; p.append(a); }
+    else p.append(part);
+  });
+  d.append(h, p);
+  return d;
+}
+async function loadChat() {
+  if (chatBusy || document.hidden) return;
+  chatBusy = true;
+  try {
+    const r = await fetch(`${CHAT_API}?after=${lastId}`);
+    const d = await r.json();
+    const box = $("msgs");
+    if (!lastId) box.textContent = "";
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    (d.hidden || []).forEach(id => box.querySelector(`[data-id="${+id}"]`)?.remove());
+    (d.messages || []).forEach(m => { if (!box.querySelector(`[data-id="${+m.id}"]`)) box.append(msgEl(m)); lastId = Math.max(lastId, m.id); });
+    box.querySelectorAll(".msg").forEach(el => el.querySelector("time").textContent = ago(+el.dataset.ts));
+    if (!box.querySelector(".msg")) box.innerHTML = `<p class="empty">Još nema poruka. Budi prvi!</p>`;
+    else box.querySelector(".empty")?.remove();
+    if (atBottom || d.messages?.length) box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    if (!lastId) $("msgs").innerHTML = `<p class="empty">Razgovor trenutno ne može da se učita.</p>`;
+  }
+  chatBusy = false;
+}
+try { $("cName").value = localStorage.getItem("spotifujName") || ""; } catch (e) {}
+$("cText").addEventListener("input", () => { $("cCount").textContent = `${$("cText").value.length}/500`; });
+$("cNow").addEventListener("click", () => {
+  const t = cur || queue[0];
+  if (!t) { $("chatMsg").textContent = "Pustite radio, pa ubacite pesmu koja svira."; return; }
+  const line = `♪ ${t.title} · ${t.artist} ${page(t)}`;
+  const ta = $("cText"); ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + line; ta.focus();
+  ta.dispatchEvent(new Event("input"));
+});
+$("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("cSend"); if (btn.disabled) return;
+  btn.disabled = true; $("chatMsg").textContent = "Šaljem…";
+  try { localStorage.setItem("spotifujName", $("cName").value.trim()); } catch (e) {}
+  try {
+    const body = new URLSearchParams({ name: $("cName").value, text: $("cText").value, website: $("cSite").value });
+    const r = await fetch(CHAT_API, { method: "POST", body });
+    const d = await r.json();
+    if (!r.ok || d.error) { $("chatMsg").textContent = d.error || "Poruka nije poslata."; }
+    else {
+      $("cText").value = ""; $("cCount").textContent = "0/500"; $("chatMsg").textContent = "";
+      await loadChat();
+    }
+  } catch (err) { $("chatMsg").textContent = "Poruka nije poslata. Proverite internet vezu."; }
+  btn.disabled = false;
+});
+loadChat();
+setInterval(loadChat, 10000);
+document.addEventListener("visibilitychange", loadChat);
+
 fill();
 }
 </script>
