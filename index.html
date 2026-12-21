@@ -70,6 +70,8 @@ nav a[aria-current]{background:#151312}
 .onair i{width:10px;height:10px;border-radius:50%;background:var(--red)}
 .live .onair i{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
 #title{font-size:clamp(32px,5vw,52px);margin:12px 0 8px;overflow-wrap:anywhere}
+.credit:empty{display:none}
+#title.idle{font-size:clamp(24px,3.3vw,42px);white-space:nowrap;overflow-wrap:normal}
 #artist{font-size:22px;font-weight:600;margin:0}
 #album{color:var(--muted);margin:4px 0 20px}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
@@ -86,8 +88,9 @@ nav a[aria-current]{background:#151312}
 #msg{color:var(--red);font-size:14px;min-height:1.4em;margin-top:10px}
 .genres{margin:0 0 22px}
 .genres p{margin:0 0 8px;font-weight:600;font-size:14px;color:var(--muted)}
-.genres div{display:flex;flex-wrap:wrap;gap:8px}
-.genres button{background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;min-height:40px}
+.genres div{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.genres button{background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
+@media(max-width:600px){.genres div{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
 .genres button:hover{border-color:var(--ink)}
 .genres button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 </style>
@@ -97,7 +100,7 @@ nav a[aria-current]{background:#151312}
     <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fff"/><g fill="none" stroke="#e5322b" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
     <div id="now">
       <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
-      <h1 id="title">…</h1>
+      <h1 id="title" class="idle">…</h1>
       <p id="artist"></p>
       <p id="album"></p>
       <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div></div>
@@ -130,50 +133,52 @@ nav a[aria-current]{background:#151312}
   </div>
 <style>
 .chat{border-top:1.5px solid var(--ink);padding-block:28px 56px}
-.chat h2{font-size:28px;margin-bottom:8px}
-.chat .ask{font-size:18px;max-width:62ch;margin:0 0 20px}
-.cbox{max-width:820px;border:1.5px solid var(--ink);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
-.cbar{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
-.cbar .dot{width:9px;height:9px;border-radius:50%;background:#3ccf6a;flex:none}
-.cbar.off .dot{background:var(--red)}
-.cbar #cStatus{margin-left:auto;font-weight:400;opacity:.8;font-size:13px}
+.chat .head{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.chat h2{font-size:28px;margin:0}
+.chat .ask{font-size:18px;max-width:62ch;margin:6px 0 0}
+.cbox{border:1.5px solid var(--ink);border-radius:16px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.cbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--red);color:#fff;font-weight:600;font-size:15px}
+.cbar .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:blink 1.6s infinite}
+.cbar.off .dot{animation:none;opacity:.4}
+.cbar #cStatus{margin-left:auto;font-weight:600;font-size:13px;background:#0003;border-radius:999px;padding:3px 10px}
 .cwrap{position:relative}
-#msgs{height:min(440px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
-.day{align-self:center;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 12px;margin:4px 0}
-.msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;max-width:92%}
-.msg .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 15px "Archivo Black",sans-serif}
-.msg .bub{background:var(--bg);border-radius:4px 14px 14px 14px;padding:8px 14px 10px}
+#msgs{height:min(460px,62vh);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:repeating-radial-gradient(circle at 100% 0,transparent 0 22px,color-mix(in srgb,var(--line) 35%,transparent) 22px 23px)}
+.day{align-self:center;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;margin:2px 0}
+.msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;max-width:min(720px,88%)}
+.msg .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 15px "Archivo Black",sans-serif;box-shadow:0 0 0 2px var(--bg)}
+.msg .bub{background:var(--card);border:1.5px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 15px 11px}
 .msg header{all:unset;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:2px}
 .msg b{font-weight:600;font-size:15px}.msg time{color:var(--muted);font-size:12px}
-.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:16px}
 .msg a{color:var(--red);font-weight:600}
 .msg.me{align-self:flex-end;grid-template-columns:minmax(0,1fr)}
 .msg.me .av{display:none}
-.msg.me .bub{background:var(--red);color:#fff;border-radius:14px 4px 14px 14px}
-.msg.me time,.msg.me a{color:#fff}.msg.me time{opacity:.8}
-.msg.song .bub{border-left:4px solid var(--red)}
+.msg.me .bub{background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:16px 4px 16px 16px}
+.msg.me time{color:inherit;opacity:.7}.msg.me a{color:#ff8a84}
+.msg.song .bub{border-left:5px solid var(--red)}
 .empty{color:var(--muted);margin:auto;text-align:center;padding:20px}
 .empty button{margin-top:10px}
 #newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:40px}
 #newBtn.on{display:block}
-#chatForm{all:unset;display:grid;gap:8px;padding:12px 14px 14px;border-top:1.5px solid var(--line)}
-#chatForm .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#chatForm input[type=text]{flex:1 1 180px;min-height:44px;padding:10px 14px}
-#chatForm .line{display:flex;gap:8px;align-items:flex-end}
-#chatForm textarea{flex:1;min-height:48px;max-height:160px;resize:none;padding:12px 14px}
-#cSend{min-height:48px;padding:12px 22px;justify-self:auto}
+#chatForm{all:unset;display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto auto;gap:10px;align-items:end;padding:14px 16px;border-top:1.5px solid var(--ink);background:var(--card)}
+#chatForm .row,#chatForm .line{display:contents}
+#cName{grid-column:1;grid-row:1}#cText{grid-column:2;grid-row:1}#cNow{grid-column:3;grid-row:1}#cSend{grid-column:4;grid-row:1}
+#chatForm input[type=text]{min-height:48px;padding:10px 14px}
+#chatForm textarea{min-height:48px;max-height:160px;resize:none;padding:12px 14px}
+#cSend{min-height:48px;padding:12px 24px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.now{background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;min-height:44px;font-size:14px}
-.cfoot{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted)}
+.now{background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:600;min-height:48px;font-size:14px;white-space:nowrap}
+.cfoot{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted);margin-top:-2px}
 #chatMsg{color:var(--red);font-weight:600}
 #chatMsg:not(:empty)+.hint{display:none}
 @media(hover:none){.hint{display:none}}
 .count{margin-left:auto}
-@media(max-width:600px){.msg{max-width:100%}#cSend{padding:12px 16px}}
+@media(max-width:860px){#chatForm{grid-template-columns:minmax(0,1fr) auto}#cName{grid-column:1;grid-row:1}#cNow{grid-column:2;grid-row:1}#cText{grid-column:1;grid-row:2}#cSend{grid-column:2;grid-row:2}}
+@media(max-width:600px){.msg{max-width:100%}#msgs{padding:14px 12px}#cSend{padding:12px 16px}.now{padding:10px 12px}}
 </style>
   <div class="wrap chat" id="razgovor">
-    <h2>Razgovor slušalaca</h2>
-    <p class="ask">Pišite utiske, predlažite kako da unapredimo Spotifuj, recite koju ste dobru stvar iskopali.</p>
+    <div class="head"><div><h2>Razgovor slušalaca</h2>
+    <p class="ask">Pišite utiske, predlažite kako da unapredimo Spotifuj, recite koju ste dobru stvar iskopali.</p></div></div>
     <div class="cbox">
       <div class="cbar" id="cBar"><span class="dot"></span><span id="cTitle">Razgovor</span><span id="cStatus">povezujem…</span></div>
       <div class="cwrap">
@@ -183,7 +188,7 @@ nav a[aria-current]{background:#151312}
       <form id="chatForm" autocomplete="off">
         <div class="row">
           <input type="text" id="cName" maxlength="30" placeholder="Nadimak (nije obavezan)" aria-label="Nadimak">
-          <button type="button" class="now" id="cNow">♪ Ubaci pesmu koja svira</button>
+          <button type="button" class="now" id="cNow" title="Ubaci pesmu koja trenutno svira">♪ Pesma koja svira</button>
         </div>
         <div class="line">
           <textarea id="cText" maxlength="500" rows="1" required placeholder="Napiši poruku…" aria-label="Poruka"></textarea>
@@ -417,7 +422,7 @@ function fill() {
 }
 
 function show(t) {
-  $("title").textContent = t.title;
+  $("title").textContent = t.title; $("title").classList.remove("idle");
   $("artist").textContent = t.artist;
   $("album").textContent = "sa izdanja " + t.album;
   $("labelTxt").textContent = t.artist;
