@@ -11,7 +11,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita, plejer prelazi na sledeću.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Rezervna plejlista nema žanrove.
-- Isti izvođač nikad ne svira dvaput zaredom: druga pesma sa istog izdanja čeka dok između ne dođe neko drugi.
+- Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 
 ## Isprobavanje
 

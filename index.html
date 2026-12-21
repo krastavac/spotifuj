@@ -304,16 +304,21 @@ let genre = GENRES[0], gen = 0;   // gen raste pri promeni žanra, da stara pret
 const pages = {};        // koliko stranica od 100 izdanja ima svaki žanr (saznaje se pri prvoj pretrazi)
 try { genre = GENRES.find(g => g.id === localStorage.getItem("spotifujGenre")) || genre; } catch (e) {}
 
-// Dodaj pesme u red tako da isti izvođač nikad ne svira dvaput zaredom.
-// Pesma koja bi došla odmah posle istog izvođača čeka u "held" dok ne dođe neko drugi.
+// Dodaj pesme u red tako da između dve pesme istog izvođača uvek budu bar dve druge.
+// Pesma koja bi došla prerano čeka u "held" dok ne stignu drugi izvođači.
 const who = t => String(t?.artist || "").trim().toLowerCase();
-const lastArtist = () => who(queue.length ? queue[queue.length - 1] : cur);
+const key = t => who(t) + "|" + String(t.title).trim().toLowerCase();
+// izvođači poslednje dve pesme u redu (ili one koja upravo svira)
+const recent = () => [cur, ...queue].slice(-2).map(who);
 function enqueue(list) {
-  held.push(...list);
+  // ista pesma ponekad postoji u dva izdanja: ne puštaj je dvaput
+  const seen = new Set([cur, ...queue, ...held, ...heard].filter(Boolean).map(key));
+  list.forEach(t => { if (!seen.has(key(t))) { seen.add(key(t)); held.push(t); } });
   let moved = true;
   while (moved) {
     moved = false;
-    const i = held.findIndex(t => who(t) !== lastArtist());
+    const r = recent();
+    const i = held.findIndex(t => !r.includes(who(t)));
     if (i >= 0) { queue.push(held.splice(i, 1)[0]); moved = true; }
   }
 }
@@ -366,7 +371,7 @@ function fill() {
         if (my === gen && !items.length && queue.length < 7) await loadItems();
         if (my === gen) drawQueue();
       }
-      // Ako baš nijedan drugi izvođač nije stigao, pusti i ono što čeka: bolje i to nego tišina
+      // Ako nijedan drugi izvođač nije stigao, pusti i ono što čeka: bolje i to nego tišina
       if (my === gen && !queue.length && held.length) queue.push(held.shift());
     } catch (e) {
       // Internet Archive pretraga ne radi: pusti rezervnu plejlistu iz playlist.js
