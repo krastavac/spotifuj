@@ -10,6 +10,8 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - `logo.svg` je logo (crveni krug sa tri vijugava talasa); koristi se i kao ikonica u tabu pregledača.
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita, plejer prelazi na sledeću.
+- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Rezervna plejlista nema žanrove.
+- Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 
 ## Isprobavanje
 
@@ -36,6 +38,7 @@ Na vrhu skripte u `index.html`:
 - `CONTACT` — adresa na koju izvođači šalju muziku (sada je privremena `radio@spotifuj.rs`).
 - `COLLECTION` — Internet Archive kolekcija iz koje se bira muzika (sada `netlabels`).
 - `POOL_PAGES` — koliko najslušanijih izdanja ulazi u izbor (× 100).
+- `GENRES` — spisak žanrova i oznaka po kojima se traže.
 
 ## Objavljivanje na vašem domenu (besplatno)
 
