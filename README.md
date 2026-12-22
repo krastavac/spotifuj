@@ -14,6 +14,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Premotavanje namerno ne postoji.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
+- Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
 ## Isprobavanje
 

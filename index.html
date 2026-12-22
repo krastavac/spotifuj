@@ -559,6 +559,7 @@ async function loadItems() {
   if (!r.ok) throw new Error("pretraga " + r.status);
   const d = await r.json();
   pages[g.id] = Math.ceil((d.response?.numFound || 0) / 100) || 1;
+  if (g !== genre) return;   // žanr je promenjen dok je pretraga trajala
   items = shuffle((d.response?.docs || []).map(x => x.identifier).filter(Boolean));
 }
 
@@ -604,7 +605,8 @@ function fill() {
       // Internet Archive pretraga ne radi: pusti rezervnu plejlistu iz playlist.js
       if (my === gen && !queue.length && window.TRACKS?.length) { enqueue(shuffle(window.TRACKS.slice())); if (!queue.length) queue.push(held.shift()); }
     }
-    if (my === gen) drawQueue();
+    if (my !== gen) return fill();   // žanr je promenjen usput: ko čeka na red, neka sačeka novi
+    drawQueue();
   })();
   filling = p;
   // Tek ovde, kad je p sigurno dodeljen: ako je red već pun, funkcija gore se završi bez ijednog čekanja
@@ -779,8 +781,9 @@ function setGenre(id) {
   try { localStorage.setItem("spotifujGenre", g.id); } catch (e) {}
   items = []; queue = []; held = []; filling = null;
   drawGenres(); drawQueue();
-  // Ako radio svira, odmah pređi na novi žanr; inače samo pripremi novi red
-  if (playing) next(); else fill();
+  // Pesma koja je počela ide do kraja, a novi žanr kreće od sledeće
+  if (cur && !audio.ended) $("msg").textContent = "Od sledeće pesme: " + (g.q ? g.name : "svi žanrovi");
+  fill();
 }
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
