@@ -126,7 +126,11 @@ header :focus-visible{outline-color:var(--on-accent)}
 @media(hover:hover){#play:hover{background:var(--accent);color:var(--on-accent)}.skip:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
 .vol{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:14px}
 .vol input{accent-color:var(--accent);width:120px}
-.bar{height:6px;background:var(--border);border-radius:3px;margin:24px 0 6px;overflow:hidden}
+.seek{position:relative;margin:12px 0 -6px;padding:12px 0;cursor:pointer;touch-action:pan-y}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;transition:background-color .2s var(--ease)}
+.seek:hover .bar{background:var(--text-muted)}
+#noSeek{position:absolute;bottom:calc(100% - 4px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
+#noSeek.on{opacity:1;visibility:visible;transform:none}
 .bar span{display:block;height:100%;width:0;background:var(--accent)}
 .times{display:flex;justify-content:space-between;color:var(--text-muted);font-size:13px}
 .credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--text-primary);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -147,7 +151,7 @@ header :focus-visible{outline-color:var(--on-accent)}
 @media(min-width:781px) and (max-height:900px){
   #title:not(.idle){font-size:clamp(28px,min(4.6vw,5.2vh),44px);margin-block:8px 4px}
   #album{margin-bottom:14px}#play,.skip{min-height:48px;padding-block:10px}
-  .bar{margin-top:16px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
+  .seek{margin-top:4px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
   .genres :is(button,select){min-height:40px}
 }
 </style>
@@ -165,7 +169,7 @@ header :focus-visible{outline-color:var(--on-accent)}
         <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
         <label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label>
       </div>
-      <div class="bar"><span id="prog"></span></div>
+      <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
       <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
       <div class="credit" id="credit"></div>
       <div id="msg" role="status"></div>
@@ -581,14 +585,95 @@ function drawArtists() {
   }).join("") || `<p class="note">Pusti radio, a ovde će se pojaviti izvođači koje čuješ.</p>`;
 }
 
+// Učitavanje pesme. Kad se <audio> prepusti adresa sa Internet Archive-a, u Chrome-u ume da ostane na 0:00 iako podaci stižu,
+// zato sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource). Gde to ne može, plejer dobija običnu adresu.
+const AHEAD = 180, BEHIND = 10;   // koliko sekundi pesme se čuva unapred i unazad
+const canStream = !!window.MediaSource?.isTypeSupported("audio/mpeg");
+let stream = null;                // preuzimanje pesme koja svira
+function load(t) {
+  stream?.abort(); stream = null;
+  if (!canStream) { audio.src = dl(t); return; }
+  const ctl = stream = new AbortController(), ms = new MediaSource(), url = URL.createObjectURL(ms);
+  ms.addEventListener("sourceopen", () => { URL.revokeObjectURL(url); feed(t, ms, ctl); }, { once: true });
+  audio.src = url;
+}
+function loadPlain() {
+  stream?.abort(); stream = null;
+  audio.src = dl(cur); lastPos = 0;
+  if (playing) audio.play().catch(() => {});
+}
+async function feed(t, ms, ctl) {
+  const { signal } = ctl;
+  const pause = s => new Promise(r => setTimeout(r, s * 1000));
+  let got = 0, fails = 0;
+  try {
+    const sb = ms.addSourceBuffer("audio/mpeg");
+    const run = f => new Promise((ok, no) => { sb.onupdateend = ok; sb.onerror = no; f(); });
+    if (t.len) ms.duration = t.len;
+    for (;;) {
+      try {
+        // Posle prekida veze nastavi od bajta do kog se stiglo
+        const r = await fetch(dl(t), { signal, headers: got ? { Range: `bytes=${got}-` } : {} });
+        if (r.status !== (got ? 206 : 200)) throw new Error("mp3 " + r.status);
+        const body = r.body.getReader();
+        for (;;) {
+          const { done, value } = await body.read();
+          if (done) break;
+          await run(() => sb.appendBuffer(value));
+          got += value.length; fails = 0;
+          while (!signal.aborted && sb.buffered.length && sb.buffered.end(sb.buffered.length - 1) - audio.currentTime > AHEAD) await pause(1);
+          if (signal.aborted) return;
+          if (sb.buffered.length && audio.currentTime - sb.buffered.start(0) > BEHIND * 3) await run(() => sb.remove(0, audio.currentTime - BEHIND));
+        }
+        break;
+      } catch (e) {
+        if (signal.aborted) return;
+        if (!got || ms.readyState !== "open" || ++fails > 5) throw e;
+        await pause(fails);
+      }
+    }
+    if (!signal.aborted && ms.readyState === "open") ms.endOfStream();
+  } catch (e) {
+    if (stream === ctl) loadPlain();
+  }
+}
+
 let failStreak = 0;
 async function next() {
   if (!queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
   if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   cur = queue.shift(); enqueue([]); show(cur); drawQueue(); fill();
-  audio.src = dl(cur);
-  try { await audio.play(); $("msg").textContent = ""; failStreak = 0; } catch (e) {}
+  load(cur); waited = 0; lastPos = 0;
+  $("msg").textContent = "Učitavam pesmu…";
+  try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
+  catch (e) { if (e.name === "NotAllowedError") { playing = false; setUI(); $("msg").textContent = ""; } }  // pregledač traži klik
 }
+
+// Pesma koja STALL_SECONDS ne mrdne se preskače. Posle MAX_SKIPS preskočenih zaredom spora je veza, a ne pesma:
+// sledeća dobija PATIENT_SECONDS da se učita, a ako ni to ne pomogne, radio staje umesto da preskače u nedogled.
+const STALL_SECONDS = 10, MAX_SKIPS = 3, PATIENT_SECONDS = 45;
+let waited = 0, lastPos = 0, stalls = 0, lastTick = Date.now();
+setInterval(() => {
+  const gap = Math.min(5, (Date.now() - lastTick) / 1000);  // posle spavanja računara ne računaj celu pauzu kao zastoj
+  lastTick = Date.now();
+  if (!playing || !cur || audio.paused || audio.ended || audio.error) { waited = 0; return; }
+  if (audio.currentTime !== lastPos) {
+    lastPos = audio.currentTime;
+    if (waited >= 3) $("msg").textContent = "";
+    waited = 0;
+    if (lastPos > STALL_SECONDS) stalls = 0;
+    return;
+  }
+  waited += gap;
+  const patient = stalls >= MAX_SKIPS;
+  if (waited >= 3) $("msg").textContent = patient ? "Veza sa arhivom je spora, čekam da se pesma učita…" : "Učitavam pesmu…";
+  if (waited < (patient ? PATIENT_SECONDS : STALL_SECONDS)) return;
+  waited = 0;
+  if (patient) {
+    stalls = 0; playing = false; audio.pause(); setUI();
+    $("msg").textContent = "Veza sa arhivom je trenutno prespora. Pritisni „Pusti radio“ da probaš ponovo.";
+  } else { stalls++; next(); }
+}, 1000);
 
 // Mali plejer pri dnu: vidi se kad je pesma izabrana, a glavna dugmad nisu na ekranu (i na drugim stranicama)
 let mainVisible = true;
@@ -638,10 +723,11 @@ function setGenre(id) {
 }
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
-audio.addEventListener("playing", () => { if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
+audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
   if (!playing || !cur) return;
+  if (stream) return loadPlain();
   if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   $("msg").textContent = "Ova pesma ne može da se učita, prelazim na sledeću.";
   setTimeout(next, 500);
@@ -652,6 +738,18 @@ audio.addEventListener("timeupdate", () => {
   if (audio.duration) $("tLen").textContent = fmt(audio.duration);
   const done = Math.min(1, audio.currentTime / len);
   $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
+});
+
+// Premotavanje namerno ne postoji: na pokušaj iskoči poruka iznad mesta gde je kliknuto
+let noSeekTimer;
+$("seek").addEventListener("pointerdown", e => {
+  if (!cur) return;
+  const tip = $("noSeek"), box = $("seek").getBoundingClientRect();
+  tip.textContent = "Premotavanja nema, i to namerno. Ove pesme su pravljene da se čuju cele :D";
+  tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, e.clientX - box.left - tip.offsetWidth / 2)) + "px";
+  tip.classList.add("on");
+  clearTimeout(noSeekTimer);
+  noSeekTimer = setTimeout(() => tip.classList.remove("on"), 4000);
 });
 
 // Pošalji muziku: poruku šalje muzika.php na serveru, koji jedini zna adresu primaoca
