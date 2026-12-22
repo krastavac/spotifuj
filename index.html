@@ -54,9 +54,11 @@ header{background:var(--accent);color:var(--on-accent)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
 .logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
 .logo .mark{width:40px;height:40px;flex:none;transition:scale .35s var(--ease),rotate .35s var(--ease)}
-/* Talas je za jedan period duži nego što se vidi; crtica (dasharray) drži vidljivi deo na mestu dok putanja klizi. */
-.logo path{stroke-dasharray:var(--arcs) 99;animation:wave 5s linear infinite}
-@keyframes wave{from{transform:translateX(calc(-1*var(--period)));stroke-dashoffset:-2}to{transform:none;stroke-dashoffset:0}}
+/* Talas je za jedan period duži nego što se vidi; crtica (dasharray) drži vidljivi deo na mestu dok putanja klizi.
+   Animira se promenljiva, a ne sam transform, jer bi pregledač inače talase crtao kao mutnu sličicu. */
+@property --shift{syntax:"<number>";inherits:false;initial-value:0}
+.logo path{stroke-dasharray:var(--arcs) 99;stroke-dashoffset:calc(-2*var(--shift));transform:translateX(calc(-1*var(--shift)*var(--period)));animation:wave 5s linear infinite}
+@keyframes wave{from{--shift:1}to{--shift:0}}
 @media (prefers-reduced-motion:no-preference){
   @media (hover:hover){.logo:hover .mark{scale:1.1;rotate:-8deg}}
   .logo:focus-visible .mark{scale:1.1;rotate:-8deg}
