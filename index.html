@@ -613,8 +613,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(32px,6
 #rewind:hover{background:var(--accent-deep)}
 footer :focus-visible{outline-color:var(--text-primary)}
 .outro p{margin:0;max-width:52ch;font-size:15px;line-height:1.55;color:var(--text-muted);text-wrap:pretty}
-.by-line{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:600;font-size:18px;text-decoration-color:var(--accent);text-decoration-thickness:2px}
-.by-line:hover{text-decoration-color:currentColor}.by-line:active{text-decoration-thickness:3px}
+.by-line{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:14px;color:var(--text-muted);text-decoration-color:transparent}
+footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-color:var(--accent)}
 .peek{display:block;align-self:end;justify-self:center;width:min(100%,460px)}
 .peek text{font:400 20.5px "Archivo Black",Archivo,sans-serif;letter-spacing:-.02em;fill:#151312}
 .peek .hub{transform:rotate(var(--turn));transform-box:view-box;animation:roll 5s linear infinite paused}
@@ -628,7 +628,7 @@ footer :focus-visible{outline-color:var(--text-primary)}
     <h2>Kraj trake.</h2>
     <button type="button" id="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L3 12zM21 5v14l-9-7z"/></svg>Premotaj na početak</button>
     <p>Bez reklama, bez praćenja, bez posrednika. Autor i licenca (CC BY, CC BY-SA ili CC0) pišu uz svaku pesmu, a kod sajta je slobodan.</p>
-    <a class="by-line" href="https://dam-dam.net" target="_blank" rel="noopener">by dam-dam.net</a>
+    <a class="by-line" href="https://dam-dam.net" target="_blank" rel="noopener">by daM daM!</a>
   </div>
   <svg class="peek" viewBox="0 0 460 232" role="img" aria-label="Kaseta sa natpisom: Slobodna muzika za slobodne ljude!">
     <rect width="460" height="300" rx="44" fill="#fffdf7"/>
