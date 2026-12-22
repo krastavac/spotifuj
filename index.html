@@ -174,6 +174,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .smenu:popover-open{animation:swap .24s var(--ease)}
 .smenu h2{font-size:20px}
 .smenu>p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:var(--text-muted);overflow-wrap:anywhere}
+.smenu>#smMsg{margin:12px 0 0;font-weight:600;color:var(--accent-text)}#smMsg:empty{display:none}
 .smenu ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 .smenu li a{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--border);font-weight:600;text-decoration:none}
 .smenu li a:hover{border-color:var(--accent)}
@@ -833,6 +834,7 @@ html:has(#dark.on){overflow:hidden}
   <p id="smSong"></p>
   <ul id="smLinks"></ul>
   <div class="copy"><input type="text" id="smUrl" readonly aria-label="Link ka pesmi"><button type="button" id="smCopy">Kopiraj</button></div>
+  <p id="smMsg" role="status"></p>
 </div>
 
 <script>
@@ -1404,11 +1406,14 @@ new MutationObserver(() => { $("dMsg").textContent = $("msg").textContent; }).ob
 
 // Deljenje: na telefonu sistemski meni sa svim aplikacijama, na računaru naš mali meni
 const touch = matchMedia("(hover:none) and (pointer:coarse)");
+// Signal nema link sa već upisanom porukom. Ova adresa samo otvara njegov prozor na računaru, a pesma se pre toga kopira.
+const SIGNAL = "sgnl://show-window";
 const SHARE_TO = [
   ["Gmail", (u, txt) => `https://mail.google.com/mail/?view=cm&fs=1&su=${txt}&body=${txt}%0A${u}`],
   ["Mejl program", (u, txt) => `mailto:?subject=${txt}&body=${txt}%0D%0A${u}`],
   ["WhatsApp", (u, txt) => `https://wa.me/?text=${txt}%0A${u}`],
   ["Viber", (u, txt) => `viber://forward?text=${txt}%20${u}`],
+  ["Signal", () => SIGNAL],
   ["Telegram", (u, txt) => `https://t.me/share/url?url=${u}&text=${txt}`],
   ["Facebook", u => `https://www.facebook.com/sharer/sharer.php?u=${u}`],
   ["X", (u, txt) => `https://x.com/intent/post?text=${txt}&url=${u}`]
@@ -1423,13 +1428,16 @@ async function shareSong(t, btn) {
   // Viber prima najviše 200 znakova, pa se dugačak naziv skraćuje da link ostane ceo
   const chars = [...name], room = Math.max(20, 198 - url.length);
   const txt = encodeURIComponent(chars.length > room ? chars.slice(0, room - 1).join("") + "…" : name);
-  $("smSong").textContent = name; $("smUrl").value = url; $("smCopy").textContent = "Kopiraj";
-  $("smLinks").innerHTML = SHARE_TO.map(([to, link]) => {
+  $("smSong").textContent = name; $("smUrl").value = url; $("smCopy").textContent = "Kopiraj"; $("smMsg").textContent = "";
+  $("smLinks").innerHTML = SHARE_TO.filter(([to]) => to !== "Signal" || (navigator.clipboard && !touch.matches)).map(([to, link]) => {
     const href = link(encodeURIComponent(url), txt);
     return `<li><a href="${esc(href)}"${href.startsWith("https") ? ' target="_blank" rel="noopener"' : ""}>${to}</a></li>`;
   }).join("");
   if (menu.matches(":popover-open")) menu.hidePopover();
-  menu.showPopover(); menuFrom = btn;
+  menu.showPopover(); menuFrom = btn; placeMenu();
+}
+function placeMenu() {
+  const menu = $("smenu"), btn = menuFrom;
   // Ispod dugmeta, a iznad njega ako dole nema mesta
   const b = btn.getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth, vw = document.documentElement.clientWidth;
   const top = b.bottom + 10 + h <= innerHeight ? b.bottom + 10 : Math.max(10, b.top - h - 10);
@@ -1450,7 +1458,18 @@ $("copy").addEventListener("click", async () => {
   }, 2000);
 });
 $("smenu").addEventListener("beforetoggle", e => { if (e.newState === "closed") menuFrom = null; });
-$("smLinks").addEventListener("click", e => { if (e.target.closest("a")) $("smenu").hidePopover(); });
+$("smLinks").addEventListener("click", async e => {
+  const a = e.target.closest("a");
+  if (!a) return;
+  if (a.getAttribute("href") !== SIGNAL) return $("smenu").hidePopover();
+  e.preventDefault();
+  let copied = true;
+  try { await navigator.clipboard.writeText($("smSong").textContent + "\n" + $("smUrl").value); }
+  catch (err) { copied = false; $("smUrl").select(); }
+  $("smMsg").textContent = copied ? "Link je kopiran, nalepi ga u razgovor." : "Kopiraj označeni link, pa ga nalepi u razgovor.";
+  if (menuFrom) placeMenu();   // poruka je produžila meni
+  if (copied) location.href = SIGNAL;
+});
 $("smCopy").addEventListener("click", async () => {
   $("smUrl").select();
   try { await navigator.clipboard.writeText($("smUrl").value); $("smCopy").textContent = "Kopirano"; }
