@@ -60,4 +60,4 @@ Na serveru kopirajte `config.sample.php` u `config.php` i upišite adresu primao
 
 ## Licenca
 
-Kod sajta: slobodan (predlog: GPL-3.0 ili MIT). Muzika: svaka pesma nosi licencu svog autora, navedenu u plejeru.
+Kod sajta: MIT (vidi `LICENSE`). Fontovi: OFL (vidi `fonts/`). Muzika: svaka pesma nosi licencu svog autora, navedenu u plejeru.
