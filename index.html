@@ -40,6 +40,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.025em;margin:0}
+/* Prelom po smislu: kratki tekstovi se dele na podjednake redove, a duži ne ostavljaju usamljenu reč na kraju. */
+body{text-wrap:pretty}
+h1,h2,h3,dt,dd,label,.lead,.by,.tip,.note,.outro p{text-wrap:balance}
 a{color:inherit;text-underline-offset:.18em;transition:color .2s var(--ease),text-decoration-color .2s var(--ease)}
 main a:hover{color:var(--accent-text)}main a:active{text-decoration-thickness:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -612,7 +615,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(32px,6
 #rewind svg{width:20px;height:20px;fill:currentColor}
 #rewind:hover{background:var(--accent-deep)}
 footer :focus-visible{outline-color:var(--text-primary)}
-.outro p{margin:0;max-width:52ch;font-size:15px;line-height:1.55;color:var(--text-muted);text-wrap:pretty}
+.outro p{margin:0;max-width:52ch;font-size:15px;line-height:1.55;color:var(--text-muted)}
 .by-line{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--text-muted);text-decoration-color:transparent}
 footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-color:var(--accent)}
 .sign{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:4px}
@@ -650,18 +653,19 @@ footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-col
 
 <style>
 /* Papir je svetao i u tamnoj temi, da bi se QR kod uvek očitao. Slika se preuzima tek kad se prozorčić otvori. */
-.coffee{color-scheme:light;position:fixed;inset:0;margin:auto;width:min(360px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:16px;background:var(--bg-primary);color:var(--text-primary);box-shadow:0 18px 44px #0006}
+.coffee{color-scheme:light;position:fixed;inset:0;margin:auto;width:min(376px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:16px;background:var(--bg-primary);color:var(--text-primary);box-shadow:0 18px 44px #0006}
 .coffee:popover-open{animation:swap .24s var(--ease)}
 .coffee::backdrop{background:#151312a6}
-.coffee-head{padding:20px 64px 14px 22px;border-bottom:4px solid var(--accent)}
-.coffee h2{font-size:24px;text-wrap:balance}.coffee h2 span{white-space:nowrap}
-.coffee-close{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit}
+.coffee-head{padding:20px 50px 16px 22px;border-bottom:4px solid var(--accent)}
+/* Naslov i prva rečenica moraju da stanu u jedan red, pa se na uskom telefonu smanjuju. */
+.coffee h2{font-size:min(22px,calc((100vw - 104px)/13.3));white-space:nowrap}
+.coffee-close{position:absolute;top:9px;right:5px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit}
 .coffee-close:hover{background:var(--border)}
 .coffee-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .coffee-body{padding:14px 22px 22px}
-.coffee p{margin:0;font-size:15px;line-height:1.5}
-.coffee img{display:block;width:250px;height:250px;margin:14px auto;border-radius:8px}
-.coffee .how{color:var(--text-muted);font-size:14px}
+.coffee p{margin:0;font-size:min(15px,calc((100vw - 76px)/18));line-height:1.5}
+.coffee img{display:block;width:250px;height:250px;margin:14px calc(50% - 125px);border-radius:8px}
+.coffee .how{color:var(--text-muted);font-size:14px;text-wrap:balance}.coffee .how span{display:block}
 .coffee .save{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;transition:background-color .2s var(--ease),scale .2s var(--ease)}
 .coffee .save:hover{background:var(--accent-deep)}.coffee .save:active{scale:.96}
 /* Telefon ne može da skenira sopstveni ekran, pa dobija drugo uputstvo i dugme za čuvanje slike. */
@@ -669,13 +673,13 @@ footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-col
 @media(pointer:coarse){.coffee .touch{display:block}.coffee .save.touch{display:flex}.coffee .desk{display:none}}
 </style>
 <div class="coffee" id="coffee" popover role="dialog" aria-labelledby="coffeeTitle">
-  <div class="coffee-head"><h2 id="coffeeTitle">Časti <span>daM daM-a</span> kaficom</h2></div>
+  <div class="coffee-head"><h2 id="coffeeTitle">Časti daM daM-a kaficom</h2></div>
   <button type="button" class="coffee-close" popovertarget="coffee" popovertargetaction="hide" aria-label="Zatvori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="coffee-body">
-    <p>Dobrovoljan poklon za održavanje sajta. Ne ide autorima muzike.</p>
+    <p>Dobrovoljan poklon za održavanje sajta.<br>Ne ide autorima muzike.</p>
     <img src="kafica-nbs-ips-qr.png" width="250" height="250" loading="lazy" alt="NBS IPS QR kod za poklon od 500 dinara">
-    <p class="how desk">Skeniraj kod u aplikaciji svoje banke. Iznos je 500&nbsp;dinara.</p>
-    <p class="how touch">Sačuvaj sliku, pa je učitaj u aplikaciji svoje banke. Ako banka to ne podržava, skeniraj kod sa drugog ekrana. Iznos je 500&nbsp;dinara.</p>
+    <p class="how desk"><span>Skeniraj kod u aplikaciji svoje banke.</span> <span>Iznos je 500&nbsp;dinara.</span></p>
+    <p class="how touch"><span>Sačuvaj sliku, pa je učitaj u aplikaciji svoje banke.</span> <span>Ako ne može, skeniraj kod sa drugog ekrana.</span> <span>Iznos je 500&nbsp;dinara.</span></p>
     <a class="save touch" href="kafica-nbs-ips-qr.png" download="kafica-nbs-ips-qr.png">Sačuvaj sliku koda</a>
   </div>
 </div>
@@ -726,6 +730,20 @@ nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:curren
   <ul id="smLinks"></ul>
   <div class="copy"><input type="text" id="smUrl" readonly aria-label="Link ka pesmi"><button type="button" id="smCopy">Kopiraj</button></div>
 </div>
+
+<script>
+{
+  // Kratke reči (i, a, u, o, s, k) ne ostaju na kraju reda, oznake licenci se ne prelamaju, a poslednja reč pasusa ne stoji sama.
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
+    n => n.parentElement.closest("script,style,svg,textarea,code") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  while (texts.nextNode()) {
+    const n = texts.currentNode;
+    let fixed = n.data.replace(/(^|[\s(])([iauosk]) (?=\S)/gi, "$1$2\u00a0").replace(/CC (?=BY)/g, "CC\u00a0");
+    if (n.parentElement.matches("p") && !n.nextSibling) fixed = fixed.replace(/ (?=\S+\s*$)/, "\u00a0");
+    if (fixed !== n.data) n.data = fixed;
+  }
+}
+</script>
 
 <audio id="audio" preload="none"></audio>
 <script src="playlist.js"></script>
