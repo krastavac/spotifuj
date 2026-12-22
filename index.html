@@ -318,6 +318,18 @@ header :focus-visible{outline-color:var(--on-accent)}
 .prose p{font-size:18px}
 .prose h2{font-size:clamp(26px,3vw,34px);margin:40px 0 10px}
 @media(min-width:781px){.facts{grid-template-columns:1fr 1fr 1fr 2.1fr}.manifest .big{margin-left:8.333%}.prose{margin-left:33.333%}}
+.code{border-top:6px solid var(--text-primary);margin-top:clamp(48px,7vw,88px);padding-top:clamp(20px,3vw,32px);display:grid;gap:20px}
+.code h2{font-size:clamp(28px,3.4vw,44px);max-width:12ch;text-wrap:balance}
+.code p{max-width:65ch;margin:0 0 24px}.code .note{margin:0}
+.get{display:flex;flex-wrap:wrap;gap:12px}
+.get a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border:2px solid var(--text-primary);border-radius:999px;font-weight:600;text-decoration:none;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
+.get a:hover{background:var(--text-primary);color:var(--bg-primary)}
+.get .zip{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.get .zip:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--on-accent)}
+.get a:active{scale:.96}
+.get svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){.get a{flex:1 1 100%}}
+@media(min-width:781px){.code{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0}.code h2{padding-right:24px}}
 </style>
 <section class="view" id="zasto"><div class="wrap page manifest">
   <h1>Zašto Spotifuj</h1>
@@ -333,7 +345,18 @@ header :focus-visible{outline-color:var(--on-accent)}
   <p>Postoji i drugi put. Copyleft licence omogućavaju autoru da sam kaže: ovo je slobodno, uzmi, slušaj, deli, prerađuj, samo reci od koga je i ostavi slobodnim i dalje. Bez ugovora, bez naplate, bez dozvole posrednika.</p>
   <p>Spotifuj pušta samo takvu muziku. Ne zarađuje ništa i ne želi da zarađuje. Svaka pesma ima ime autora i link ka njemu, da podršku daš direktno onome ko je muziku napravio.</p>
   <h2>Kako radi</h2>
-  <p>Nema servera koji strimuje. Sajt je obična stranica, a muzika se pušta direktno iz slobodnih arhiva poput Internet Archive-a. Svako dobija svoju nasumičnu plejlistu iz hiljada slobodnih izdanja. Kod je otvoren: uzmi ga i napravi svoj radio.</p>
+  <p>Nema servera koji strimuje. Sajt je obična stranica, a muzika se pušta direktno iz slobodnih arhiva poput Internet Archive-a. Svako dobija svoju nasumičnu plejlistu iz hiljada slobodnih izdanja.</p>
+  </div>
+  <div class="code">
+    <h2>Uzmi kod, napravi svoj radio</h2>
+    <div>
+      <p>Raspakuj ZIP i otvori <code>index.html</code> u pregledaču: radio svira i sa tvog računara, bez instalacije. Za razgovor i formu za slanje muzike treba ti i svoj PHP hosting, a uputstvo je u fajlu <code>README.md</code>.</p>
+      <p class="get">
+        <a class="zip" href="https://github.com/krastavac/spotifuj/archive/refs/heads/main.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Preuzmi ZIP</a>
+        <a href="https://github.com/krastavac/spotifuj" target="_blank" rel="noopener">Pogledaj kod na GitHub-u</a>
+      </p>
+      <p class="note">ZIP je uvek najnovija verzija sajta. Kod je pod <a href="https://github.com/krastavac/spotifuj/blob/main/LICENSE" target="_blank" rel="noopener">MIT licencom</a>: menjaj ga i koristi kako hoćeš, samo zadrži napomenu o autoru.</p>
+    </div>
   </div>
 </div></section>
 
