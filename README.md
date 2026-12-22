@@ -15,6 +15,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Dugme „Podeli“ daje link ka pesmi koja svira: `?pesma=<izdanje na Internet Archive-u>/<oznaka fajla>`. Ko ga otvori vidi tu pesmu, a posle nje kreće njegova plejlista. Na telefonu se otvara sistemski meni za deljenje, na računaru mali meni na sajtu. Važe samo pesme sa slobodnom licencom iz istih kolekcija ili iz rezervne plejliste.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
+- Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
 ## Isprobavanje
 
