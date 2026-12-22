@@ -11,11 +11,12 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita ili 10 sekundi stoji u mestu, plejer prelazi na sledeću. Posle tri takve zaredom čeka duže, pa stane i javi da je veza spora.
 - Sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource), jer običan `<audio>` sa adresom Internet Archive-a ume da ostane na 0:00. Gde pregledač to ne podržava, koristi se obična adresa.
+- Naslovna strana je kaseta koja svira: pesma piše na nalepnici, traka se s levog kalema odmotava na desni kako pesma odmiče, a na isplaženom jeziku su dugmad i plejlista. Pored nje su žanrovi, nacrtani kao male kasete, i razgovor slušalaca.
 - Premotavanje namerno ne postoji.
 - Dugme „Podeli“ daje link ka pesmi koja svira: `?pesma=<izdanje na Internet Archive-u>/<oznaka fajla>`. Ko ga otvori vidi tu pesmu, a posle nje kreće njegova plejlista. Na telefonu se otvara sistemski meni za deljenje, na računaru mali meni na sajtu. Važe samo pesme sa slobodnom licencom iz istih kolekcija ili iz rezervne plejliste.
 - Stranica „Šta sam slušao?“ pokazuje sve što je slušalac čuo, grupisano po izvođaču, sa omotom izdanja i deljenjem svake pesme. Spisak (najviše 300 pesama) čuva se samo u pregledaču i može da se obriše.
 - Stranica „Nahrani kasetu“ je kaseta iz logoa u velikom: forma je njen jezik, oči gledaju u polje koje se popunjava, a kad muzika stigne, kaseta uvuče jezik.
-- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
+- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su male kasete, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 - Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
@@ -46,7 +47,7 @@ Na vrhu skripte u `index.html`:
 - `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
 - `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
 - `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja (`n`).
-- `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao dugmad; ostali idu u meni „Još žanrova“. Na telefonu su svi žanrovi u jednom meniju na vrhu.
+- `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao male kasete; ostali idu u meni „Još žanrova“. Na telefonu i ekranima užim od 960 piksela svi žanrovi su u jednom meniju na vrhu.
 
 ## Server (razgovor i slanje muzike)
 
