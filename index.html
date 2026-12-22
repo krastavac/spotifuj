@@ -107,15 +107,15 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 
 <style>
 .view{display:none;scroll-margin-top:100vh}.view.on{display:block} /* margina: stranica otvorena preko #oznake kreće od zaglavlja */
-/* Radio: kaseta je plejer. Pesma piše na nalepnici, kalemovi su oči: levo pušta i pauzira, desno prelazi na sledeću. Na jeziku su napredak i plejlista.
-   Oblik kasete (.tape, .mouth, .mouthful, .tongue-form) deli sa stranicom „Nahrani kasetu“ i opisan je kod nje. */
+/* Radio: kaseta je plejer. Pesma piše na nalepnici, kalemovi su oči: levo pušta i pauzira, desno prelazi na sledeću. Usta su vremenska linija, a na jeziku su deljenje, „Uber sexy mod“ i plejlista.
+   Oblik kasete (.tape, .mouthful, .tongue-form) deli sa stranicom „Nahrani kasetu“ i opisan je kod nje. */
 #radio{background:var(--accent);color:var(--on-accent)}
 #radio>.wrap{display:grid;gap:clamp(36px,6vw,52px);padding-block:12px clamp(40px,6vw,72px)}
 #radio :focus-visible{outline-color:var(--on-accent)}
 #radio h2{font-size:clamp(26px,3vw,34px)}
 .deck,.side{width:100%;max-width:640px;margin-inline:auto}
 .side{display:grid;gap:clamp(36px,4vw,52px);align-content:start}
-#radio .tape{padding:clamp(16px,2.2vw,26px) clamp(20px,3vw,38px) clamp(46px,5vw,62px);border-radius:clamp(30px,4vw,48px)}
+#radio .tape{--pad:clamp(20px,3vw,38px);padding:clamp(16px,2.2vw,26px) var(--pad) clamp(20px,2.2vw,28px);border-radius:clamp(30px,4vw,48px)}
 #now{border-bottom:3px solid var(--accent);padding-bottom:clamp(11px,1.3vw,16px)}
 #title{font-size:clamp(29px,4vw,50px);overflow-wrap:anywhere;text-wrap:balance}
 #title.idle{font-size:clamp(27px,3.3vw,42px)}
@@ -141,17 +141,21 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 @media(hover:hover){.eyes button:hover>svg{scale:1.05}.eyes button:hover .disc{fill:var(--accent-deep)}.eyes #skip:hover .sign{translate:1px 0}}
 .eyes button:active{scale:none}.eyes button:active>svg{scale:.93}.eyes button:active .disc{fill:var(--accent-deep)}
 #radio .eyes button:focus-visible{outline:0}.eyes button:focus-visible>svg{outline:3px solid var(--text-primary);outline-offset:4px}
-#radio .mouth{inset:auto 5% clamp(20px,2.2vw,28px);height:clamp(13px,1.4vw,18px)}
 #radio .mouthful{margin-top:calc(-1*clamp(27px,2.9vw,37px))}
 #radio .tongue-form{padding:0 clamp(18px,3.4vw,44px) clamp(40px,4.4vw,56px)}
-#radio .tongue-form::before{height:clamp(26px,3.4vw,44px);margin-bottom:clamp(14px,1.5vw,20px)}
-.run{display:flex;align-items:center;gap:18px}
-.run>div{flex:1}
-#share{flex:none;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1.5px solid var(--text-primary);border-radius:50%;background:none;color:var(--text-primary)}
-#share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#share[hidden]{display:none}
-#share:active{background:var(--text-primary);color:var(--bg-primary)}
-@media(hover:hover){#share:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+/* Crvena linija deli vrh jezika: levo je deljenje, desno „Uber sexy mod“ */
+#radio .tongue-form{position:relative}
+#radio .tongue-form::before{position:absolute;top:0;left:50%;height:clamp(68px,6vw,78px);margin:0 0 0 -3px}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,4vw,44px);align-items:center;padding:clamp(20px,2vw,28px) 0 clamp(8px,1vw,12px)}
+.extras>*{justify-self:center}
+.extras div{display:flex;gap:10px}
+.extras button{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:1.5px solid var(--text-primary);border-radius:999px;background:none;color:var(--text-primary);font-weight:600;font-size:15px;line-height:1.1}
+.extras svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.extras #sexy{padding-inline:16px;white-space:nowrap}
+.extras button:not(:disabled):active{background:var(--text-primary);color:var(--bg-primary)}
+@media(hover:hover){.extras button:not(:disabled):hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+@media(max-width:600px){.extras #sexy{padding-inline:12px;font-size:14px}}
+@media(max-width:379px){.extras{gap:22px}.extras div{gap:6px}.extras #sexy{padding-inline:10px;font-size:13px}}
 .smenu{position:absolute;inset:auto;margin:0;width:min(340px,calc(100vw - 32px));padding:18px;border:1.5px solid var(--text-primary);border-radius:16px;background:var(--surface);color:var(--text-primary);box-shadow:0 18px 44px #0004}
 .smenu:popover-open{animation:swap .24s var(--ease)}
 .smenu h2{font-size:20px}
@@ -163,17 +167,17 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .copy input[type=text]{flex:1;font-size:14px;padding:8px 12px;min-height:44px;text-overflow:ellipsis}
 .copy button{flex:none;min-width:96px;min-height:44px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
 .copy button:hover{background:var(--accent-deep)}
-.seek{position:relative;padding:12px 0 6px;cursor:pointer;touch-action:pan-y}
-.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;transition:background-color .2s var(--ease)}
-.seek:hover .bar{background:var(--text-muted)}
-#noSeek{position:absolute;bottom:calc(100% - 4px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
+/* Usta kasete su vremenska linija, od ivice do ivice: levo je proteklo vreme, desno dužina pesme. Dok ništa ne svira, cela su crvena. */
+.seek{position:relative;margin:clamp(2px,.5vw,8px) calc(5% - .9*var(--pad)) 0;cursor:pointer;touch-action:pan-y}
+.bar{height:clamp(15px,1.5vw,19px);background:color-mix(in srgb,var(--accent) 26%,var(--surface));overflow:hidden}
+#noSeek{position:absolute;z-index:1;bottom:calc(100% + 2px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
 #noSeek.on{opacity:1;visibility:visible;transform:none}
-.bar span{display:block;height:100%;width:0;background:var(--accent)}
-.times{display:flex;justify-content:space-between;gap:14px;color:var(--text-muted);font-size:14px;line-height:1.4}
-#msg{flex:1;text-align:center;text-wrap:balance;color:var(--accent-text)}
+.bar span{display:block;height:100%;width:100%;background:var(--accent)}
+.times{display:flex;align-items:end;justify-content:space-between;gap:14px;padding-bottom:5px;font-weight:600;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums}
+#msg{flex:1;font-size:14px;text-align:center;text-wrap:balance;color:var(--accent-text)}
 /* Jačina ima dugme za prevlačenje i svetlu traku, da se ne pomeša sa napretkom pesme */
-.vol{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:14px;margin-top:4px;font-weight:600;font-size:15px}
-.vol output{text-align:right;font-variant-numeric:tabular-nums}
+.vol{display:flex;align-items:center;gap:14px;margin-top:4px}.vol[hidden]{display:none}
+.vol svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vol input{--track:linear-gradient(90deg,var(--text-primary) var(--v,90%),var(--border) 0);appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 .vol input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--track)}
 .vol input::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
@@ -181,13 +185,13 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .vol input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--text-primary);transition:scale .2s var(--ease)}
 .vol input:hover::-webkit-slider-thumb{scale:1.15}.vol input:hover::-moz-range-thumb{scale:1.15}
 .vol input:active::-webkit-slider-thumb{scale:.95}.vol input:active::-moz-range-thumb{scale:.95}
-/* Autor, album i licenca: ceo red je link */
-.credit{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--border)}.credit:empty{display:none}
-.credit a{display:grid;grid-template-columns:64px minmax(0,1fr) 16px;gap:12px;align-items:center;min-height:42px;padding-block:6px;border-bottom:1px solid var(--border);line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
-.credit span{font-size:15px;color:var(--text-muted)}
-.credit b{font-weight:600;font-size:17px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.credit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s var(--ease)}
-#radio .credit a:hover{color:var(--accent-text);border-color:var(--accent-text)}.credit a:hover svg{translate:2px -2px}.credit a:active b{text-decoration-thickness:2px}
+/* Autor, album i licenca su u svom, za nijansu svetlijem polju. Ceo red je link. */
+.credit{list-style:none;margin:12px calc(-1*clamp(8px,1vw,16px)) 0;padding:6px clamp(8px,1vw,16px);border-radius:18px;background:var(--surface)}.credit:empty{display:none}
+.credit a{display:grid;grid-template-columns:64px minmax(0,1fr) 16px;gap:12px;align-items:center;min-height:44px;padding-block:6px;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+.credit span{font-size:14px;color:var(--text-muted)}
+.credit b{font-weight:600;font-size:16px;text-decoration:underline;text-decoration-color:var(--text-muted);text-decoration-thickness:1px;text-underline-offset:.25em;transition:text-decoration-color .2s var(--ease)}
+.credit svg{width:14px;height:14px;fill:none;stroke:var(--text-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s var(--ease),stroke .2s var(--ease)}
+#radio .credit a:hover{color:var(--accent-text)}.credit a:hover b{text-decoration-color:currentColor}.credit a:hover svg{translate:2px -2px;stroke:currentColor}.credit a:active b{text-decoration-thickness:2px}
 #radio .deck h2{font-size:25px;margin:24px 0 4px}
 #queue{list-style:none;margin:0;padding:0}
 #queue li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);line-height:1.35;overflow-wrap:anywhere}
@@ -231,8 +235,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 }
 @media(max-width:600px){
   #radio>.wrap{padding-inline:16px;padding-top:4px}
-  #radio .mouth{inset-inline:3%}#radio .mouthful{width:88%}
-  .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
+  .seek{margin-inline:calc(3% - .94*var(--pad))}#radio .mouthful{width:88%}
   #queue li{gap:10px}
 }
 /* Telefon položen na stranu: jezik je pored kasete, da i oči i napredak budu na prvom ekranu */
@@ -240,7 +243,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   .deck{max-width:none;display:grid;grid-template:"tape pick" auto "tape tongue" 1fr/minmax(0,.8fr) minmax(0,1fr);gap:0 20px}
   .deck .tape{grid-area:tape;align-self:start}.pick{grid-area:pick}
   #radio .mouthful{grid-area:tongue;width:100%;margin:0;clip-path:none}
-  #radio .tongue-form{border-radius:36px;padding-top:20px;animation:none}#radio .tongue-form::before{display:none}
+  #radio .tongue-form{border-radius:36px;padding-top:0;animation:none}#radio .tongue-form::before{border-radius:0 0 3px 3px}
 }
 </style>
 <main>
@@ -257,17 +260,21 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
         <button type="button" id="play" aria-label="Pusti radio"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="call" cx="18" cy="18" r="18"/><circle id="reelL" class="wound" cx="18" cy="18" r="18"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="11" y="11" width="14" height="14" viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg></svg><span id="playTxt">Pusti radio</span></button>
         <button type="button" id="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 36 36" aria-hidden="true"><circle id="reelR" class="wound" cx="18" cy="18" r="14.4"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="11" y="11" width="14" height="14" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></svg><span>Sledeća</span></button>
       </div>
-      <div class="mouth"></div>
+      <div class="seek" id="seek">
+        <div class="times"><span id="tNow">0:00</span><span id="msg" role="status"></span><span id="tLen">0:00</span></div>
+        <div class="bar"><span id="prog"></span></div>
+        <p id="noSeek" role="status"></p>
+      </div>
     </div>
     <div class="mouthful"><div class="tongue-form">
-      <div class="run">
+      <div class="extras">
         <div>
-          <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
-          <div class="times"><span id="tNow">0:00</span><span id="msg" role="status"></span><span id="tLen">0:00</span></div>
+          <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg></button>
+          <button id="copy" type="button" aria-label="Kopiraj link ka pesmi" title="Kopiraj link ka pesmi" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="copyIcon" d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg></button>
         </div>
-        <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg></button>
+        <button id="sexy" type="button" aria-haspopup="dialog">Uber sexy mod</button>
       </div>
-      <div class="vol"><label for="vol">Jačina</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"><output id="volTxt" for="vol">90%</output></div>
+      <div class="vol" id="volRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 9.5v5h3.5l5 4v-13l-5 4z"/><path id="volWaves" d=""/></svg><input id="vol" type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Jačina zvuka"></div>
       <ul class="credit" id="credit"></ul>
       <h2>Sledeće na traci</h2>
       <ol id="queue"></ol>
@@ -733,6 +740,58 @@ nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:curren
   <button type="button" id="mSkip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></button>
 </div></section>
 
+<style>
+/* Uber sexy mod: ista kaseta u mraku, preko celog ekrana. Vide se samo obrisi, oči koje se sporo okreću i crveni sjaj koji diše.
+   Traka od levog do desnog kalema crveni dokle je pesma stigla. Kad se miš smiri (.rest), dugmad i pokazivač nestanu. */
+#dark{--night:#0b0a09;--line:#2b2622;--reel:#191614;--ink:#c4bab0;--ink-soft:#8d847a;position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(12px,3vh,32px);width:100%;height:100%;padding:max(clamp(20px,4vw,56px),env(safe-area-inset-top)) clamp(20px,4vw,56px) max(clamp(24px,4vw,48px),env(safe-area-inset-bottom));overflow:hidden;background:var(--night);color:var(--ink);visibility:hidden;opacity:0;transition:opacity .9s var(--ease),visibility .9s}
+#dark.on{visibility:visible;opacity:1;transition:opacity .9s var(--ease)}
+html:has(#dark.on){overflow:hidden}
+#dark::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 50% 44%,#c9271f38,#c9271f14 28%,transparent 56%);opacity:.35}
+.live #dark.on::before{animation:breathe 14s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1;transform:scale(1.12)}}
+#dark .shell{container-type:size;position:relative}
+#dark .cassette{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(100cqw,156cqh,1300px);aspect-ratio:100/64;scale:.94;transition:scale 1.4s var(--ease)}
+#dark.on .cassette{scale:1}
+#dark.on .cassette{animation:drift 80s ease-in-out infinite alternate}   /* polako luta, da se slika ne utisne u ekran */
+@keyframes drift{0%{transform:translate(-.8%,.6%)}50%{transform:translate(.7%,-.7%)}to{transform:translate(-.3%,-.5%)}}
+#dark .lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:.3;overflow:visible}
+#dark #dProg{stroke:var(--accent);stroke-width:.45}
+#dark .eyeball{position:absolute;top:18.75%;width:34%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none}
+#dark .eyeball:active{scale:.97}
+#dPlay{left:11%}#dSkip{right:11%}
+#dark .eyeball>svg{display:block;width:100%;overflow:visible}
+#dark .wound{fill:var(--reel)}
+#dark .disc{fill:var(--night);stroke:#5c1712;stroke-width:.25;transition:fill .5s var(--ease)}
+#dark .teeth{fill:none;stroke:#7a6f66;stroke-width:1.5;transform:rotate(var(--turn));transform-origin:18px 18px;animation:roll 18s linear infinite paused}
+.live #dark.on .teeth{animation-play-state:running}
+#dark .sign{fill:var(--ink)}
+#dark :is(.sign,.lights){transition:opacity .6s var(--ease)}
+#dark.rest{cursor:none}#dark.rest button{cursor:none}
+#dark.rest :is(.sign,.lights:not(:focus-visible)){opacity:0}
+@media(hover:hover){#dark:not(.rest) .eyeball:hover .disc{fill:#2a0d0a}#dark .lights:hover{color:var(--ink);border-color:var(--ink)}}
+#dark :focus-visible{outline:2px solid var(--ink-soft);outline-offset:4px}
+#dark .foot{position:relative;display:flex;align-items:end;justify-content:space-between;gap:24px}
+#dark p{margin:0;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
+#dTitle{display:block;font:400 clamp(20px,2.4vw,34px)/1.15 "Archivo Black",Archivo,sans-serif;letter-spacing:-.025em;margin-bottom:6px}
+#dArtist,#dMsg{color:var(--ink-soft);font-size:clamp(15px,1.3vw,18px)}
+#dMsg{display:block}
+#dark .lights{flex:none;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-soft);font-weight:600;font-size:15px}
+#dark .lights:active{color:var(--ink)}
+/* Uspravan telefon: oči idu skoro do ivica, a obris kasete je izvan ekrana */
+@media(orientation:portrait){#dark .cassette{width:min(118cqw,156cqh)}}
+</style>
+<section id="dark" role="dialog" aria-modal="true" aria-label="Uber sexy mod" inert>
+  <div class="shell"><div class="cassette">
+    <svg class="lines" viewBox="0 0 100 64" aria-hidden="true"><rect x=".5" y=".5" width="99" height="63" rx="6"/><path d="M9 8.5h82M26 63.5l5-9h38l5 9"/><path id="dTape"/><path id="dProg" pathLength="1" stroke-dasharray="0 2"/></svg>
+    <button type="button" class="eyeball" id="dPlay" aria-label="Pusti radio"><svg viewBox="0 0 36 36" aria-hidden="true"><circle id="dReelL" class="wound" cx="18" cy="18" r="18"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="12.5" y="12.5" width="11" height="11" viewBox="0 0 24 24"><path id="dIcon" d="M7 4l13 8-13 8z"/></svg></svg></button>
+    <button type="button" class="eyeball" id="dSkip" aria-label="Sledeća pesma"><svg viewBox="0 0 36 36" aria-hidden="true"><circle id="dReelR" class="wound" cx="18" cy="18" r="14.4"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="12.5" y="12.5" width="11" height="11" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></svg></button>
+  </div></div>
+  <div class="foot">
+    <p><b id="dTitle">Pritisni levo oko</b><span id="dArtist">Slobodna muzika nezavisnih izvođača</span><span id="dMsg"></span></p>
+    <button type="button" class="lights" id="lights">Upali svetlo</button>
+  </div>
+</section>
+
 <div class="smenu" id="smenu" popover role="dialog" aria-labelledby="smTitle">
   <h2 id="smTitle">Podeli pesmu</h2>
   <p id="smSong"></p>
@@ -994,11 +1053,11 @@ function fill() {
 let shown = null;        // pesma čiji su podaci na ekranu
 let menuFrom = null;     // dugme iz kog je otvoren meni za deljenje
 function show(t) {
-  shown = t; $("share").hidden = false; $("from").hidden = true;
-  if (menuFrom === $("share")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
+  shown = t; $("share").disabled = $("copy").disabled = false; $("from").hidden = true;
+  if (menuFrom === $("share") || menuFrom === $("copy")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
   $("title").textContent = t.title; $("title").className = t.title.length > 26 ? "long" : "";
   $("artist").textContent = t.artist;
-  $("mTitle").textContent = t.title; $("mArtist").textContent = t.artist; showMini();
+  ["mTitle", "dTitle"].forEach(id => $(id).textContent = t.title); ["mArtist", "dArtist"].forEach(id => $(id).textContent = t.artist); showMini();
   const now = $("now"); now.classList.remove("swap"); void now.offsetWidth; now.classList.add("swap");
   $("tNow").textContent = fmt(0); $("tLen").textContent = fmt(t.len); drawProgress(0);
   $("credit").innerHTML = [["Autor", t.artist, authorPage(t)], ["Album", t.album, page(t)], ["Licenca", t.license, safeUrl(t.licenseUrl)]].map(([what, name, url]) =>
@@ -1007,12 +1066,16 @@ function show(t) {
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
 }
 
-// Napredak: traka na jeziku, mali plejer i kalemovi. Traka se s levog kalema odmotava na desni, pa im se površina, a ne poluprečnik, menja ravnomerno.
+// Napredak: usta kasete, mali plejer i kalemovi. Traka se s levog kalema odmotava na desni, pa im se površina, a ne poluprečnik, menja ravnomerno.
 const FULL = 18, BARE = 14.4;
 const wound = part => Math.sqrt(BARE ** 2 + (FULL ** 2 - BARE ** 2) * part).toFixed(2);
 function drawProgress(done) {
   $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
-  $("reelL").setAttribute("r", wound(1 - done)); $("reelR").setAttribute("r", wound(done));
+  const left = wound(1 - done), right = wound(done);
+  ["reelL", "dReelL"].forEach(id => $(id).setAttribute("r", left)); ["reelR", "dReelR"].forEach(id => $(id).setAttribute("r", right));
+  // U mraku se vidi i traka: silazi sa spoljne ivice levog kalema, ide ispod glave i penje se na desni (34/36 je razmera kalema na crtežu)
+  const tape = `M${28 - left * 34 / 36} 29L7.5 54Q7 58.5 11.5 58.5H88.5Q93 58.5 92.5 54L${72 + right * 34 / 36} 29`;
+  $("dTape").setAttribute("d", tape); $("dProg").setAttribute("d", tape); $("dProg").setAttribute("stroke-dasharray", `${done} 2`);
 }
 
 function drawQueue() {
@@ -1172,10 +1235,11 @@ const showMini = () => $("mini").classList.toggle("on", !!cur && !mainVisible);
 new IntersectionObserver(([e]) => { mainVisible = e.isIntersecting; showMini(); }).observe($("play"));
 
 function setUI() {
+  wake(); holdScreen();
   document.body.classList.toggle("live", playing);
   $("playTxt").textContent = playing ? "Pauza" : "Pusti radio";
-  ["play", "mPlay"].forEach(id => $(id).setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio"));
-  ["playIcon", "mIcon"].forEach(id => $(id).setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"));
+  ["play", "mPlay", "dPlay"].forEach(id => $(id).setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio"));
+  ["playIcon", "mIcon", "dIcon"].forEach(id => $(id).setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"));
 }
 
 const toggle = () => {
@@ -1185,8 +1249,58 @@ const toggle = () => {
   else { $("msg").textContent = "Biram muziku…"; next(); }
 };
 const skip = () => { opening = shared = null; playing = true; setUI(); next(); };
-$("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle);
-$("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip);
+$("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle); $("dPlay").addEventListener("click", toggle);
+$("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip); $("dSkip").addEventListener("click", skip);
+
+// ---- Uber sexy mod ----
+// Pravi ceo ekran gde pregledač to dozvoljava; na iPhone-u ga nema, pa tamna kaseta samo prekrije stranu.
+const dark = $("dark"), REST_SECONDS = 3.5;
+let restTimer, screenLock = null;
+const isDark = () => dark.classList.contains("on");
+function wake() {
+  dark.classList.remove("rest"); clearTimeout(restTimer);
+  restTimer = setTimeout(() => { if (isDark() && playing) dark.classList.add("rest"); }, REST_SECONDS * 1000);
+}
+// Dok muzika svira u mraku, ekran se ne gasi sam
+async function holdScreen() {
+  const want = isDark() && playing && !document.hidden;
+  try {
+    if (want && !screenLock) {
+      const lock = screenLock = await navigator.wakeLock.request("screen");
+      lock.addEventListener("release", () => { if (screenLock === lock) screenLock = null; });
+      if (!isDark() || !playing) lock.release();
+    } else if (!want && screenLock) await screenLock.release();
+  } catch (e) { screenLock = null; }   // štednja baterije ili stariji pregledač: ekran se gasi kao i inače
+}
+function setDark(on) {
+  if (on === isDark()) return;
+  dark.classList.toggle("on", on);
+  for (const el of document.body.children) if (el !== dark) el.inert = on;
+  dark.inert = !on;
+  document.querySelector("meta[name=theme-color]").content = on ? "#0b0a09" : "#c9271f";   // i traka pregledača se zatamni
+  if (on) {
+    dark.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+    $("dPlay").focus({ preventScroll: true }); wake();
+  } else {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    $("sexy").focus({ preventScroll: true });
+  }
+  holdScreen();
+}
+$("sexy").addEventListener("click", () => setDark(true));
+$("lights").addEventListener("click", () => setDark(false));
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) return;
+  if (isDark()) setDark(false); else $("sexy").focus({ preventScroll: true });   // fokus se tek posle izlaska vraća na dugme
+});
+document.addEventListener("visibilitychange", holdScreen);
+document.addEventListener("keydown", e => { if (!isDark()) return; if (e.key === "Escape") setDark(false); else wake(); });
+dark.addEventListener("pointermove", wake);
+// Prvi dodir u mraku samo vrati dugmad, da neko ne pauzira muziku naslepo
+let blindTap = false;
+dark.addEventListener("pointerdown", e => { blindTap = e.pointerType !== "mouse" && dark.classList.contains("rest"); wake(); }, true);
+dark.addEventListener("click", e => { if (blindTap) { blindTap = false; e.stopPropagation(); } }, true);
+new MutationObserver(() => { $("dMsg").textContent = $("msg").textContent; }).observe($("msg"), { childList: true });
 
 // Deljenje: na telefonu sistemski meni sa svim aplikacijama, na računaru naš mali meni
 const touch = matchMedia("(hover:none) and (pointer:coarse)");
@@ -1223,6 +1337,18 @@ async function shareSong(t, btn) {
   menu.style.left = Math.max(16, Math.min(b.left, vw - w - 16)) + "px";
 }
 $("share").addEventListener("click", () => shareSong(shown, $("share")));
+const LINK_ICON = $("copyIcon").getAttribute("d");
+let copyTimer;
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(songUrl(shown)); }
+  catch (e) { return shareSong(shown, $("copy")); }   // pregledač ne da: u meniju link može da se označi
+  $("copyIcon").setAttribute("d", "M4 12.5l5 5L20 6.5"); $("msg").textContent = "Link je kopiran.";
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    $("copyIcon").setAttribute("d", LINK_ICON);
+    if ($("msg").textContent === "Link je kopiran.") $("msg").textContent = "";
+  }, 2000);
+});
 $("smenu").addEventListener("beforetoggle", e => { if (e.newState === "closed") menuFrom = null; });
 $("smLinks").addEventListener("click", e => { if (e.target.closest("a")) $("smenu").hidePopover(); });
 $("smCopy").addEventListener("click", async () => {
@@ -1262,9 +1388,11 @@ function setGenre(id) {
   if (cur && !audio.ended) $("msg").textContent = "Od sledeće pesme: " + (g.q ? g.name : "svi žanrovi");
   fill();
 }
-const drawVol = () => { const v = Math.round($("vol").value * 100) + "%"; $("vol").style.setProperty("--v", v); $("volTxt").textContent = v; };
+const drawVol = () => { const v = Math.round($("vol").value * 100) + "%"; $("vol").style.setProperty("--v", v); $("vol").setAttribute("aria-valuetext", v);
+  $("volWaves").setAttribute("d", +$("vol").value === 0 ? "M16 9.5l5 5M21 9.5l-5 5" : $("vol").value < .5 ? "M15.5 9a4.2 4.2 0 0 1 0 6" : "M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"); };
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; drawVol(); });
 $("vol").value = audio.volume = 0.9; drawVol();   // pregledač ume da zapamti položaj klizača od prošlog puta
+$("volRow").hidden = audio.volume !== 0.9;       // na iPhone-u sajt ne sme da menja jačinu, to rade samo dugmad telefona
 audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); remember(cur); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
