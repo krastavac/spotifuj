@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Spotifuj">
 <meta property="og:title" content="Spotifuj — slobodni radio">
 <meta property="og:description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
-<meta property="og:url" content="https://spotifuj.in.co.rs/">
+<!-- og:url namerno ne postoji: Facebook bi zbog njega svaki link ka pesmi pretvorio u link ka početnoj strani. -->
 <meta property="og:image" content="https://spotifuj.in.co.rs/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -130,6 +130,20 @@ header :focus-visible{outline-color:var(--on-accent)}
 #play svg,.skip svg{width:20px;height:20px;fill:currentColor}
 .skip{background:none;color:var(--text-primary);border:1.5px solid var(--text-primary);border-radius:999px;padding:12px 22px;font-weight:600;min-height:56px;display:inline-flex;gap:8px;align-items:center}
 @media(hover:hover){#play:hover{background:var(--accent);color:var(--on-accent)}.skip:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+#share{margin-left:-4px}
+#share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#share[hidden]{display:none}
+.smenu{position:absolute;inset:auto;margin:0;width:min(340px,calc(100vw - 32px));padding:18px;border:1.5px solid var(--text-primary);border-radius:16px;background:var(--surface);color:var(--text-primary);box-shadow:0 18px 44px #0004}
+.smenu:popover-open{animation:swap .24s var(--ease)}
+.smenu h2{font-size:20px}
+.smenu>p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:var(--text-muted);overflow-wrap:anywhere}
+.smenu ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.smenu li a{display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--border);font-weight:600;text-decoration:none}
+.smenu li a:hover{border-color:var(--accent)}
+.copy{display:flex;gap:8px}
+.copy input[type=text]{flex:1;font-size:14px;padding:8px 12px;min-height:44px;text-overflow:ellipsis}
+.copy button{flex:none;min-width:96px;min-height:44px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
+.copy button:hover{background:var(--accent-deep)}
 .vol{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:14px}
 .vol input{accent-color:var(--accent);width:120px}
 .seek{position:relative;margin:12px 0 -6px;padding:12px 0;cursor:pointer;touch-action:pan-y}
@@ -152,6 +166,11 @@ header :focus-visible{outline-color:var(--on-accent)}
 .genres :is(button,select):hover{border-color:var(--text-primary);background-color:var(--surface)}
 .genres select.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffdf7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 .genres button[aria-pressed=true],.genres button:active,.genres select.on{background-color:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#share:not([hidden])~.vol input{width:80px}
+@media(min-width:601px) and (max-width:1180px){
+  #share{padding-inline:17px}#share span{display:none}
+  .controls{gap:12px}#play{padding-inline:22px}.skip{padding-inline:16px}#share:not([hidden])~.vol input{width:64px}
+}
 /* Niži ekrani laptopova: zbijeniji plejer, da svi žanrovi stanu bez skrolovanja i dok pesma svira. */
 @media(min-width:781px) and (max-height:900px){
   #title:not(.idle){font-size:clamp(28px,min(4.6vw,5.2vh),44px);margin-block:8px 4px}
@@ -173,6 +192,7 @@ header :focus-visible{outline-color:var(--on-accent)}
       <div class="controls">
         <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
         <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
+        <button id="share" class="skip" type="button" aria-label="Podeli pesmu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg><span>Podeli</span></button>
         <label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label>
       </div>
       <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
@@ -403,8 +423,10 @@ nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke
   #now>#artist{grid-area:artist;font-size:17px;line-height:1.35}
   #now>:is(#title,#artist) span{display:block}
   #now>#album{grid-area:album;font-size:14px;line-height:1.4;margin:4px 0 0}
-  .controls{gap:10px;margin-top:18px}
-  #play,.skip{flex:1 1 auto;justify-content:center;padding-inline:14px}
+  .controls{gap:8px;margin-top:18px}
+  #play,.skip{flex:1 1 auto;justify-content:center;padding-inline:8px}
+  #play{font-size:16px}
+  #share{flex:0 0 56px;margin:0;padding:0}#share span{display:none}
   .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
   .credit{margin-top:8px;padding:0;border:0;font-size:14px;gap:0 16px}
   .credit a{display:inline-block;padding-block:6px}
@@ -415,6 +437,7 @@ nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke
   .next .d{font-size:12px}
   .chat .ask{font-size:16px}
 }
+@media(max-width:359px){#skip{flex:0 0 56px;font-size:0;gap:0}}
 /* Telefon položen na stranu */
 @media(min-width:601px) and (max-height:500px){
   #radio .hero{grid-template:"disc pick" auto "disc air" auto "disc now" 1fr/minmax(0,.6fr) minmax(0,1.3fr);gap:0 28px;padding-block:14px 20px}
@@ -428,12 +451,20 @@ nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke
   <button type="button" id="mSkip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></button>
 </div></section>
 
+<div class="smenu" id="smenu" popover role="dialog" aria-labelledby="smTitle">
+  <h2 id="smTitle">Podeli pesmu</h2>
+  <p id="smSong"></p>
+  <ul id="smLinks"></ul>
+  <div class="copy"><input type="text" id="smUrl" readonly aria-label="Link ka pesmi"><button type="button" id="smCopy">Kopiraj</button></div>
+</div>
+
 <audio id="audio" preload="none"></audio>
 <script src="playlist.js"></script>
 <script>
 {
 // ---- Podešavanja ----
 const SERVER = "https://in.co.rs/spotifuj-chat/";  // PHP skripte za razgovor i slanje muzike
+const SITE = "https://spotifuj.in.co.rs/";          // adresa sajta u linkovima ka pesmama
 const COLLECTION = "(netlabels OR jamendo-albums)";  // Internet Archive kolekcije iz kojih se bira muzika
 const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; Internet Archive ne daje više od 10.000 rezultata
 
@@ -534,7 +565,7 @@ const key = t => who(t) + "|" + String(t.title).trim().toLowerCase();
 const recent = () => [cur, ...queue].slice(-2).map(who);
 function enqueue(list) {
   // ista pesma ponekad postoji u dva izdanja: ne puštaj je dvaput
-  const seen = new Set([cur, ...queue, ...held, ...heard].filter(Boolean).map(key));
+  const seen = new Set([cur, shared, ...queue, ...held, ...heard].filter(Boolean).map(key));
   list.forEach(t => { if (!seen.has(key(t))) { seen.add(key(t)); held.push(t); } });
   let moved = true;
   while (moved) {
@@ -562,19 +593,19 @@ async function loadItems() {
   items = shuffle((d.response?.docs || []).map(x => x.identifier).filter(Boolean));
 }
 
-// 2) Za jedno izdanje: proveri licencu i uzmi do 2 nasumične mp3 pesme
-async function tracksFrom(id) {
+// 2) Podaci o jednom izdanju: proveri licencu i vrati sve njegove mp3 pesme
+async function release(id) {
   const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}`);
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error("izdanje " + r.status);
   const d = await r.json();
   const m = d.metadata || {};
   const lic = pick(m.licenseurl);
-  if (!okLicense(lic)) return [];
-  const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original" && secs(f.length) >= 60 && secs(f.length) <= 1200);
+  if (!okLicense(lic)) return { collections: [], tracks: [] };
+  const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original");
   const artist = pick(m.creator) || "Nepoznat izvođač";
   let album = pick(m.title) || id;
   if (album.startsWith(artist + " - ")) album = album.slice(artist.length + 3);  // Jamendo: "Izvođač - Album"
-  return shuffle(files).slice(0, 2).map(f => {
+  const tracks = files.map(f => {
     const by = f.artist || f.creator || artist;
     return {
       item: id, file: f.name, len: secs(f.length),
@@ -583,6 +614,40 @@ async function tracksFrom(id) {
       license: licName(lic), licenseUrl: lic
     };
   });
+  return { collections: [].concat(m.collection || []), tracks };
+}
+// Za plejlistu: do 2 nasumične pesme sa izdanja
+const tracksFrom = async id => shuffle((await release(id)).tracks.filter(t => t.len >= 60 && t.len <= 1200)).slice(0, 2);
+
+// ---- Link ka pesmi: ?pesma=<izdanje>/<kratka oznaka fajla> ----
+const fileCode = name => { let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
+const songUrl = t => `${SITE}?pesma=${encodeURIComponent(t.item)}/${fileCode(t.file)}`;
+let shared = null;       // pesma iz otvorenog linka, dok ne počne da svira
+let opening = null;      // učitavanje podataka o toj pesmi
+async function findShared(ref) {
+  const [id, code] = ref.split("/");
+  const is = t => t.item === id && fileCode(t.file) === code;
+  const known = window.TRACKS?.find(is);
+  if (known) return known;
+  // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije
+  const { collections, tracks } = await release(id);
+  return collections.some(c => COLLECTION.includes(c)) ? tracks.find(is) : null;
+}
+function openShared() {
+  const ref = new URLSearchParams(location.search).get("pesma");
+  if (!ref) return;
+  $("msg").textContent = "Učitavam podeljenu pesmu…";
+  const p = opening = findShared(ref).catch(() => null).then(t => {
+    if (opening !== p) return;         // slušalac je u međuvremenu prešao na sledeću
+    opening = null; shared = t || null;
+    if (t) { show(t); $("airTxt").textContent = "Podeljena pesma"; }
+    else dropRef();
+    $("msg").textContent = t ? "" : "Podeljena pesma trenutno ne može da se nađe. Pusti radio za svoju plejlistu.";
+  });
+}
+// Kad podeljena pesma krene ili se preskoči, skloni je iz adrese, da je osvežavanje stranice ne vrati
+function dropRef() {
+  if (location.search) history.replaceState(null, "", location.pathname + location.hash);
 }
 
 // Dopuni red dok ne bude bar 7 pesama
@@ -612,7 +677,10 @@ function fill() {
   return p;
 }
 
+let shown = null;        // pesma čiji su podaci na ekranu
 function show(t) {
+  shown = t; $("share").hidden = false; $("airTxt").textContent = "Tvoja plejlista";
+  if ($("smenu").matches(":popover-open")) $("smenu").hidePopover();
   $("title").textContent = t.title; $("title").classList.remove("idle");
   $("artist").textContent = t.artist;
   $("album").textContent = "sa izdanja " + t.album;
@@ -698,9 +766,13 @@ async function feed(t, ms, ctl) {
 
 let failStreak = 0;
 async function next() {
-  if (!queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
-  if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
-  cur = queue.shift(); enqueue([]); show(cur); drawQueue(); fill();
+  if (opening) await opening;
+  if (!shared && !queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
+  if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
+  const sent = shared;
+  cur = sent || queue.shift(); shared = null; dropRef();
+  enqueue([]); show(cur); drawQueue(); fill();
+  if (sent) $("airTxt").textContent = "Podeljena pesma";
   load(cur); waited = 0; lastPos = 0;
   $("msg").textContent = "Učitavam pesmu…";
   try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
@@ -752,9 +824,50 @@ const toggle = () => {
   if (cur && audio.src) audio.play().catch(() => {});
   else { $("msg").textContent = "Biram muziku…"; next(); }
 };
-const skip = () => { playing = true; setUI(); next(); };
+const skip = () => { opening = shared = null; playing = true; setUI(); next(); };
 $("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle);
 $("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip);
+
+// Deljenje: na telefonu sistemski meni sa svim aplikacijama, na računaru naš mali meni
+const touch = matchMedia("(hover:none) and (pointer:coarse)");
+const SHARE_TO = [
+  ["Gmail", (u, txt) => `https://mail.google.com/mail/?view=cm&fs=1&su=${txt}&body=${txt}%0A${u}`],
+  ["Mejl program", (u, txt) => `mailto:?subject=${txt}&body=${txt}%0D%0A${u}`],
+  ["WhatsApp", (u, txt) => `https://wa.me/?text=${txt}%0A${u}`],
+  ["Viber", (u, txt) => `viber://forward?text=${txt}%20${u}`],
+  ["Telegram", (u, txt) => `https://t.me/share/url?url=${u}&text=${txt}`],
+  ["Facebook", u => `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+  ["X", (u, txt) => `https://x.com/intent/post?text=${txt}&url=${u}`]
+];
+$("share").addEventListener("click", async () => {
+  const t = shown, url = songUrl(t), menu = $("smenu");
+  const name = `${t.title} · ${t.artist}`;
+  if (navigator.share && touch.matches) {
+    try { return await navigator.share({ title: name, text: name, url }); }
+    catch (e) { if (e.name === "AbortError") return; }   // slušalac je odustao; inače otvori naš meni
+  }
+  // Viber prima najviše 200 znakova, pa se dugačak naziv skraćuje da link ostane ceo
+  const chars = [...name], room = Math.max(20, 198 - url.length);
+  const txt = encodeURIComponent(chars.length > room ? chars.slice(0, room - 1).join("") + "…" : name);
+  $("smSong").textContent = name; $("smUrl").value = url; $("smCopy").textContent = "Kopiraj";
+  $("smLinks").innerHTML = SHARE_TO.map(([to, link]) => {
+    const href = link(encodeURIComponent(url), txt);
+    return `<li><a href="${esc(href)}"${href.startsWith("https") ? ' target="_blank" rel="noopener"' : ""}>${to}</a></li>`;
+  }).join("");
+  menu.showPopover();
+  // Ispod dugmeta, a iznad njega ako dole nema mesta
+  const b = $("share").getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+  const top = b.bottom + 10 + h <= innerHeight ? b.bottom + 10 : Math.max(10, b.top - h - 10);
+  menu.style.top = top + scrollY + "px";
+  menu.style.left = Math.max(16, Math.min(b.left, vw - w - 16)) + "px";
+});
+$("smLinks").addEventListener("click", e => { if (e.target.closest("a")) $("smenu").hidePopover(); });
+$("smCopy").addEventListener("click", async () => {
+  $("smUrl").select();
+  try { await navigator.clipboard.writeText($("smUrl").value); $("smCopy").textContent = "Kopirano"; }
+  catch (e) { $("smCopy").textContent = "Ctrl+C"; }   // pregledač ne da: link je već označen
+});
+
 const topGenres = GENRES.slice(0, TOP_GENRES + 1), moreGenres = GENRES.slice(TOP_GENRES + 1);
 $("genres").innerHTML = topGenres.map(g => `<button type="button" data-g="${g.id}">${esc(g.name)}</button>`).join("");
 $("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
@@ -844,6 +957,7 @@ route();
 $("title").innerHTML = "<span>Pritisni</span> <span>„Pusti radio“</span>";
 $("artist").innerHTML = "<span>Slobodna muzika</span> <span>nezavisnih izvođača</span>";
 drawGenres(); drawQueue(); drawArtists(); setUI();
+openShared();
 // ---- Razgovor slušalaca ----
 const CHAT_API = SERVER + "chat.php";
 let lastId = 0, chatBusy = false, chatOk = false, unseen = 0;
