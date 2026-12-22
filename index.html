@@ -604,11 +604,14 @@ input,textarea,select{transition:border-color .2s var(--ease)}
 
 <style>
 footer{background:var(--text-primary);color:var(--bg-primary);padding-block:28px;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;justify-content:space-between}
+.by-line{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.by-line:hover{text-decoration-color:currentColor}.by-line:active{text-decoration-thickness:3px}
 </style>
 <footer><div class="wrap">
   <span>Spotifuj — slobodni radio. Bez reklama, bez praćenja, bez posrednika.</span>
   <span>Muzika: autori i licenca (CC BY, CC BY-SA ili CC0) navedeni su uz svaku pesmu. Kod sajta je slobodan.</span>
+  <a class="by-line" href="https://dam-dam.net" target="_blank" rel="noopener">by dam-dam.net</a>
 </div></footer>
 
 <style>
