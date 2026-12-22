@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotifuj — slobodni radio</title>
-<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (crveni krug sa tri vijugava talasa), vinilna ploča i podebljana tipografija.">
+<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (kaseta koja se plazi), vinilna ploča i podebljana tipografija.">
 <meta name="description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://spotifuj.in.co.rs/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spotifuj, slobodni radio: crvena pozadina, logo i vinilna ploča">
+<meta property="og:image:alt" content="Spotifuj, slobodni radio: crvena pozadina, kaseta koja se plazi i vinilna ploča">
 <meta property="og:locale" content="sr_RS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://spotifuj.in.co.rs/og.png">
@@ -53,15 +53,17 @@ button:disabled{opacity:.6;cursor:default;scale:none}
 header{background:var(--accent);color:var(--on-accent)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
 .logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
-.logo .mark{width:40px;height:40px;flex:none;transition:scale .35s var(--ease),rotate .35s var(--ease)}
-/* Talas je za jedan period duži nego što se vidi; crtica (dasharray) drži vidljivi deo na mestu dok putanja klizi.
-   Animira se promenljiva, a ne sam transform, jer bi pregledač inače talase crtao kao mutnu sličicu. */
-@property --shift{syntax:"<number>";inherits:false;initial-value:0}
-.logo path{stroke-dasharray:var(--arcs) 99;stroke-dashoffset:calc(-2*var(--shift));transform:translateX(calc(-1*var(--shift)*var(--period)));animation:wave 5s linear infinite}
-@keyframes wave{from{--shift:1}to{--shift:0}}
+.logo .mark{width:42px;height:42px;flex:none;overflow:visible;transition:scale .2s var(--ease)}
+/* Kalemovi kasete su oči koje kolutaju, a traka je jezik. Za oči se animira promenljiva, a ne sam transform,
+   jer bi ih pregledač inače tokom okretanja crtao kao mutnu sličicu. */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.logo .eye{transform:rotate(var(--turn));transform-origin:30px 32px;animation:roll 5s linear infinite}
+.logo .eye+.eye{transform-origin:70px 32px}
+@keyframes roll{to{--turn:360deg}}
+.logo .tongue{transform-origin:50px 57px;transition:transform .35s var(--ease)}
 @media (prefers-reduced-motion:no-preference){
-  @media (hover:hover){.logo:hover .mark{scale:1.1;rotate:-8deg}}
-  .logo:focus-visible .mark{scale:1.1;rotate:-8deg}
+  @media (hover:hover){.logo:hover .tongue{transform:scaleY(1.35)}}
+  .logo:focus-visible .tongue{transform:scaleY(1.35)}
   .logo:active .mark{scale:.96}
 }
 .logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
@@ -70,21 +72,21 @@ nav a{color:var(--on-accent);text-decoration:none;font-weight:600;padding:10px 1
 nav a{transition:background-color .2s var(--ease)}
 nav a:hover{background:var(--accent-deep)}nav a:active{background:#151312}nav a[aria-current]{background:#151312}
 header :focus-visible{outline-color:var(--on-accent)}
-@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:34px;height:34px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
+@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:36px;height:36px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
 </style>
 <header><div class="wrap">
-  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path pathLength="6" style="--period:30px;--arcs:4" d="M20 37q7.5-8 15 0t15 0t15 0t15 0t15 0t15 0"/><path pathLength="6" style="--period:24px;--arcs:4" d="M26 52q6-7 12 0t12 0t12 0t12 0t12 0t12 0"/><path pathLength="5" style="--period:22.66px;--arcs:3" d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
+  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path class="eye" fill="#fffdf7" d="M24 26h9v9h-9z"/><path class="eye" fill="#fffdf7" d="M64 26h9v9h-9z"/><g class="tongue"><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg>Spotifuj<small>slobodni radio</small></a>
   <nav>
     <a href="#radio">Radio</a><a href="#izvodjaci">Izvođači</a><a href="#zasto">Zašto</a><a href="#posalji">Pošalji muziku</a>
   </nav>
 </div></header>
 <script>
-// Talasi u logou ubrzaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
+// Oči kasete u logou brže kolutaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
 {
   const logo = document.querySelector(".logo");
   const tempo = () => {
     const rate = logo.matches(":hover, :focus-visible") ? 3 : 1;
-    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "wave") a.updatePlaybackRate(rate);
+    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "roll") a.updatePlaybackRate(rate);
   };
   for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) logo.addEventListener(e, tempo);
 }
@@ -126,7 +128,11 @@ header :focus-visible{outline-color:var(--on-accent)}
 @media(hover:hover){#play:hover{background:var(--accent);color:var(--on-accent)}.skip:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
 .vol{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:14px}
 .vol input{accent-color:var(--accent);width:120px}
-.bar{height:6px;background:var(--border);border-radius:3px;margin:24px 0 6px;overflow:hidden}
+.seek{position:relative;margin:12px 0 -6px;padding:12px 0;cursor:pointer;touch-action:pan-y}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;transition:background-color .2s var(--ease)}
+.seek:hover .bar{background:var(--text-muted)}
+#noSeek{position:absolute;bottom:calc(100% - 4px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
+#noSeek.on{opacity:1;visibility:visible;transform:none}
 .bar span{display:block;height:100%;width:0;background:var(--accent)}
 .times{display:flex;justify-content:space-between;color:var(--text-muted);font-size:13px}
 .credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--text-primary);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -146,7 +152,7 @@ header :focus-visible{outline-color:var(--on-accent)}
 @media(min-width:781px) and (max-height:900px){
   #title:not(.idle){font-size:clamp(28px,min(4.6vw,5.2vh),44px);margin-block:8px 4px}
   #album{margin-bottom:14px}#play,.skip{min-height:48px;padding-block:10px}
-  .bar{margin-top:16px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
+  .seek{margin-top:4px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
   .genres :is(button,select){min-height:40px}
 }
 </style>
@@ -155,7 +161,7 @@ header :focus-visible{outline-color:var(--on-accent)}
   <div class="wrap hero">
     <label class="pick"><span>Žanr</span><select id="allGenres"></select></label>
     <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
-    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
+    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path fill="#fffdf7" d="M24 26h9v9h-9z"/><path fill="#fffdf7" d="M64 26h9v9h-9z"/><g><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
     <div id="now">
       <h1 id="title" class="idle">…</h1>
       <p id="artist"></p>
@@ -165,7 +171,7 @@ header :focus-visible{outline-color:var(--on-accent)}
         <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
         <label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label>
       </div>
-      <div class="bar"><span id="prog"></span></div>
+      <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
       <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
       <div class="credit" id="credit"></div>
       <div id="msg" role="status"></div>
@@ -619,14 +625,95 @@ function drawArtists() {
   }).join("") || `<p class="note">Pusti radio, a ovde će se pojaviti izvođači koje čuješ.</p>`;
 }
 
+// Učitavanje pesme. Kad se <audio> prepusti adresa sa Internet Archive-a, u Chrome-u ume da ostane na 0:00 iako podaci stižu,
+// zato sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource). Gde to ne može, plejer dobija običnu adresu.
+const AHEAD = 180, BEHIND = 10;   // koliko sekundi pesme se čuva unapred i unazad
+const canStream = !!window.MediaSource?.isTypeSupported("audio/mpeg");
+let stream = null;                // preuzimanje pesme koja svira
+function load(t) {
+  stream?.abort(); stream = null;
+  if (!canStream) { audio.src = dl(t); return; }
+  const ctl = stream = new AbortController(), ms = new MediaSource(), url = URL.createObjectURL(ms);
+  ms.addEventListener("sourceopen", () => { URL.revokeObjectURL(url); feed(t, ms, ctl); }, { once: true });
+  audio.src = url;
+}
+function loadPlain() {
+  stream?.abort(); stream = null;
+  audio.src = dl(cur); lastPos = 0;
+  if (playing) audio.play().catch(() => {});
+}
+async function feed(t, ms, ctl) {
+  const { signal } = ctl;
+  const pause = s => new Promise(r => setTimeout(r, s * 1000));
+  let got = 0, fails = 0;
+  try {
+    const sb = ms.addSourceBuffer("audio/mpeg");
+    const run = f => new Promise((ok, no) => { sb.onupdateend = ok; sb.onerror = no; f(); });
+    if (t.len) ms.duration = t.len;
+    for (;;) {
+      try {
+        // Posle prekida veze nastavi od bajta do kog se stiglo
+        const r = await fetch(dl(t), { signal, headers: got ? { Range: `bytes=${got}-` } : {} });
+        if (r.status !== (got ? 206 : 200)) throw new Error("mp3 " + r.status);
+        const body = r.body.getReader();
+        for (;;) {
+          const { done, value } = await body.read();
+          if (done) break;
+          await run(() => sb.appendBuffer(value));
+          got += value.length; fails = 0;
+          while (!signal.aborted && sb.buffered.length && sb.buffered.end(sb.buffered.length - 1) - audio.currentTime > AHEAD) await pause(1);
+          if (signal.aborted) return;
+          if (sb.buffered.length && audio.currentTime - sb.buffered.start(0) > BEHIND * 3) await run(() => sb.remove(0, audio.currentTime - BEHIND));
+        }
+        break;
+      } catch (e) {
+        if (signal.aborted) return;
+        if (!got || ms.readyState !== "open" || ++fails > 5) throw e;
+        await pause(fails);
+      }
+    }
+    if (!signal.aborted && ms.readyState === "open") ms.endOfStream();
+  } catch (e) {
+    if (stream === ctl) loadPlain();
+  }
+}
+
 let failStreak = 0;
 async function next() {
   if (!queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
   if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   cur = queue.shift(); enqueue([]); show(cur); drawQueue(); fill();
-  audio.src = dl(cur);
-  try { await audio.play(); $("msg").textContent = ""; failStreak = 0; } catch (e) {}
+  load(cur); waited = 0; lastPos = 0;
+  $("msg").textContent = "Učitavam pesmu…";
+  try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
+  catch (e) { if (e.name === "NotAllowedError") { playing = false; setUI(); $("msg").textContent = ""; } }  // pregledač traži klik
 }
+
+// Pesma koja STALL_SECONDS ne mrdne se preskače. Posle MAX_SKIPS preskočenih zaredom spora je veza, a ne pesma:
+// sledeća dobija PATIENT_SECONDS da se učita, a ako ni to ne pomogne, radio staje umesto da preskače u nedogled.
+const STALL_SECONDS = 10, MAX_SKIPS = 3, PATIENT_SECONDS = 45;
+let waited = 0, lastPos = 0, stalls = 0, lastTick = Date.now();
+setInterval(() => {
+  const gap = Math.min(5, (Date.now() - lastTick) / 1000);  // posle spavanja računara ne računaj celu pauzu kao zastoj
+  lastTick = Date.now();
+  if (!playing || !cur || audio.paused || audio.ended || audio.error) { waited = 0; return; }
+  if (audio.currentTime !== lastPos) {
+    lastPos = audio.currentTime;
+    if (waited >= 3) $("msg").textContent = "";
+    waited = 0;
+    if (lastPos > STALL_SECONDS) stalls = 0;
+    return;
+  }
+  waited += gap;
+  const patient = stalls >= MAX_SKIPS;
+  if (waited >= 3) $("msg").textContent = patient ? "Veza sa arhivom je spora, čekam da se pesma učita…" : "Učitavam pesmu…";
+  if (waited < (patient ? PATIENT_SECONDS : STALL_SECONDS)) return;
+  waited = 0;
+  if (patient) {
+    stalls = 0; playing = false; audio.pause(); setUI();
+    $("msg").textContent = "Veza sa arhivom je trenutno prespora. Pritisni „Pusti radio“ da probaš ponovo.";
+  } else { stalls++; next(); }
+}, 1000);
 
 // Mali plejer pri dnu: vidi se kad je pesma izabrana, a glavna dugmad nisu na ekranu (i na drugim stranicama)
 let mainVisible = true;
@@ -679,10 +766,11 @@ function setGenre(id) {
 }
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
-audio.addEventListener("playing", () => { if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
+audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
   if (!playing || !cur) return;
+  if (stream) return loadPlain();
   if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   $("msg").textContent = "Ova pesma ne može da se učita, prelazim na sledeću.";
   setTimeout(next, 500);
@@ -693,6 +781,18 @@ audio.addEventListener("timeupdate", () => {
   if (audio.duration) $("tLen").textContent = fmt(audio.duration);
   const done = Math.min(1, audio.currentTime / len);
   $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
+});
+
+// Premotavanje namerno ne postoji: na pokušaj iskoči poruka iznad mesta gde je kliknuto
+let noSeekTimer;
+$("seek").addEventListener("pointerdown", e => {
+  if (!cur) return;
+  const tip = $("noSeek"), box = $("seek").getBoundingClientRect();
+  tip.textContent = "Premotavanja nema, i to namerno. Ove pesme su pravljene da se čuju cele :D";
+  tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, e.clientX - box.left - tip.offsetWidth / 2)) + "px";
+  tip.classList.add("on");
+  clearTimeout(noSeekTimer);
+  noSeekTimer = setTimeout(() => tip.classList.remove("on"), 4000);
 });
 
 // Pošalji muziku: poruku šalje muzika.php na serveru, koji jedini zna adresu primaoca
