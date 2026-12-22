@@ -896,9 +896,11 @@ const fileCode = name => { let h = 2166136261; for (const c of name) h = Math.im
 const songUrl = t => `${SITE}?pesma=${encodeURIComponent(t.item)}/${fileCode(t.file)}`;
 let shared = null;       // pesma iz otvorenog linka, dok ne počne da svira
 let opening = null;      // učitavanje podataka o toj pesmi
-async function findShared(ref) {
+const songName = t => `${t.title} · ${t.artist}`;
+// Bez oznake fajla (stari linkovi iz razgovora) pesma se nalazi po nazivu
+async function findShared(ref, name) {
   const [id, code] = ref.split("/");
-  const is = t => t.item === id && fileCode(t.file) === code;
+  const is = t => t.item === id && (code || !name ? fileCode(t.file) === code : songName(t) === name);
   const known = window.TRACKS?.find(is);
   if (known) return known;
   // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije
@@ -916,6 +918,18 @@ function openShared() {
     else dropRef();
     $("msg").textContent = t ? "" : "Podeljena pesma trenutno ne može da se nađe. Pusti radio za svoju plejlistu.";
   });
+}
+// Klik na pesmu u razgovoru: svira odmah, na istoj strani. Dok se traži, ono što svira ide dalje.
+async function playShared(ref, name) {
+  $("chatMsg").textContent = "Tražim pesmu…";
+  const p = opening = findShared(ref, name).catch(() => null);
+  const t = await p;
+  if (opening !== p) { if (!opening) $("chatMsg").textContent = ""; return; }   // u međuvremenu je izabrano nešto drugo
+  opening = null;
+  $("chatMsg").textContent = t ? "" : "Ta pesma trenutno ne može da se nađe.";
+  if (!t) return;
+  if (cur && same(t, cur) && audio.src) { if (!playing) toggle(); return; }     // već je u plejeru: ne vraćaj je na početak
+  shared = t; playing = true; setUI(); next();
 }
 // Kad podeljena pesma krene ili se preskoči, skloni je iz adrese, da je osvežavanje stranice ne vrati
 function dropRef() {
@@ -1080,13 +1094,17 @@ async function feed(t, ms, ctl) {
   }
 }
 
-let failStreak = 0;
+let failStreak = 0, turn = 0;
 async function next() {
+  const my = ++turn;       // dok ovaj poziv čeka, noviji može da pusti drugu pesmu
   if (opening) await opening;
+  if (my !== turn) return;
   if (!shared && !queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
+  if (my !== turn) return;
   if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   const sent = shared;
   cur = sent || queue.shift(); shared = null; dropRef();
+  if (sent) [queue, held] = [queue, held].map(l => l.filter(t => key(t) !== key(sent)));   // da ne svira ponovo iz plejliste
   enqueue([]); show(cur); drawQueue(); fill();
   if (sent) $("from").hidden = false;
   load(cur); waited = 0; lastPos = 0;
@@ -1156,7 +1174,7 @@ const SHARE_TO = [
 ];
 async function shareSong(t, btn) {
   const url = songUrl(t), menu = $("smenu");
-  const name = `${t.title} · ${t.artist}`;
+  const name = songName(t);
   if (navigator.share && touch.matches) {
     try { return await navigator.share({ title: name, text: name, url }); }
     catch (e) { if (e.name === "AbortError") return; }   // slušalac je odustao; inače otvori naš meni
@@ -1367,6 +1385,12 @@ const nearBottom = () => box.scrollHeight - box.scrollTop - box.clientHeight < 6
 const toBottom = () => { box.scrollTop = box.scrollHeight; unseen = 0; $("newBtn").classList.remove("on"); };
 function setStatus(ok, txt) { chatOk = ok; $("cBar").classList.toggle("off", !ok); $("cStatus").textContent = txt; }
 function countMsgs() { const n = box.querySelectorAll(".msg").length; $("cTitle").textContent = n ? count(n, "poruka", "poruke", "poruka") : ""; }
+// Link ka pesmi sa Spotifuja, ili stari oblik „♪ Naslov · Izvođač“ sa linkom ka izdanju na Internet Archive-u
+function songRef(link, name) {
+  let u; try { u = new URL(link); } catch (e) { return null; }
+  if ([new URL(SITE).host, location.host].includes(u.host)) return u.searchParams.get("pesma")?.match(/^[\w.-]+\/[a-z0-9]+/)?.[0];
+  return name && u.host === "archive.org" ? u.pathname.match(/^\/details\/([\w.-]+)$/)?.[1] : null;
+}
 function msgEl(m) {
   const d = document.createElement("article");
   const me = mine.has(m.id);
@@ -1377,9 +1401,19 @@ function msgEl(m) {
   const t = document.createElement("time"); t.textContent = ago(m.ts); t.dateTime = new Date(m.ts * 1000).toISOString(); t.title = new Date(m.ts * 1000).toLocaleString("sr-Latn");
   h.append(b, t);
   const p = document.createElement("p");
-  m.text.split(/(https?:\/\/[^\s<>"']+)/g).forEach((part, i) => {
-    if (i % 2) { const a = document.createElement("a"); a.href = part; a.textContent = part.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60); a.title = part; a.target = "_blank"; a.rel = "noopener nofollow ugc"; p.append(a); }
-    else p.append(part);
+  const parts = m.text.split(/(https?:\/\/[^\s<>"']+)/g);
+  const nameIn = text => text.match(/♪ ([^♪\n]+?)\s$/)?.[1];
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) {   // naziv ispred linka ka pesmi postaje tekst tog linka
+      const name = nameIn(part);
+      p.append(name && songRef(parts[i + 1], name) ? part.slice(0, part.lastIndexOf("♪")) : part);
+      return;
+    }
+    const a = document.createElement("a"), name = nameIn(parts[i - 1]), ref = songRef(part, name);
+    a.href = part;
+    if (ref) { a.className = "tune"; a.dataset.song = ref; a.dataset.name = name || ""; a.textContent = "♪ " + (name || "Pusti pesmu"); a.title = "Pusti ovu pesmu"; }
+    else { a.textContent = part.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60); a.title = part; a.target = "_blank"; a.rel = "noopener nofollow ugc"; }
+    p.append(a);
   });
   d.append(h, p);
   return d;
@@ -1425,6 +1459,11 @@ async function loadChat(force) {
 }
 box.addEventListener("scroll", () => { if (nearBottom()) { unseen = 0; $("newBtn").classList.remove("on"); } });
 $("newBtn").addEventListener("click", toBottom);
+box.addEventListener("click", e => {
+  const a = e.target.closest("a.tune");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // novi tab ostaje moguć
+  e.preventDefault(); playShared(a.dataset.song, a.dataset.name);
+});
 try { $("cName").value = localStorage.getItem("spotifujName") || ""; } catch (e) {}
 const ta = $("cText");
 const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + "px"; $("cCount").textContent = `${ta.value.length}/500`; };
@@ -1433,7 +1472,7 @@ ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e
 $("cNow").addEventListener("click", () => {
   const t = cur || queue[0];
   if (!t) { $("chatMsg").textContent = "Pusti radio, pa ubaci pesmu koja svira."; return; }
-  ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + `♪ ${t.title} · ${t.artist} ${page(t)}`;
+  ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + `♪ ${songName(t)} ${songUrl(t)}`;
   ta.focus(); grow();
 });
 $("chatForm").addEventListener("submit", async e => {
