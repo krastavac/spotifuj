@@ -398,33 +398,147 @@ header :focus-visible{outline-color:var(--on-accent)}
 </div></section>
 
 <style>
-form{display:grid;gap:14px;max-width:640px}
-label.f{display:grid;gap:6px;font-weight:600}
+.send{justify-self:start;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:14px 28px;font-weight:600;min-height:48px}
 input[type=text],input[type=url],input[type=email],textarea,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-primary);min-height:48px}
-textarea{min-height:110px}
 input,textarea,select{transition:border-color .2s var(--ease)}
 :is(input,textarea,select):hover{border-color:var(--text-muted)}
 :is(input,textarea,select):focus{border-color:var(--text-primary)}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:none}
-.send{justify-self:start;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:14px 28px;font-weight:600;min-height:48px}
-#subMsg{margin:0;font-weight:600;min-height:1.6em}#subMsg.err{color:var(--accent-text)}
+
+/* Pošalji muziku: cela strana je logo u velikom. Kaseta ima lice, a forma je njen isplaženi jezik.
+   color-scheme na kaseti i jeziku drži iste boje i u svetloj i u tamnoj temi. */
+#posalji{background:var(--accent);color:var(--on-accent)}
+#posalji :focus-visible{outline-color:var(--on-accent)}
+.feed{display:grid;grid-template:"say" auto "tape" auto "diet" auto/minmax(0,1fr);padding-block:clamp(28px,5vw,64px) clamp(48px,7vw,96px)}
+.say{grid-area:say}
+.feed h1{font-size:clamp(50px,15vw,112px);line-height:.92;letter-spacing:-.04em;margin:0 0 clamp(16px,2vw,26px) -.05em}
+.feed .lead{max-width:38ch;margin:0 0 32px}
+#sub{grid-area:tape;scroll-margin-top:16px}
+.tape{color-scheme:light;position:relative;background:var(--surface);color:var(--text-primary);border-radius:clamp(28px,5vw,52px);padding:clamp(16px,3vw,30px) clamp(16px,3.4vw,36px) clamp(50px,7vw,70px)}
+.tape .sticker{min-height:112px;border-bottom:3px solid var(--accent)}
+#posalji .tape :focus-visible{outline:0}
+.tape label{font-weight:600}
+#posalji #sName{display:block;width:100%;border:0;border-radius:0;background:none;padding:0;min-height:58px;font:400 clamp(25px,4vw,42px)/1.2 "Archivo Black",sans-serif;letter-spacing:-.03em;text-overflow:ellipsis}
+#sName::placeholder{color:var(--text-muted);opacity:.85}
+.tape .sticker:focus-within{border-color:var(--text-primary)}
+.tape .bad{margin:0 0 10px;color:var(--accent-text)}
+.tape h2{font-size:clamp(38px,7.4vw,76px);line-height:1;letter-spacing:-.04em;padding-top:14px}
+.face{display:block;width:min(88%,480px);margin:clamp(16px,2.6vw,28px) auto 0;overflow:visible}
+.face .pupil{transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .3s var(--ease)}
+.face .hub{transform:rotate(var(--turn));transform-box:view-box;animation:roll 7s linear infinite}
+.look .face .hub{animation-play-state:paused}
+.chew .face .hub{animation:roll .5s linear infinite}
+.mouth{position:absolute;inset:auto 5% clamp(22px,3vw,30px);height:clamp(13px,2vw,20px);background:var(--accent)}
+.mouthful{position:relative;width:86%;margin:calc(-1*clamp(29px,4.1vw,41px)) auto 0;clip-path:inset(0 -24px -24px)}
+.tongue-form{color-scheme:dark;background:var(--bg-primary);color:var(--text-primary);border-radius:0 0 clamp(60px,11vw,120px) clamp(60px,11vw,120px);padding:0 clamp(20px,4.6vw,48px) clamp(44px,6vw,64px);animation:stick .5s var(--ease)}
+@keyframes stick{from{transform:translateY(-45%)}}
+.tongue-form::before{content:"";display:block;width:6px;height:clamp(54px,7vw,76px);margin:0 auto 22px;border-radius:0 0 3px 3px;background:var(--accent)}
+.swallow{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease)}
+.swallow>div{display:grid;gap:30px;overflow:clip;overflow-clip-margin:8px}
+.fed .swallow{grid-template-rows:0fr}.fed .swallow>div{overflow:hidden}
+.f{display:grid;gap:2px;border:0;margin:0;padding:0}
+.f :is(label,legend){padding:0;font:400 19px/1.25 "Archivo Black",sans-serif;letter-spacing:-.015em}
+.f .tip{color:var(--text-muted);font-size:15px;line-height:1.45;margin:2px 0 0}
+.f :is(input[type=url],input[type=email],textarea){width:100%;background:none;border:0;border-bottom:2px solid var(--text-muted);border-radius:0;padding:8px 0;font-size:18px}
+.f input::placeholder{color:var(--text-muted);opacity:1}
+.f textarea{min-height:84px;resize:vertical;line-height:1.45}
+.f :is(input,textarea):hover{border-color:var(--text-primary)}
+#posalji .f :is(input[type=url],input[type=email],textarea):focus{outline:0;border-color:var(--text-primary);box-shadow:0 2px var(--text-primary)}
+#posalji .f [aria-invalid=true]{border-color:var(--accent-text)}
+.bad{margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:var(--accent-text)}.bad:empty{display:none}
+.lic{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px;align-items:center;border-bottom:1px solid var(--border);cursor:pointer}
+.lic:first-of-type{margin-top:6px}
+#posalji .f .lic{padding:12px 0;font:400 16px/1.4 Archivo,sans-serif;letter-spacing:0}
+.lic b{font-weight:600}.lic span span{display:block;color:var(--text-muted);font-size:15px}
+/* Izabrana licenca izgleda kao kalem sa kasete */
+.lic input,.own input{appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--text-muted);display:grid;place-items:center;cursor:pointer;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.lic input{border-radius:50%}.own input{border-radius:7px}
+.lic input::before{content:"";width:10px;height:10px;background:var(--on-accent);scale:0;transition:scale .25s var(--ease),rotate .4s var(--ease)}
+.lic input:checked::before{scale:1;rotate:180deg}
+.own input::before{content:"";width:8px;height:14px;margin-top:-4px;border:solid var(--on-accent);border-width:0 3px 3px 0;rotate:45deg;scale:0;transition:scale .2s var(--ease)}
+.own input:checked::before{scale:1}
+:is(.lic,.own) input:checked{background:var(--accent);border-color:var(--accent)}
+:is(.lic,.own):hover input:not(:checked){border-color:var(--text-primary)}
+:is(.lic,.own):active input{border-color:var(--accent)}
+#posalji .f .own{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;font:400 16px/1.5 Archivo,sans-serif;letter-spacing:0;cursor:pointer}
+.end{display:grid;justify-items:center;text-align:center;gap:14px;margin-top:30px}
+.fed .end{margin-top:0}
+.end .send{justify-self:center;font-size:19px;min-height:60px;padding:14px 36px}
+#subMsg{margin:0;text-wrap:balance;font-weight:600;line-height:1.45;max-width:36ch}#subMsg:empty{display:none}#subMsg.err{color:var(--accent-text)}
+#posalji [hidden]{display:none}
+.diet{grid-area:diet;margin:44px 0 0;display:grid;gap:26px}
+.diet dt{font:400 clamp(26px,3vw,36px)/1.1 "Archivo Black",sans-serif;letter-spacing:-.025em}
+.diet dd{margin:6px 0 0;max-width:36ch;font-size:17px}
+@media(min-width:601px) and (max-width:959px){.diet{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){
+  .feed{grid-template:"say tape" auto "diet tape" 1fr/minmax(0,5fr) minmax(0,7fr);column-gap:clamp(32px,5vw,72px)}
+  .feed h1{font-size:clamp(80px,8.6vw,112px)}
+  .diet{margin-top:clamp(28px,4vw,56px);align-content:start;gap:36px}
+  .diet dt{font-size:clamp(36px,3.9vw,48px)}.diet dd{font-size:18px}
+}
+@media(max-width:480px){.mouth{inset-inline:3%}.mouthful{width:91%}}
 </style>
-<section class="view" id="posalji"><div class="wrap page">
-  <h1>Pošalji svoju muziku</h1>
-  <p class="lead">Primamo muziku pod slobodnom licencom (CC BY ili CC BY-SA). Pošalji link ka pesmama, mi ih preslušamo i ubacimo u program.</p>
-  <form id="sub">
-    <label class="f">Ime izvođača <input type="text" id="sName" maxlength="120" required></label>
-    <label class="f">Link ka muzici (Internet Archive, Bandcamp, sopstveni sajt…) <input type="url" id="sLink" maxlength="500" required placeholder="https://"></label>
-    <label class="f">Licenca
-      <select id="sLic"><option>CC BY-SA 4.0</option><option>CC BY 4.0</option><option>Drugo (napiši u poruci)</option></select></label>
-    <label class="f">Tvoj email <input type="email" id="sMail" maxlength="200" required></label>
-    <label class="f">Poruka (žanr, grad, par reči o tebi) <textarea id="sNote" maxlength="3000"></textarea></label>
-    <label class="chk"><input type="checkbox" id="sOk" required> Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom slobodnom licencom.</label>
-    <label class="hp" aria-hidden="true">Sajt <input type="text" id="sSite" tabindex="-1" autocomplete="off"></label>
-    <button class="send" id="sSend">Pošalji muziku</button>
-    <p id="subMsg" role="status"></p>
+<section class="view" id="posalji"><div class="wrap feed">
+  <div class="say">
+    <h1>Nahrani kasetu</h1>
+    <p class="lead">Gladna je, a jede samo slobodnu muziku. Daj joj link ka svojim pesmama, mi ih preslušamo i ubacimo u program.</p>
+  </div>
+  <form id="sub" novalidate>
+    <div class="tape">
+      <div class="sticker">
+        <div class="f" id="sNameRow">
+          <label for="sName">Ime izvođača</label>
+          <input type="text" id="sName" maxlength="120" required autocomplete="off" placeholder="Kao na plakatu" aria-describedby="sNameBad">
+          <p class="bad" id="sNameBad"></p>
+        </div>
+        <h2 id="sDone" tabindex="-1" hidden>Progutano!</h2>
+      </div>
+      <svg class="face" viewBox="0 0 92 34" aria-hidden="true"><g fill="#c9271f"><circle cx="20" cy="17" r="16"/><circle cx="72" cy="17" r="16"/></g><g class="pupil" fill="#fffdf7"><path class="hub" style="transform-origin:20px 17px" d="M12.5 9.5h11v11h-11z"/><path class="hub" style="transform-origin:72px 17px" d="M64.5 9.5h11v11h-11z"/></g></svg>
+      <div class="mouth"></div>
+    </div>
+    <div class="mouthful"><div class="tongue-form">
+      <div class="swallow" id="sFields"><div>
+        <div class="f">
+          <label for="sLink">Link ka muzici</label>
+          <p class="tip" id="sLinkTip">Internet Archive, Bandcamp, tvoj sajt, svejedno, samo da svira.</p>
+          <input type="url" id="sLink" maxlength="500" required placeholder="https://" aria-describedby="sLinkTip sLinkBad">
+          <p class="bad" id="sLinkBad"></p>
+        </div>
+        <fieldset class="f">
+          <legend>Šta drugi smeju s tvojom muzikom?</legend>
+          <label class="lic"><input type="radio" name="sLic" value="CC BY-SA 4.0" checked><span><b>CC BY-SA 4.0</b><span>Sve, uz tvoje ime, a i prerade ostaju slobodne.</span></span></label>
+          <label class="lic"><input type="radio" name="sLic" value="CC BY 4.0"><span><b>CC BY 4.0</b><span>Sve, samo da kažu čije je.</span></span></label>
+          <label class="lic"><input type="radio" name="sLic" value="Drugo (napiši u poruci)"><span><b>Nešto treće</b><span>Napiši u poruci koja je licenca.</span></span></label>
+        </fieldset>
+        <div class="f">
+          <label for="sMail">Tvoj email</label>
+          <p class="tip" id="sMailTip">Da imamo gde da ti odgovorimo. Na sajtu ga neće biti.</p>
+          <input type="email" id="sMail" maxlength="200" required autocomplete="email" aria-describedby="sMailTip sMailBad">
+          <p class="bad" id="sMailBad"></p>
+        </div>
+        <div class="f">
+          <label for="sNote">Poruka</label>
+          <p class="tip" id="sNoteTip">Žanr, grad, ko lupa u bubnjeve. Može i bez toga.</p>
+          <textarea id="sNote" maxlength="3000" aria-describedby="sNoteTip sNoteBad"></textarea>
+          <p class="bad" id="sNoteBad"></p>
+        </div>
+        <div class="f">
+          <label class="own"><input type="checkbox" id="sOk" required aria-describedby="sOkBad"><span>Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom slobodnom licencom.</span></label>
+          <p class="bad" id="sOkBad"></p>
+        </div>
+        <label class="hp" aria-hidden="true">Sajt <input type="text" id="sSite" tabindex="-1" autocomplete="off"></label>
+      </div></div>
+      <div class="end">
+        <p id="subMsg" role="status"></p>
+        <button class="send" id="sSend">Pošalji muziku</button>
+        <button type="button" class="send" id="sMore" hidden>Daj joj još</button>
+      </div>
+    </div></div>
   </form>
+  <dl class="diet">
+    <div><dt>Jede</dt><dd>Tvoje pesme, bilo kog žanra, pod licencom CC BY ili CC BY-SA. I one snimljene u garaži.</dd></div>
+    <div><dt>Ne jede</dt><dd>Obrade tuđih pesama, tuđe semplove bez dozvole i licence sa oznakom NC ili ND. Od toga je boli stomak.</dd></div>
+    <div><dt>Ne uzima kajmak</dt><dd>Muzika ostaje tvoja. Kad zasvira, pored nje stoje tvoje ime i link ka izdanju.</dd></div>
+  </dl>
 </div></section>
 </main>
 
@@ -1031,21 +1145,81 @@ $("seek").addEventListener("pointerdown", e => {
 });
 
 // Pošalji muziku: poruku šalje muzika.php na serveru, koji jedini zna adresu primaoca
-$("sub").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = $("sSend"), say = (txt, err) => { $("subMsg").textContent = txt; $("subMsg").classList.toggle("err", !!err); };
-  if (btn.disabled) return;
-  btn.disabled = true; say("Šaljem…");
-  try {
-    const body = new URLSearchParams({ name: $("sName").value, link: $("sLink").value, license: $("sLic").value,
-      email: $("sMail").value, note: $("sNote").value, ok: $("sOk").checked ? "1" : "", website: $("sSite").value });
-    const r = await fetch(SERVER + "muzika.php", { method: "POST", body });
-    const d = await r.json();
-    if (!r.ok || d.error) say(d.error || "Poruka nije poslata. Pokušaj kasnije.", true);
-    else { $("sub").reset(); say("Hvala! Muzika je stigla, javićemo se na tvoj email."); }
-  } catch (err) { say("Slanje trenutno ne radi. Pokušaj kasnije.", true); }
-  btn.disabled = false;
-});
+{
+  const form = $("sub");
+  const lic = () => form.querySelector("[name=sLic]:checked").value;
+  const say = (txt, err) => { $("subMsg").textContent = txt; $("subMsg").classList.toggle("err", !!err); };
+  // Ko upiše samo „bend.bandcamp.com“ dobija ispravnu adresu, jer server traži ceo link
+  const cleanLink = s => {
+    try {
+      const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : "https://" + s);
+      return /^https?:$/.test(u.protocol) && u.hostname.includes(".") && u.href.length <= 500 ? u.href : "";
+    } catch { return ""; }
+  };
+  const checks = {
+    sName: el => el.value.trim() ? "" : "Upiši ime, da se zna čije je.",
+    sLink: el => !el.value.trim() ? "Bez linka nema šta da jede." : cleanLink(el.value.trim()) ? "" : "Ovo ne liči na link. Kopiraj celu adresu stranice.",
+    sMail: el => el.value.trim() && el.validity.valid ? "" : "Upiši ispravan email, inače nemamo gde da ti odgovorimo.",
+    sNote: el => lic().startsWith("Drugo") && !el.value.trim() ? "Napiši ovde pod kojom licencom puštaš muziku." : "",
+    sOk: el => el.checked ? "" : "Potvrdi da je muzika tvoja. Tuđu ne jede.",
+  };
+  const check = id => {
+    const bad = checks[id]($(id));
+    $(id + "Bad").textContent = bad;
+    if (bad) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+    return !bad;
+  };
+  form.addEventListener("input", e => {
+    if ($(e.target.id)?.hasAttribute("aria-invalid")) check(e.target.id);
+    if (e.target.name === "sLic" && $("sNote").hasAttribute("aria-invalid")) check("sNote");
+  });
+  $("sLink").addEventListener("change", e => { e.target.value = cleanLink(e.target.value.trim()) || e.target.value; });
+
+  // Oči kasete gledaju u polje koje se popunjava
+  const face = form.querySelector(".face");
+  form.addEventListener("focusin", e => {
+    const a = face.getBoundingClientRect(), b = e.target.getBoundingClientRect();
+    const x = b.left + Math.min(b.width, a.width) / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+    const d = Math.hypot(x, y) || 1;
+    face.style.setProperty("--gx", (x / d * 4).toFixed(1) + "px");
+    face.style.setProperty("--gy", (y / d * 4).toFixed(1) + "px");
+    form.classList.add("look");
+  });
+  form.addEventListener("focusout", e => {
+    if (form.contains(e.relatedTarget)) return;
+    form.classList.remove("look");
+    face.style.removeProperty("--gx"); face.style.removeProperty("--gy");
+  });
+
+  // Kad muzika stigne, kaseta uvuče jezik zajedno sa poljima
+  const fed = on => {
+    form.classList.toggle("fed", on);
+    $("sFields").inert = on;
+    $("sNameRow").hidden = $("sSend").hidden = on;
+    $("sDone").hidden = $("sMore").hidden = !on;
+    $(on ? "sDone" : "sName").focus({ preventScroll: true });
+    form.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  };
+  $("sMore").addEventListener("click", () => { say(""); fed(false); });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("sSend");
+    if (btn.disabled || form.classList.contains("fed")) return;
+    const wrong = Object.keys(checks).filter(id => !check(id));
+    if (wrong.length) { say(""); $(wrong[0]).focus(); return; }
+    btn.disabled = true; form.classList.add("chew"); say("Žvaće…");
+    try {
+      const body = new URLSearchParams({ name: $("sName").value, link: cleanLink($("sLink").value.trim()), license: lic(),
+        email: $("sMail").value, note: $("sNote").value, ok: "1", website: $("sSite").value });
+      const r = await fetch(SERVER + "muzika.php", { method: "POST", body });
+      const d = await r.json();
+      if (!r.ok || d.error) say(d.error || "Poruka nije poslata. Pokušaj kasnije.", true);
+      else { form.reset(); say("Hvala! Muzika je stigla, javićemo se na tvoj email."); fed(true); }
+    } catch (err) { say("Slanje trenutno ne radi. Pokušaj kasnije, sve što piše u formi ostaje tu.", true); }
+    btn.disabled = false; form.classList.remove("chew");
+  });
+}
 
 // Navigacija preko #oznake
 function route() {
