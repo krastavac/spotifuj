@@ -97,7 +97,7 @@ header :focus-visible{outline-color:var(--on-accent)}
 </script>
 
 <style>
-.view{display:none}.view.on{display:block}
+.view{display:none;scroll-margin-top:100vh}.view.on{display:block} /* margina: stranica otvorena preko #oznake kreće od zaglavlja */
 #radio .hero{overflow-x:clip;max-width:none;padding-inline:20px;padding-block:20px 32px;display:grid;grid-template:"air disc" auto "now now" auto/minmax(0,1fr) auto;gap:20px 16px}
 .onair{grid-area:air;align-self:end}#now{grid-area:now}
 .disc{grid-area:disc;width:min(54vw,250px);margin-right:-15vw;aspect-ratio:1;border-radius:50%;position:relative;
@@ -294,16 +294,53 @@ header :focus-visible{outline-color:var(--on-accent)}
 .page{padding-block:48px 64px}
 .page h1{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
 .lead{font-size:19px;max-width:65ch;margin:0 0 32px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
-.artist{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px}
-.artist h3{font-size:22px;margin-bottom:6px}
-.artist p{margin:4px 0;color:var(--text-muted);font-size:15px}
-.artist a{font-weight:600}
+/* Izvođači: spisak kao na plakatu, ime krupno levo, a njegove pesme desno */
+.lineup h1{font-size:clamp(46px,11vw,136px);line-height:.92;letter-spacing:-.04em;margin:0 0 0 -.07em}
+.lineup .lead{margin:clamp(18px,2.6vw,32px) 0 0}
+.tally{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;margin:clamp(28px,5vw,64px) 0 0;min-height:48px;font-weight:600}
+.tally p{margin:0}
+.tally button{background:none;border:0;padding:0;min-height:44px;color:var(--text-muted);font-size:15px;text-decoration:underline;text-underline-offset:.2em}
+.tally button:hover{color:var(--accent-text)}.tally button:active{color:var(--text-primary)}
+#artists{list-style:none;margin:0;padding:0}
+.act{border-top:1.5px solid var(--text-primary);padding-block:20px 14px}
+.act h2{font-size:clamp(28px,4.2vw,56px);line-height:1;letter-spacing:-.035em;overflow-wrap:break-word;text-wrap:balance}
+.act .onair{display:none;margin-top:10px}
+.live .act.current h2{color:var(--accent-text)}
+.live .act.current .onair{display:inline-flex}
+.act ul{list-style:none;margin:12px 0 0;padding:0}
+.song{display:grid;grid-template-columns:60px minmax(0,1fr) 48px;gap:14px;align-items:center;padding-block:8px}
+.song img{display:block;width:60px;height:60px;border-radius:6px;object-fit:cover;background:repeating-radial-gradient(circle,#1b1918 0 2px,#262321 2px 4px)}
+.song p{margin:0;line-height:1.35;overflow-wrap:anywhere}
+.song .t{font-size:17px;font-weight:600}
+.song .from{margin-top:3px;font-size:14px;color:var(--text-muted)}
+.song .from a:last-child{white-space:nowrap}
+.song button{width:48px;height:48px;padding:0;display:grid;place-items:center;border:1.5px solid var(--border);border-radius:50%;background:none;color:var(--text-primary)}
+.song button:hover{border-color:var(--text-primary);background:var(--text-primary);color:var(--bg-primary)}
+.song button:active{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.song button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quiet{border-top:1.5px solid var(--text-primary);margin-top:clamp(28px,5vw,64px);padding-top:24px}
+.quiet h2{font-size:clamp(28px,4.2vw,56px);letter-spacing:-.035em;max-width:16ch}
+.quiet p{max-width:52ch;margin:14px 0 22px}
+.quiet a{display:inline-flex;align-items:center;min-height:56px;padding:12px 30px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px;text-decoration:none;transition:background-color .2s var(--ease),scale .2s var(--ease)}
+.quiet a:is(:hover,:active){background:var(--accent-deep);color:var(--on-accent)}.quiet a:active{scale:.96}
+:is(.tally,.quiet)[hidden]{display:none}
+@media(min-width:781px){
+  .lineup .lead{margin-left:41.666%}
+  .act{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding-block:26px 20px}
+  .act>div{padding-right:32px}
+  .act ul{margin:-8px 0 0}
+}
 </style>
-<section class="view" id="izvodjaci"><div class="wrap page">
-  <h1>Izvođači u tvojoj plejlisti</h1>
-  <p class="lead">Svi oni su svoju muziku pustili slobodnom, pod licencom CC BY, CC BY-SA ili CC0: smeš da je slušaš, deliš i prerađuješ, dok god navodiš autora. Ako ti se nešto dopadne, idi direktno kod njih.</p>
-  <div class="grid" id="artists"></div>
+<section class="view" id="izvodjaci"><div class="wrap page lineup">
+  <h1>Izvođači</h1>
+  <p class="lead">Svi koje ti je radio pustio, poslednji na vrhu. Svoju muziku su pustili slobodnom: smeš da je slušaš, deliš i prerađuješ, dok god navodiš autora.</p>
+  <div class="tally" id="tally"><p id="tallyTxt" role="status"></p><button type="button" id="wipe"></button></div>
+  <ol id="artists"></ol>
+  <div class="quiet" id="quiet">
+    <h2>Još niko nije svirao.</h2>
+    <p>Pusti radio, pa se vrati ovde. Svaka pesma koju čuješ ostaje na spisku, sa omotom, linkom ka celom izdanju i dugmetom za deljenje. Spisak se čuva samo u tvom pregledaču.</p>
+    <a href="#radio" id="quietPlay">Pusti radio</a>
+  </div>
 </div></section>
 
 <style>
@@ -550,7 +587,7 @@ function tidy(raw, artist) {
 const audio = $("audio");
 let items = [];          // Internet Archive identifikatori koji još nisu ispitani
 let queue = [];          // pesme koje slede
-let heard = [];          // pesme koje su svirale (za stranicu Izvođači)
+let heard = [];          // pesme koje su svirale otkad je stranica otvorena
 let cur = null, playing = false, filling = null;
 let held = [];           // pesme koje čekaju jer je isti izvođač bio odmah pre njih
 let genre = GENRES[0], gen = 0;   // gen raste pri promeni žanra, da stara pretraga ne upadne u novi red
@@ -680,9 +717,10 @@ function fill() {
 }
 
 let shown = null;        // pesma čiji su podaci na ekranu
+let menuFrom = null;     // dugme iz kog je otvoren meni za deljenje
 function show(t) {
   shown = t; $("share").hidden = false; $("airTxt").textContent = "Tvoja plejlista";
-  if ($("smenu").matches(":popover-open")) $("smenu").hidePopover();
+  if (menuFrom === $("share")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
   $("title").textContent = t.title; $("title").classList.remove("idle");
   $("artist").textContent = t.artist;
   $("album").textContent = "sa izdanja " + t.album;
@@ -703,15 +741,52 @@ function drawQueue() {
   ).join("") || `<li><span></span><span class="a">Biram muziku…</span><span></span></li>`;
 }
 
-function drawArtists() {
-  const by = new Map();
-  heard.forEach(t => { const v = by.get(t.artist) || { albums: new Map(), n: 0 }; v.n++; v.albums.set(t.item, t); by.set(t.artist, v); });
-  $("artists").innerHTML = [...by.keys()].sort((a, b) => a.localeCompare(b)).map(a => {
-    const v = by.get(a);
-    return `<div class="artist"><h3>${esc(a)}</h3><p>${v.n} ${v.n === 1 ? "pesma" : v.n < 5 ? "pesme" : "pesama"} odslušano</p>` +
-      [...v.albums.values()].map(t => `<p><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · ${esc(t.license)}</p>`).join("") + `</div>`;
-  }).join("") || `<p class="note">Pusti radio, a ovde će se pojaviti izvođači koje čuješ.</p>`;
+// ---- Stranica Izvođači: pesme koje su svirale, najnovija prva. Spisak ostaje samo u pregledaču slušaoca. ----
+const LOG_MAX = 300;
+let log = [], wiped = null;   // wiped čuva obrisan spisak, da brisanje može da se poništi
+try { log = JSON.parse(localStorage.getItem("spotifujCuo") || "[]").filter(t => t?.item && t.file && t.title && t.artist); } catch (e) {}
+const saveLog = () => { try { localStorage.setItem("spotifujCuo", JSON.stringify(log)); } catch (e) {} };
+const same = (a, b) => a.item === b.item && a.file === b.file;
+function remember(t) {
+  log = [t, ...log.filter(x => !same(x, t))].slice(0, LOG_MAX);
+  wiped = null; saveLog(); drawArtists();
 }
+// 1 pesma, 2 pesme, 5 pesama, 21 pesma
+const count = (n, one, few, many) => {
+  const d = n % 10, teen = n % 100 > 10 && n % 100 < 15;
+  return `${n} ${!teen && d === 1 ? one : !teen && d > 1 && d < 5 ? few : many}`;
+};
+const SHARE_ICON = $("share").querySelector("svg").outerHTML;
+function drawArtists() {
+  const acts = new Map();
+  log.forEach((t, i) => { const k = who(t); if (!acts.has(k)) acts.set(k, []); acts.get(k).push(i); });
+  // Nova pesma pomera redove: vrati fokus na dugme iste pesme
+  const focused = document.activeElement?.closest?.("#artists button")?.dataset.song;
+  $("artists").innerHTML = [...acts.values()].map(songs => {
+    const current = cur && songs.some(i => same(log[i], cur));
+    return `<li class="act${current ? " current" : ""}"><div><h2>${esc(log[songs[0]].artist)}</h2><span class="onair"><i></i>Sad svira</span></div><ul>` + songs.map(i => {
+      const t = log[i];
+      return `<li class="song"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy">
+        <div><p class="t">${esc(t.title)}</p><p class="from"><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
+        <button type="button" data-song="${esc(t.item + "/" + t.file)}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></li>`;
+    }).join("") + "</ul></li>";
+  }).join("");
+  if (focused) [...$("artists").querySelectorAll("button")].find(b => b.dataset.song === focused)?.focus({ preventScroll: true });
+  $("tally").hidden = !log.length && !wiped;
+  $("quiet").hidden = !!log.length;
+  $("tallyTxt").textContent = log.length ? `${count(acts.size, "izvođač", "izvođača", "izvođača")}, ${count(log.length, "pesma", "pesme", "pesama")}` : "Spisak je obrisan.";
+  $("wipe").textContent = log.length ? "Obriši spisak" : "Vrati spisak";
+}
+$("wipe").addEventListener("click", () => {
+  if (log.length) { wiped = log; log = []; } else { log = wiped || []; wiped = null; }
+  saveLog(); drawArtists();
+});
+$("quietPlay").addEventListener("click", () => { if (!playing) toggle(); });
+$("artists").addEventListener("click", e => {
+  const b = e.target.closest("button[data-song]");
+  const t = b && log.find(x => x.item + "/" + x.file === b.dataset.song);
+  if (t) shareSong(t, b);
+});
 
 // Učitavanje pesme. Kad se <audio> prepusti adresa sa Internet Archive-a, u Chrome-u ume da ostane na 0:00 iako podaci stižu,
 // zato sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource). Gde to ne može, plejer dobija običnu adresu.
@@ -841,8 +916,8 @@ const SHARE_TO = [
   ["Facebook", u => `https://www.facebook.com/sharer/sharer.php?u=${u}`],
   ["X", (u, txt) => `https://x.com/intent/post?text=${txt}&url=${u}`]
 ];
-$("share").addEventListener("click", async () => {
-  const t = shown, url = songUrl(t), menu = $("smenu");
+async function shareSong(t, btn) {
+  const url = songUrl(t), menu = $("smenu");
   const name = `${t.title} · ${t.artist}`;
   if (navigator.share && touch.matches) {
     try { return await navigator.share({ title: name, text: name, url }); }
@@ -856,13 +931,16 @@ $("share").addEventListener("click", async () => {
     const href = link(encodeURIComponent(url), txt);
     return `<li><a href="${esc(href)}"${href.startsWith("https") ? ' target="_blank" rel="noopener"' : ""}>${to}</a></li>`;
   }).join("");
-  menu.showPopover();
+  if (menu.matches(":popover-open")) menu.hidePopover();
+  menu.showPopover(); menuFrom = btn;
   // Ispod dugmeta, a iznad njega ako dole nema mesta
-  const b = $("share").getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+  const b = btn.getBoundingClientRect(), h = menu.offsetHeight, w = menu.offsetWidth, vw = document.documentElement.clientWidth;
   const top = b.bottom + 10 + h <= innerHeight ? b.bottom + 10 : Math.max(10, b.top - h - 10);
   menu.style.top = top + scrollY + "px";
   menu.style.left = Math.max(16, Math.min(b.left, vw - w - 16)) + "px";
-});
+}
+$("share").addEventListener("click", () => shareSong(shown, $("share")));
+$("smenu").addEventListener("beforetoggle", e => { if (e.newState === "closed") menuFrom = null; });
 $("smLinks").addEventListener("click", e => { if (e.target.closest("a")) $("smenu").hidePopover(); });
 $("smCopy").addEventListener("click", async () => {
   $("smUrl").select();
@@ -900,7 +978,7 @@ function setGenre(id) {
 }
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
-audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
+audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); remember(cur); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
   if (!playing || !cur) return;
