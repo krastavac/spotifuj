@@ -110,13 +110,16 @@ header :focus-visible{outline-color:var(--on-accent)}
 .credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--text-primary);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
 .credit a{font-weight:600}
 #msg{color:var(--accent-text);font-size:14px;min-height:1.4em;margin-top:10px}
-.genres{margin:14px 0 0}
-.genres p{margin:0 0 8px;font-weight:600;font-size:14px;color:var(--text-muted)}
-.genres div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.genres button{background:none;color:var(--text-primary);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
-@media(max-width:600px){.genres div{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
-.genres button:hover{border-color:var(--text-primary);background:var(--surface)}
-.genres button[aria-pressed=true],.genres button:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.genres{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.genres p{grid-column:1/-1;margin:0;font-weight:600;font-size:14px;color:var(--text-muted)}
+.genres div{display:contents}
+.genres :is(button,select){background:none;color:var(--text-primary);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
+.genres select{appearance:none;font-family:inherit;cursor:pointer;text-overflow:ellipsis;padding-right:30px;background:no-repeat right 12px center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23857d74' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.genres option{background:var(--surface);color:var(--text-primary)}
+@media(max-width:600px){.genres{grid-template-columns:minmax(0,1fr)}.genres select{text-align:left;border-radius:999px;justify-self:start;padding-left:14px;font-size:16px}.genres div{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
+.genres :is(button,select):hover{border-color:var(--text-primary);background-color:var(--surface)}
+.genres select.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffdf7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
+.genres button[aria-pressed=true],.genres button:active,.genres select.on{background-color:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 </style>
 <main>
 <section class="view" id="radio">
@@ -136,7 +139,7 @@ header :focus-visible{outline-color:var(--on-accent)}
       <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
       <div class="credit" id="credit"></div>
       <div id="msg" role="status"></div>
-      <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div></div>
+      <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div><select id="moreGenres" aria-label="Još žanrova"></select></div>
     </div>
   </div>
 
@@ -343,18 +346,38 @@ const COLLECTION = "netlabels";           // Internet Archive kolekcija iz koje 
 const POOL_PAGES = 40;                    // bira se iz najslušanijih POOL_PAGES × 100 izdanja
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u. Prazan q znači sve žanrove.
+// Poređani su po broju slobodnih izdanja (decembar 2026). Prvih TOP_GENRES posle "Sve" su dugmad, ostali su u meniju.
+const TOP_GENRES = 12;
 const GENRES = [
-  { id: "sve",          name: "Sve",                q: "" },
-  { id: "ambijent",     name: "Ambijent",           q: 'ambient OR drone OR soundscape OR "new age" OR atmospheric' },
-  { id: "elektronika",  name: "Elektronika",        q: "electronic OR electronica OR idm OR glitch OR downtempo OR electro OR synthpop" },
-  { id: "tehno",        name: "Tehno i haus",       q: "techno OR house OR minimal OR trance OR dance OR club" },
-  { id: "eksperiment",  name: "Eksperimentalno",    q: 'experimental OR noise OR industrial OR "power electronics" OR avantgarde' },
-  { id: "rok",          name: "Rok, pank, metal",   q: 'rock OR punk OR metal OR alternative OR indie OR "post-rock" OR grunge' },
-  { id: "hiphop",       name: "Hip-hop",            q: '"hip hop" OR "hip-hop" OR hiphop OR rap' },
-  { id: "dzez",         name: "Džez, fank, soul",   q: "jazz OR improvisation OR blues OR soul OR funk" },
-  { id: "dab",          name: "Dab i brejks",       q: 'dub OR reggae OR breakbeat OR breakcore OR "drum and bass" OR dnb OR jungle OR dubstep' },
-  { id: "akusticno",    name: "Akustično i klasika", q: 'folk OR acoustic OR "singer-songwriter" OR world OR classical OR piano' },
-  { id: "pop",          name: "Pop i čiptjun",      q: "pop OR chiptune OR 8bit" }
+  { id: "sve", name: "Sve", q: "" },
+  { id: "elektronika", name: "Elektronika", q: 'electronic OR electronica OR electro' },
+  { id: "nojz", name: "Nojz", q: 'noise OR harsh OR "harsh noise"' },
+  { id: "eksperiment", name: "Eksperimentalno", q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic' },
+  { id: "ambijent", name: "Ambijent", q: 'ambient OR soundscape OR "new age" OR atmospheric' },
+  { id: "mracni", name: "Mračni ambijent", q: '"dark ambient" OR drone OR ritual' },
+  { id: "haus", name: "Haus i dens", q: 'house OR "deep house" OR "tech house" OR dance OR club OR trance' },
+  { id: "tehno", name: "Tehno", q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
+  { id: "industrijal", name: "Industrijal", q: 'industrial OR ebm OR "power electronics"' },
+  { id: "idm", name: "IDM i glič", q: 'idm OR glitch OR "clicks and cuts"' },
+  { id: "metal", name: "Metal i hardkor", q: 'metal OR "black metal" OR doom OR grindcore OR hardcore' },
+  { id: "rok", name: "Rok i indi", q: 'rock OR alternative OR indie OR grunge' },
+  { id: "lofi", name: "Lo-fi i čilaut", q: 'lofi OR "lo-fi" OR chillout OR chill OR downtempo OR "trip hop" OR "trip-hop"' },
+  { id: "dnb", name: "Dram end bejs", q: '"drum and bass" OR dnb OR jungle OR breakcore OR breakbeat OR dubstep' },
+  { id: "priroda", name: "Zvuci prirode i okoline", q: '"field recording" OR "field recordings" OR nature' },
+  { id: "dzez", name: "Džez", q: 'jazz OR improvisation OR swing OR bebop' },
+  { id: "sintvejv", name: "Sintvejv i sintpop", q: 'synthwave OR retrowave OR vaporwave OR synthpop OR darkwave OR "new wave"' },
+  { id: "hiphop", name: "Hip-hop", q: '"hip hop" OR "hip-hop" OR hiphop OR rap' },
+  { id: "fank", name: "Fank i soul", q: 'funk OR soul OR disco OR rnb' },
+  { id: "postrok", name: "Post-rok i psihodelija", q: '"post-rock" OR "post rock" OR shoegaze OR psychedelic OR krautrock' },
+  { id: "pank", name: "Pank", q: 'punk OR "post-punk" OR garage' },
+  { id: "akusticno", name: "Folk i akustično", q: 'folk OR acoustic OR "singer-songwriter" OR country OR bluegrass' },
+  { id: "klasika", name: "Klasika i klavir", q: 'classical OR piano OR orchestral OR "modern classical" OR chamber OR neoclassical' },
+  { id: "dab", name: "Dab, rege i ska", q: 'dub OR reggae OR ska OR dancehall' },
+  { id: "pop", name: "Pop", q: 'pop OR "indie pop" OR electropop' },
+  { id: "svet", name: "Muzika sveta", q: 'world OR ethnic OR balkan OR latin OR cumbia OR afro' },
+  { id: "film", name: "Filmska muzika", q: 'soundtrack OR cinematic OR score' },
+  { id: "ciptjun", name: "Čiptjun", q: 'chiptune OR 8bit OR "8-bit" OR chipmusic OR gameboy' },
+  { id: "bluz", name: "Bluz", q: 'blues' }
 ];
 
 // Dozvoljene licence: CC BY, CC BY-SA i CC0 / javno dobro. Bez NC (nekomercijalno) i ND (bez prerada).
@@ -554,12 +577,22 @@ const toggle = () => {
 const skip = () => { playing = true; setUI(); next(); };
 $("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle);
 $("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip);
+const topGenres = GENRES.slice(0, TOP_GENRES + 1), moreGenres = GENRES.slice(TOP_GENRES + 1);
+$("genres").innerHTML = topGenres.map(g => `<button type="button" data-g="${g.id}">${esc(g.name)}</button>`).join("");
+$("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
 function drawGenres() {
-  $("genres").innerHTML = GENRES.map(g => `<button type="button" data-g="${g.id}" aria-pressed="${g === genre}">${esc(g.name)}</button>`).join("");
+  $("genres").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === genre.id));
+  const more = moreGenres.includes(genre);
+  $("moreGenres").value = more ? genre.id : "";
+  $("moreGenres").classList.toggle("on", more);
 }
 $("genres").addEventListener("click", e => {
-  const b = e.target.closest("button[data-g]"); if (!b) return;
-  const g = GENRES.find(x => x.id === b.dataset.g);
+  const b = e.target.closest("button[data-g]");
+  if (b) setGenre(b.dataset.g);
+});
+$("moreGenres").addEventListener("change", e => setGenre(e.target.value));
+function setGenre(id) {
+  const g = GENRES.find(x => x.id === id);
   if (!g || g === genre) return;
   genre = g; gen++;
   try { localStorage.setItem("spotifujGenre", g.id); } catch (e) {}
@@ -567,7 +600,7 @@ $("genres").addEventListener("click", e => {
   drawGenres(); drawQueue();
   // Ako radio svira, odmah pređi na novi žanr; inače samo pripremi novi red
   if (playing) next(); else fill();
-});
+}
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
 audio.addEventListener("playing", () => { if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
