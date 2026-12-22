@@ -139,7 +139,6 @@ header :focus-visible{outline-color:var(--on-accent)}
 .genres select{appearance:none;font-family:inherit;cursor:pointer;text-overflow:ellipsis;padding-right:30px;background:no-repeat right 12px center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23857d74' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");transition:background-color .2s var(--ease),border-color .2s var(--ease)}
 @media(min-width:601px) and (max-width:780px),(min-width:1000px){.genres{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .genres option{background:var(--surface);color:var(--text-primary)}
-@media(max-width:600px){.genres{grid-template-columns:minmax(0,1fr)}.genres select{text-align:left;border-radius:999px;justify-self:start;padding-left:14px;font-size:16px}.genres div{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
 .genres :is(button,select):hover{border-color:var(--text-primary);background-color:var(--surface)}
 .genres select.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffdf7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 .genres button[aria-pressed=true],.genres button:active,.genres select.on{background-color:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -154,6 +153,7 @@ header :focus-visible{outline-color:var(--on-accent)}
 <main>
 <section class="view" id="radio">
   <div class="wrap hero">
+    <label class="pick"><span>Žanr</span><select id="allGenres"></select></label>
     <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
     <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
     <div id="now">
@@ -359,6 +359,44 @@ body:has(#mini.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #mini button:hover{background:var(--accent-deep);color:var(--on-accent)}
 #mini svg{width:20px;height:20px;fill:currentColor}
 #mProg{position:absolute;inset:0 0 auto;height:3px;background:var(--accent);transform-origin:0 0;transform:scaleX(0)}
+</style>
+
+<style>
+/* Telefon: svi žanrovi su u jednom meniju na vrhu, a pesma, dugmad i napredak staju na prvi ekran. */
+.pick{display:none;grid-area:pick;position:relative}
+.pick span{position:absolute;left:18px;top:50%;translate:0 -50%;color:var(--text-muted);font-size:15px;pointer-events:none}
+.pick select{appearance:none;width:100%;min-height:52px;padding:10px 44px 10px 66px;border:1.5px solid var(--text-primary);border-radius:999px;font-weight:600;font-size:17px;text-overflow:ellipsis;cursor:pointer;background:var(--surface) no-repeat right 18px center/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23857d74' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
+.pick select:is(:hover,:active){border-color:var(--accent)}
+@media(max-width:600px),(max-height:500px){.pick{display:block}.genres{display:none}}
+@media(max-width:600px){
+  #radio .hero{grid-template:"pick pick" auto "air disc" auto "title disc" auto "artist disc" auto "album disc" 1fr/minmax(0,1fr) auto;gap:0 16px;padding-block:14px 16px}
+  .pick{margin-bottom:18px}
+  .disc{width:min(42vw,180px);margin-right:-13vw;align-self:start;box-shadow:0 10px 26px #0003}
+  .label b{display:none}.label .lmark{width:28%;height:auto}
+  #now{display:contents}
+  #now>*{grid-column:1/-1}
+  #now>#title{grid-area:title;font-size:clamp(23px,7vw,30px);margin:8px 0 6px;white-space:normal}
+  #now>#artist{grid-area:artist;font-size:17px;line-height:1.35}
+  #now>#album{grid-area:album;font-size:14px;line-height:1.4;margin:4px 0 0}
+  .controls{gap:10px;margin-top:18px}
+  #play,.skip{flex:1 1 auto;justify-content:center;padding-inline:14px}
+  .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
+  .credit{margin-top:8px;padding:0;border:0;font-size:14px;gap:0 16px}
+  .credit a{display:inline-block;padding-block:6px}
+  #msg{margin-top:2px}
+  .next{padding-block:22px 32px}.chat{padding-block:22px 36px}
+  .next h2,.chat h2{font-size:24px}.next h2{margin-bottom:6px}
+  .next li{grid-template-columns:42px minmax(0,1fr) auto;gap:10px;padding:10px 0;line-height:1.4}
+  .next .d{font-size:12px}
+  .chat .ask{font-size:16px}
+}
+@media(max-width:350px){nav{gap:0}nav a{padding-inline:9px;font-size:14px}}
+/* Telefon položen na stranu */
+@media(min-width:601px) and (max-height:500px){
+  #radio .hero{grid-template:"disc pick" auto "disc air" auto "disc now" 1fr/minmax(0,.6fr) minmax(0,1.3fr);gap:0 28px;padding-block:14px 20px}
+  .disc{width:min(100%,240px);margin:0;justify-self:center;align-self:start}
+  .pick{margin-bottom:12px}.pick select{min-height:44px;padding-block:6px}
+}
 </style>
 <section id="mini" aria-label="Plejer"><span id="mProg"></span><div class="wrap">
   <button type="button" id="mPlay" aria-label="Pusti radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mIcon" d="M7 4l13 8-13 8z"/></svg></button>
@@ -615,7 +653,10 @@ $("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", 
 const topGenres = GENRES.slice(0, TOP_GENRES + 1), moreGenres = GENRES.slice(TOP_GENRES + 1);
 $("genres").innerHTML = topGenres.map(g => `<button type="button" data-g="${g.id}">${esc(g.name)}</button>`).join("");
 $("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+// Na telefonu su svi žanrovi u jednom meniju
+$("allGenres").innerHTML = GENRES.map(g => `<option value="${g.id}">${g.q ? esc(g.name) : "Svi žanrovi"}</option>`).join("");
 function drawGenres() {
+  $("allGenres").value = genre.id;
   $("genres").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === genre.id));
   const more = moreGenres.includes(genre);
   $("moreGenres").value = more ? genre.id : "";
@@ -625,7 +666,7 @@ $("genres").addEventListener("click", e => {
   const b = e.target.closest("button[data-g]");
   if (b) setGenre(b.dataset.g);
 });
-$("moreGenres").addEventListener("change", e => setGenre(e.target.value));
+["moreGenres", "allGenres"].forEach(id => $(id).addEventListener("change", e => setGenre(e.target.value)));
 function setGenre(id) {
   const g = GENRES.find(x => x.id === id);
   if (!g || g === genre) return;
