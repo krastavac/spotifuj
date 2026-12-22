@@ -411,6 +411,19 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .song button:hover{border-color:var(--text-primary);background:var(--text-primary);color:var(--bg-primary)}
 .song button:active{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .song button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Sve o autoru u jednom redu; ostatak se otvara na „više“ */
+.act .bio{margin:8px 0 0;min-height:1.5em;font-size:14px;line-height:1.5;color:var(--text-muted);text-wrap:pretty}
+.bio>*{white-space:nowrap}
+.bio a{color:inherit;padding-block:10px}
+.bio button{background:none;border:0;padding:12px 4px;margin:-12px -4px;color:var(--text-primary);font-weight:600;line-height:inherit}
+.bio button:focus-visible{outline-offset:-8px}
+.bio button:hover{color:var(--accent-text)}
+.bio button svg{width:11px;height:11px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:rotate .25s var(--ease)}
+.bio button[aria-expanded=true] svg{rotate:180deg}
+.story{margin-top:12px;padding-left:14px;border-left:3px solid var(--accent);font-size:14px;line-height:1.5;max-width:52ch}
+.story p{margin:0}.story p+p{margin-top:6px;color:var(--text-muted)}
+.cover{position:relative;border-radius:6px;overflow:hidden}
+.rare{position:absolute;inset:auto 0 0;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:600;line-height:18px;text-align:center}
 .quiet{border-top:1.5px solid var(--text-primary);margin-top:clamp(28px,5vw,64px);padding-top:24px}
 .quiet h2{font-size:clamp(28px,4.2vw,56px);letter-spacing:-.035em;max-width:16ch}
 .quiet p{max-width:52ch;margin:14px 0 22px}
@@ -1140,21 +1153,151 @@ const count = (n, one, few, many) => {
   return `${n} ${!teen && d === 1 ? one : !teen && d > 1 && d < 5 ? few : many}`;
 };
 const SHARE_ICON = $("share").querySelector("svg").outerHTML;
+
+// Red o autoru: žanr, godine i broj izdanja. Traži se jednom, tek kad autor dođe na ekran, i to jedan po jedan, da ne uspori muziku.
+// Opis i izdavač stižu tek na klik. Sve to pišu sami autori i izdavači: što fali, ne prikazuje se.
+const RARE = 150;                   // manje preuzimanja ima otprilike svako deseto Netlabels izdanje
+const ABOUT_ROWS = 100, ABOUT_DAYS = 30;
+const fromLabel = t => !t.item.startsWith("jamendo-");   // Jamendo nema opise ni izdavača, a preuzimanja sa Archive.org tu ne znače ništa
+let about = Object.create(null);                     // autor: { t vreme, g žanr, y godine, n broj izdanja, plus ima ih još, d preuzimanja po izdanju }
+try { Object.assign(about, JSON.parse(localStorage.getItem("spotifujAutori"))); } catch (e) {}
+const releases = new Map();         // opisi izdanja, dok je stranica otvorena
+const opened = new Set();           // autori kod kojih je otvoreno „više“
+const songsOf = k => log.filter(t => who(t) === k);
+const known = k => about[k] && Date.now() - about[k].t < ABOUT_DAYS * 864e5 && songsOf(k).every(t => t.item in about[k].d);
+function saveAbout() {
+  const mine = new Set(log.map(who));
+  try { localStorage.setItem("spotifujAutori", JSON.stringify(Object.fromEntries(Object.entries(about).filter(([k]) => mine.has(k))))); } catch (e) {}
+}
+async function search(q, fields, rows) {
+  const p = new URLSearchParams({ q, rows, output: "json", "sort[]": "downloads asc" });   // retka izdanja prva, da ne ispadnu kod autora sa stotinama izdanja
+  fields.forEach(f => p.append("fl[]", f));
+  const r = await fetch("https://archive.org/advancedsearch.php?" + p);
+  if (!r.ok) throw new Error("pretraga " + r.status);
+  const { response } = await r.json();
+  return { total: response.numFound, docs: response.docs };
+}
+
+const plain = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+function genresOf(subject) {
+  const tags = new Set([].concat(subject || []).flatMap(s => String(s).split(/[;,]/)).map(plain));
+  const hit = GENRES.filter(g => g.q && g.q.split(" OR ").some(w => tags.has(plain(w))));
+  const own = hit.filter(g => g.id !== "elektronika");      // „Elektronika“ samo kad nema ničeg određenijeg
+  const [a, b] = (own.length ? own : hit).map(g => g.name);
+  const two = b && `${a}, ${b.charAt(0).toLowerCase()}${b.slice(1)}`;
+  return (two && two.length <= 24 ? two : a) || "";         // ceo red treba da stane i na telefon
+}
+async function learn(k) {
+  const songs = songsOf(k);
+  if (!songs.length || known(k)) return;
+  const items = [...new Set(songs.map(t => t.item))];
+  const own = items.map(i => `identifier:"${i}"`).join(" OR ");
+  const nobody = /^(various( artists?)?|v\.?\/?a\.?|unknown( artist)?|nepoznat izvođač)$/.test(k);
+  const name = songs[0].artist.replace(/["\\]/g, " ");
+  const fields = ["identifier", "creator", "year", "subject", "downloads"];
+  const { total, docs } = await search(nobody ? own : `(creator:"${name}" AND collection:${COLLECTION}) OR ${own}`, fields, ABOUT_ROWS);
+  const heard = docs.filter(x => items.includes(x.identifier));
+  if (total > docs.length && heard.length < items.length) heard.push(...(await search(own, fields, ABOUT_ROWS)).docs.filter(x => !heard.some(y => y.identifier === x.identifier)));
+  // Pretraga vraća i slična imena („Cherry“ i „Black Cherry“), pa se broje samo ista
+  const his = nobody ? [] : docs.filter(x => [].concat(x.creator || []).some(c => String(c).trim().toLowerCase() === k));
+  const years = (his.length ? his : heard).map(x => +x.year).filter(y => y > 1900 && y <= new Date().getFullYear());
+  about[k] = {
+    t: Date.now(), n: his.length, plus: total > docs.length,
+    g: [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
+    y: years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join("–") : "",
+    d: Object.fromEntries(items.map(i => [i, heard.find(x => x.identifier === i)?.downloads || 0]))
+  };
+  saveAbout();
+}
+
+// Opis je tuđi HTML: od njega ostaje samo običan tekst, najviše rečenica-dve
+function describe(html) {
+  const doc = new DOMParser().parseFromString([].concat(html || []).join(" ").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, " "), "text/html");
+  const s = doc.body.textContent.split(/track\s*list/i)[0].replace(/https?:\S+/g, "").replace(/\s+/g, " ").replace(/ (?=[.,!?]|['’]s\b)/g, "").trim();
+  if (s.length < 60 || s.length <= 210) return s.length < 60 ? "" : s;
+  const cut = s.slice(0, 210), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > 90 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "") + "…";
+}
+async function learnRelease(id) {
+  const x = (await search(`identifier:"${id}"`, ["description", "collection", "downloads"], 1)).docs[0] || {};
+  const label = [].concat(x.collection || []).find(c => c !== "netlabels" && !c.startsWith("fav-"));
+  const title = label && (await search(`identifier:"${label}"`, ["title"], 1).catch(() => null))?.docs[0]?.title;
+  return { text: describe(x.description), label: pick(title) || "", downloads: x.downloads || 0 };
+}
+
+const times = n => count(n, "put", "puta", "puta").replace(" ", "\u00a0").replace(/^\d+/, d => d.replace(/\B(?=(\d{3})+$)/g, "."));
+function story(t, several) {
+  const r = releases.get(t.item);
+  if (!r || r === "…") return "<p>Učitavam…</p>";
+  if (r === "x") return "<p>Podaci trenutno ne mogu da se učitaju.</p>";
+  const facts = [several && `Izdanje: ${esc(t.album)}`, r.label && `Izdavač: ${esc(r.label)}`,
+    r.downloads && (r.downloads < RARE ? `retko blago, preuzeto\u00a0samo\u00a0${times(r.downloads)}` : `preuzeto\u00a0${times(r.downloads)}`)].filter(Boolean).join(" · ");
+  return (r.text ? `<p lang="">„${esc(r.text)}“</p>` : "") + (facts ? `<p>${facts.charAt(0).toUpperCase() + facts.slice(1)}</p>` : "") || "<p>O ovom izdanju ništa ne piše.</p>";
+}
+function bio(k) {
+  const songs = songsOf(k), a = about[k], t = songs.find(fromLabel), on = opened.has(k);
+  const all = a?.n && (a.plus ? `${a.n > 10 ? Math.floor(a.n / 10) * 10 : a.n}+ izdanja` : count(a.n, "izdanje", "izdanja", "izdanja"));
+  const bits = a ? [esc(a.g), a.y, all && (a.n > 1 ? `<a href="${esc(authorPage({ ...songs[0], solo: true }))}" target="_blank" rel="noopener">${all}</a>` : all)] : [];
+  if (t) bits.push(`<button type="button" data-more="${esc(k)}" aria-expanded="${on}">${on ? "manje" : "više"}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>`);
+  return `<p class="bio">${bits.filter(Boolean).map(b => `<span>${b}</span>`).join(" · ")}</p>` +
+    (t && on ? `<div class="story" role="status">${story(t, new Set(songs.map(s => s.item)).size > 1)}</div>` : "");
+}
+const rare = t => {
+  const n = fromLabel(t) && about[who(t)]?.d[t.item];
+  return n && n < RARE ? `<span class="rare" title="Preuzeto samo ${times(n)}">Retko</span>` : "";
+};
+// Osveži samo jednog autora, da se ostatak spiska ne pomera
+function drawAbout(k) {
+  const act = [...$("artists").children].find(li => li.dataset.act === k);
+  if (!act) return;
+  const back = act.querySelector("[data-more]") === document.activeElement;
+  act.querySelector(".about").innerHTML = bio(k);
+  if (back) act.querySelector("[data-more]")?.focus({ preventScroll: true });
+  act.querySelectorAll(".song").forEach(li => {
+    const t = log.find(x => x.item + "/" + x.file === li.querySelector("[data-song]").dataset.song);
+    li.querySelector(".rare")?.remove();
+    if (t) li.querySelector(".cover").insertAdjacentHTML("beforeend", rare(t));
+  });
+}
+let asking = Promise.resolve();
+const asked = new Set();
+const seen = new IntersectionObserver(list => list.filter(e => e.isIntersecting).forEach(({ target }) => {
+  const k = target.dataset.act;
+  seen.unobserve(target);
+  if (known(k) || asked.has(k)) return;
+  asked.add(k);
+  asking = asking.then(() => learn(k)).then(() => drawAbout(k)).catch(() => {}).finally(() => asked.delete(k));
+}), { rootMargin: "200px" });
+$("artists").addEventListener("click", async e => {
+  const k = e.target.closest("[data-more]")?.dataset.more;
+  if (k === undefined) return;
+  if (!opened.delete(k)) opened.add(k);
+  const id = songsOf(k).find(fromLabel).item, got = releases.get(id);
+  const ask = opened.has(k) && (!got || got === "x");
+  if (ask) releases.set(id, "…");
+  drawAbout(k);
+  if (!ask) return;
+  releases.set(id, await learnRelease(id).catch(() => "x"));
+  drawAbout(k);
+});
+
 function drawArtists() {
   const acts = new Map();
   log.forEach((t, i) => { const k = who(t); if (!acts.has(k)) acts.set(k, []); acts.get(k).push(i); });
   // Nova pesma pomera redove: vrati fokus na dugme iste pesme
-  const focused = document.activeElement?.closest?.("#artists button")?.dataset.song;
-  $("artists").innerHTML = [...acts.values()].map(songs => {
+  const { song: focused, more: focusedMore } = document.activeElement?.closest?.("#artists button")?.dataset || {};
+  $("artists").innerHTML = [...acts].map(([k, songs]) => {
     const current = cur && songs.some(i => same(log[i], cur));
-    return `<li class="act${current ? " current" : ""}"><div><h2>${esc(log[songs[0]].artist)}</h2><span class="onair"><i></i>Sad svira</span></div><ul>` + songs.map(i => {
+    return `<li class="act${current ? " current" : ""}" data-act="${esc(k)}"><div><h2>${esc(log[songs[0]].artist)}</h2><span class="onair"><i></i>Sad svira</span><div class="about">${bio(k)}</div></div><ul>` + songs.map(i => {
       const t = log[i];
-      return `<li class="song"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy">
+      return `<li class="song"><div class="cover"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy">${rare(t)}</div>
         <div><p class="t">${esc(t.title)}</p><p class="from"><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
         <button type="button" data-song="${esc(t.item + "/" + t.file)}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></li>`;
     }).join("") + "</ul></li>";
   }).join("");
-  if (focused) [...$("artists").querySelectorAll("button")].find(b => b.dataset.song === focused)?.focus({ preventScroll: true });
+  if (focused || focusedMore) [...$("artists").querySelectorAll("button")].find(b => focused ? b.dataset.song === focused : b.dataset.more === focusedMore)?.focus({ preventScroll: true });
+  seen.disconnect();
+  [...$("artists").children].forEach(li => { if (!known(li.dataset.act)) seen.observe(li); });
   $("tally").hidden = !log.length && !wiped;
   $("quiet").hidden = !!log.length;
   $("tallyTxt").textContent = log.length ? `${count(acts.size, "izvođač", "izvođača", "izvođača")}, ${count(log.length, "pesma", "pesme", "pesama")}` : "Spisak je obrisan.";
@@ -1162,7 +1305,7 @@ function drawArtists() {
 }
 $("wipe").addEventListener("click", () => {
   if (log.length) { wiped = log; log = []; } else { log = wiped || []; wiped = null; }
-  saveLog(); drawArtists();
+  saveLog(); saveAbout(); drawArtists();
 });
 $("quietPlay").addEventListener("click", () => { if (!playing) toggle(); });
 $("artists").addEventListener("click", e => {
