@@ -414,10 +414,11 @@ function fill() {
       // Internet Archive pretraga ne radi: pusti rezervnu plejlistu iz playlist.js
       if (my === gen && !queue.length && window.TRACKS?.length) { enqueue(shuffle(window.TRACKS.slice())); if (!queue.length) queue.push(held.shift()); }
     }
-    if (filling === p) filling = null;
     if (my === gen) drawQueue();
   })();
   filling = p;
+  // Tek ovde, kad je p sigurno dodeljen: ako je red već pun, funkcija gore se završi bez ijednog čekanja
+  p.finally(() => { if (filling === p) filling = null; });
   return p;
 }
 
