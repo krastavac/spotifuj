@@ -53,7 +53,17 @@ button:disabled{opacity:.6;cursor:default;scale:none}
 header{background:var(--accent);color:var(--on-accent)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
 .logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
-.logo .mark{width:40px;height:40px;flex:none}
+.logo .mark{width:40px;height:40px;flex:none;transition:scale .35s var(--ease),rotate .35s var(--ease)}
+/* Talas je za jedan period duži nego što se vidi; crtica (dasharray) drži vidljivi deo na mestu dok putanja klizi.
+   Animira se promenljiva, a ne sam transform, jer bi pregledač inače talase crtao kao mutnu sličicu. */
+@property --shift{syntax:"<number>";inherits:false;initial-value:0}
+.logo path{stroke-dasharray:var(--arcs) 99;stroke-dashoffset:calc(-2*var(--shift));transform:translateX(calc(-1*var(--shift)*var(--period)));animation:wave 5s linear infinite}
+@keyframes wave{from{--shift:1}to{--shift:0}}
+@media (prefers-reduced-motion:no-preference){
+  @media (hover:hover){.logo:hover .mark{scale:1.1;rotate:-8deg}}
+  .logo:focus-visible .mark{scale:1.1;rotate:-8deg}
+  .logo:active .mark{scale:.96}
+}
 .logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
 nav a{color:var(--on-accent);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
@@ -63,11 +73,22 @@ header :focus-visible{outline-color:var(--on-accent)}
 @media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:34px;height:34px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
 </style>
 <header><div class="wrap">
-  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
+  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path pathLength="6" style="--period:30px;--arcs:4" d="M20 37q7.5-8 15 0t15 0t15 0t15 0t15 0t15 0"/><path pathLength="6" style="--period:24px;--arcs:4" d="M26 52q6-7 12 0t12 0t12 0t12 0t12 0t12 0"/><path pathLength="5" style="--period:22.66px;--arcs:3" d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
   <nav>
     <a href="#radio">Radio</a><a href="#izvodjaci">Izvođači</a><a href="#zasto">Zašto</a><a href="#posalji">Pošalji muziku</a>
   </nav>
 </div></header>
+<script>
+// Talasi u logou ubrzaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
+{
+  const logo = document.querySelector(".logo");
+  const tempo = () => {
+    const rate = logo.matches(":hover, :focus-visible") ? 3 : 1;
+    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "wave") a.updatePlaybackRate(rate);
+  };
+  for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) logo.addEventListener(e, tempo);
+}
+</script>
 
 <style>
 .view{display:none}.view.on{display:block}
