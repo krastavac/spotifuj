@@ -307,7 +307,10 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 #chatMsg:not(:empty)+.hint{display:none}
 @media(hover:none){.hint{display:none}}
 .count{margin-left:auto}
-#chatForm .note{grid-column:1/-1;margin:0;line-height:1.45}
+/* Uvek u jednom redu: slova prate širinu omota, a gde bi bila presitna, stoji kraći tekst */
+#chatForm .note{grid-column:1/-1;margin:0;line-height:1.45;white-space:nowrap;container-type:inline-size}
+.note .full{display:none}.note .short{font-size:clamp(10px,4.2cqi,14px)}
+@container (min-width:530px){.note .full{display:inline;font-size:clamp(12px,2.27cqi,14px)}.note .short{display:none}}
 @media(max-width:600px){
   .chat{--in:16px;padding:8px}.now{padding:10px 14px;font-size:15px}
   .msg{grid-template-columns:minmax(0,1fr) auto}.msg p{order:2;grid-column:1/-1}
@@ -339,7 +342,7 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
         </div>
         <label class="hp" aria-hidden="true">Sajt <input type="text" id="cSite" tabindex="-1"></label>
         <div class="cfoot"><span id="chatMsg" role="status"></span><span class="hint">Enter upisuje, Shift+Enter novi red</span><span class="count" id="cCount">0/500</span></div>
-        <p class="note">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</p>
+        <p class="note"><span class="full">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</span><span class="short">Anonimno, bez praćenja. Uvredljive poruke brišemo.</span></p>
       </form>
       </div>
     </section>
