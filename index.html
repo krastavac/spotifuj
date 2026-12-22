@@ -58,81 +58,84 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-he
 /* Kalemovi kasete su oči koje kolutaju, a traka je jezik. Za oči se animira promenljiva, a ne sam transform,
    jer bi ih pregledač inače tokom okretanja crtao kao mutnu sličicu. */
 @property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
-.logo .eye{transform:rotate(var(--turn));transform-origin:30px 32px;animation:roll 5s linear infinite}
-.logo .eye+.eye{transform-origin:70px 32px}
+.eye{transform:rotate(var(--turn));transform-origin:30px 32px;animation:roll 5s linear infinite}
+.eye+.eye{transform-origin:70px 32px}
 @keyframes roll{to{--turn:360deg}}
-.logo .tongue{transform-origin:50px 57px;transition:transform .35s var(--ease)}
+.tongue{transform-origin:50px 57px;transition:transform .35s var(--ease)}
 @media (prefers-reduced-motion:no-preference){
-  @media (hover:hover){.logo:hover .tongue{transform:scaleY(1.35)}}
-  .logo:focus-visible .tongue{transform:scaleY(1.35)}
+  @media (hover:hover){:is(.logo,.treat):hover .tongue{transform:scaleY(1.35)}}
+  :is(.logo,.treat):focus-visible .tongue{transform:scaleY(1.35)}
   .logo:active .mark{scale:.96}
 }
 .logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
 nav a{color:var(--on-accent);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
 nav a{transition:background-color .2s var(--ease)}
-nav a:hover{background:var(--accent-deep)}nav a:active{background:#151312}nav a[aria-current]{background:#151312}
+nav a:hover{background:var(--accent-deep)}nav a:is(:active,[aria-current]){background:#151312}
+/* „Nahrani kasetu“ je izdvojena: svetla je, a pored natpisa je maskota iz logoa. Jezik joj viri ispod dugmeta. */
+nav .treat{display:flex;align-items:center;gap:10px;margin-left:10px;padding-right:12px;background:#fffdf7;color:#151312}
+nav .treat:hover{background:#ece5d6}nav .treat:is(:active,[aria-current]){background:#151312;color:#fffdf7}
+nav .mascot{display:block;width:34px;height:34px;margin-block:-4px -8px;overflow:visible;stroke:none}
+@media(max-width:900px){.logo small{display:none}}
 header :focus-visible{outline-color:var(--on-accent)}
-@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:36px;height:36px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
+@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:36px;height:36px}nav{flex-wrap:nowrap;margin-inline:auto -12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
 </style>
 <header><div class="wrap">
   <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path class="eye" fill="#fffdf7" d="M24 26h9v9h-9z"/><path class="eye" fill="#fffdf7" d="M64 26h9v9h-9z"/><g class="tongue"><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg>Spotifuj<small>slobodni radio</small></a>
   <nav>
-    <a href="#radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12A5.5 5.5 0 0 1 12 6.5"/></svg>Radio</a>
+    <a href="#radio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><circle cx="15.5" cy="11" r="2"/><path d="M8 16h8"/></svg>Radio</a>
     <a href="#izvodjaci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-4a8 8 0 0 1 16 0v4"/><rect x="4" y="14" width="4" height="6.5" rx="1.6"/><rect x="16" y="14" width="4" height="6.5" rx="1.6"/></svg><span>Šta sam slušao?</span></a>
-    <a href="#zasto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg>Zašto</a>
-    <a href="#posalji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4M7.5 15h9M9 15v3a3 3 0 0 0 6 0v-3"/><circle cx="8" cy="9.5" r="1.8"/><circle cx="16" cy="9.5" r="1.8"/></svg><span>Nahrani kasetu</span></a>
+    <a href="#zasto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg>Zašto?</a>
+    <a class="treat" href="#posalji">Nahrani kasetu<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path fill="#c9271f" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#fffdf7" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path class="eye" fill="#c9271f" d="M24 26h9v9h-9z"/><path class="eye" fill="#c9271f" d="M64 26h9v9h-9z"/><g class="tongue"><path fill="currentColor" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg></a>
   </nav>
 </div></header>
 <script>
-// Oči kasete u logou brže kolutaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
-{
-  const logo = document.querySelector(".logo");
+// Oči kasete u logou i u meniju brže kolutaju dok je miš (ili fokus) na njoj, bez skoka u položaju.
+for (const link of document.querySelectorAll(".logo, .treat")) {
   const tempo = () => {
-    const rate = logo.matches(":hover, :focus-visible") ? 3 : 1;
-    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "roll") a.updatePlaybackRate(rate);
+    const rate = link.matches(":hover, :focus-visible") ? 3 : 1;
+    for (const a of link.getAnimations({ subtree: true })) if (a.animationName === "roll") a.updatePlaybackRate(rate);
   };
-  for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) logo.addEventListener(e, tempo);
+  for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) link.addEventListener(e, tempo);
 }
 </script>
 
 <style>
 .view{display:none;scroll-margin-top:100vh}.view.on{display:block} /* margina: stranica otvorena preko #oznake kreće od zaglavlja */
-#radio .hero{overflow-x:clip;max-width:none;padding-inline:20px;padding-block:20px 32px;display:grid;grid-template:"air disc" auto "now now" auto/minmax(0,1fr) auto;gap:20px 16px}
-.onair{grid-area:air;align-self:end}#now{grid-area:now}
-.disc{grid-area:disc;width:min(54vw,250px);margin-right:-15vw;aspect-ratio:1;border-radius:50%;position:relative;
-  background:repeating-radial-gradient(circle,#1b1918 0 2px,#262321 2px 4px);box-shadow:0 20px 50px #0004}
-.disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--bg-primary)}
-@media(min-width:781px){
-  #radio .hero{padding-inline:max(20px,calc((100vw - 1240px)/2 + 20px));padding-block:clamp(20px,5vh,48px);grid-template:"disc air" 1fr "disc now" 1fr/minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,56px)}
-  .disc{width:min(100%,460px);justify-self:center;align-self:center;margin:0}
-}
-@media(min-width:1000px){#radio .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
-.label{position:absolute;inset:31%;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5% 4% 6.5%}
-.label .lmark{width:clamp(20px,3vw,30px);height:clamp(20px,3vw,30px);flex:none;display:block}
-.label small{font:600 clamp(9px,1.4vw,12px) Archivo;opacity:.85}
-.label b{font:400 clamp(11px,2vw,17px)/1.05 "Archivo Black";overflow-wrap:break-word;max-width:100%}
-.spin{animation:spin 6s linear infinite}.spin.paused{animation-play-state:paused}
-@keyframes spin{to{transform:rotate(360deg)}}
-.onair{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--accent-text);font-size:14px}
-.onair i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
-.live .onair i{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
-#title{font-size:clamp(32px,4.6vw,64px);margin:12px 0 8px;overflow-wrap:anywhere}
-.credit:empty{display:none}
-#now.swap :is(#title,#artist,#album),.swap .label b{animation:swap .36s var(--ease) both}
-#now.swap #artist{animation-delay:.05s}#now.swap #album{animation-delay:.1s}
+/* Radio: kaseta je plejer. Pesma piše na nalepnici, kalemovi su oči i pokazuju dokle je stigla, a na jeziku su dugmad i plejlista.
+   Oblik kasete (.tape, .face, .mouth, .mouthful, .tongue-form) deli sa stranicom „Nahrani kasetu“ i opisan je kod nje. */
+#radio{background:var(--accent);color:var(--on-accent)}
+#radio>.wrap{display:grid;gap:clamp(36px,6vw,52px);padding-block:12px clamp(40px,6vw,72px)}
+#radio :focus-visible{outline-color:var(--on-accent)}
+#radio h2{font-size:clamp(26px,3vw,34px)}
+.deck,.side{width:100%;max-width:640px;margin-inline:auto}
+.side{display:grid;gap:clamp(36px,4vw,52px);align-content:start}
+#radio .tape{padding:clamp(16px,2.2vw,26px) clamp(20px,3vw,38px) clamp(46px,5vw,62px);border-radius:clamp(30px,4vw,48px)}
+#now{border-bottom:3px solid var(--accent);padding-bottom:clamp(11px,1.3vw,16px)}
+#title{font-size:clamp(29px,4vw,50px);overflow-wrap:anywhere;text-wrap:balance}
+#title.idle{font-size:clamp(27px,3.3vw,42px)}
+#title.long{font-size:clamp(23px,2.7vw,34px)}
+.by{margin:6px 0 0;font-size:clamp(16px,1.4vw,18px);line-height:1.35;overflow-wrap:anywhere}
+.by b{font-weight:600}.by span{color:var(--text-muted)}
+#from{margin:0 0 6px;font-weight:600;font-size:14px;line-height:1.3;color:var(--accent-text)}#from[hidden]{display:none}
+#now.swap>:is(#title,.by){animation:swap .36s var(--ease) both}
+#now.swap>.by{animation-delay:.05s}
 @keyframes swap{from{opacity:0;transform:translateY(14px)}}
-#title.idle{font-size:clamp(25px,3.3vw,48px);white-space:nowrap;overflow-wrap:normal}
-#artist{font-size:22px;font-weight:600;margin:0}
-#album{color:var(--text-muted);margin:4px 0 20px}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-#play{background:var(--text-primary);color:var(--bg-primary);border:0;border-radius:999px;padding:16px 30px;font-weight:600;font-size:18px;min-height:56px;display:inline-flex;gap:10px;align-items:center}
-#play svg,.skip svg{width:20px;height:20px;fill:currentColor}
-.skip{background:none;color:var(--text-primary);border:1.5px solid var(--text-primary);border-radius:999px;padding:12px 22px;font-weight:600;min-height:56px;display:inline-flex;gap:8px;align-items:center}
-@media(hover:hover){#play:hover{background:var(--accent);color:var(--on-accent)}.skip:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
-#share{margin-left:-4px}
-#share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#radio .face{width:78%;max-width:none;margin-top:clamp(14px,1.6vw,22px)}
+#radio .hub{animation:roll 5s linear infinite paused}
+.live #radio .hub{animation-play-state:running}
+#radio .mouth{inset:auto 5% clamp(20px,2.2vw,28px);height:clamp(13px,1.4vw,18px)}
+#radio .mouthful{margin-top:calc(-1*clamp(27px,2.9vw,37px))}
+#radio .tongue-form{padding:0 clamp(18px,3.4vw,44px) clamp(40px,4.4vw,56px)}
+#radio .tongue-form::before{height:clamp(26px,3.4vw,44px);margin-bottom:clamp(14px,1.5vw,20px)}
+.controls{display:flex;gap:10px}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 22px;border:1.5px solid var(--text-primary);border-radius:999px;background:none;color:var(--text-primary);font-weight:600}
+.controls svg{flex:none;width:20px;height:20px;fill:currentColor}
+.controls #play{flex:1;border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-size:18px;white-space:nowrap}
+#share{flex:none;width:56px;padding:0}
+#share svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #share[hidden]{display:none}
+@media(hover:hover){.controls #play:hover{background:var(--accent-deep);border-color:var(--accent-deep)}.controls :is(#skip,#share):hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
 .smenu{position:absolute;inset:auto;margin:0;width:min(340px,calc(100vw - 32px));padding:18px;border:1.5px solid var(--text-primary);border-radius:16px;background:var(--surface);color:var(--text-primary);box-shadow:0 18px 44px #0004}
 .smenu:popover-open{animation:swap .24s var(--ease)}
 .smenu h2{font-size:20px}
@@ -144,151 +147,179 @@ header :focus-visible{outline-color:var(--on-accent)}
 .copy input[type=text]{flex:1;font-size:14px;padding:8px 12px;min-height:44px;text-overflow:ellipsis}
 .copy button{flex:none;min-width:96px;min-height:44px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
 .copy button:hover{background:var(--accent-deep)}
-.vol{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:14px}
-.vol input{accent-color:var(--accent);width:120px}
-.seek{position:relative;margin:12px 0 -6px;padding:12px 0;cursor:pointer;touch-action:pan-y}
+.seek{position:relative;margin-top:8px;padding:12px 0 6px;cursor:pointer;touch-action:pan-y}
 .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;transition:background-color .2s var(--ease)}
 .seek:hover .bar{background:var(--text-muted)}
 #noSeek{position:absolute;bottom:calc(100% - 4px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
 #noSeek.on{opacity:1;visibility:visible;transform:none}
 .bar span{display:block;height:100%;width:0;background:var(--accent)}
-.times{display:flex;justify-content:space-between;color:var(--text-muted);font-size:13px}
-.credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--text-primary);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
-.credit a{font-weight:600}
-#msg{color:var(--accent-text);font-size:14px;min-height:1.4em;margin-top:10px}
-.genres{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.genres p{grid-column:1/-1;margin:0;font-weight:600;font-size:14px;color:var(--text-muted)}
+.times{display:flex;justify-content:space-between;color:var(--text-muted);font-size:14px;line-height:1.4}
+#msg{color:var(--accent-text);font-size:14px;line-height:1.4;min-height:1.4em;margin-top:6px}
+.fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;margin-top:4px;font-size:15px}
+.credit{display:flex;flex-wrap:wrap;gap:0 18px}.credit a{display:inline-block;padding-block:4px}
+#radio .tongue-form a:hover{color:var(--accent-text)}
+.vol{display:flex;align-items:center;gap:10px;color:var(--text-muted)}
+.vol input{accent-color:var(--accent);width:110px}
+#radio .deck h2{font-size:25px;margin:24px 0 4px}
+#queue{list-style:none;margin:0;padding:0}
+#queue li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);line-height:1.35;overflow-wrap:anywhere}
+#queue time{font-weight:600;color:var(--accent-text)}
+#queue .t{display:block;font-weight:600}
+#queue .a{font-size:15px;color:var(--text-muted)}
+#queue .d{font-size:13px;line-height:1.7;color:var(--text-muted);white-space:nowrap}
+.note{color:var(--text-muted);font-size:14px;margin-top:14px}
+.deck .note{margin:18px auto 0;max-width:42ch;text-align:center;text-wrap:balance}
+
+/* Žanrovi su male kasete, crtane po meri prave. Izabrana se zabeli i isplazi jezik. */
+.genres{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px clamp(8px,.8vw,10px)}
 .genres div{display:contents}
-.genres :is(button,select){background:none;color:var(--text-primary);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
-.genres select{appearance:none;font-family:inherit;cursor:pointer;text-overflow:ellipsis;padding-right:30px;background:no-repeat right 12px center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23857d74' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");transition:background-color .2s var(--ease),border-color .2s var(--ease)}
-@media(min-width:601px) and (max-width:780px),(min-width:1000px){.genres{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.genres option{background:var(--surface);color:var(--text-primary)}
-.genres :is(button,select):hover{border-color:var(--text-primary);background-color:var(--surface)}
-.genres select.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffdf7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
-.genres button[aria-pressed=true],.genres button:active,.genres select.on{background-color:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#share:not([hidden])~.vol input{width:80px}
-@media(min-width:601px) and (max-width:1180px){
-  #share{padding-inline:17px}#share span{display:none}
-  .controls{gap:12px}#play{padding-inline:22px}.skip{padding-inline:16px}#share:not([hidden])~.vol input{width:64px}
+#radio .genres h2{grid-column:1/-1;margin-bottom:4px}
+.genre{--shell:var(--accent-deep);--reel:var(--on-accent);--slot:#7c120c;--head:#8d1610;position:relative;aspect-ratio:3/2;padding:clamp(5px,.6vw,8px) 2px 0;border:0;border-radius:14px;background:var(--shell);color:var(--on-accent);display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:clamp(14px,1.42vw,18px);line-height:1.2;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),scale .2s var(--ease)}
+.genre:hover{--shell:#96170f}.genre:active{scale:.96}
+.genre:is([aria-pressed=true],.on){--shell:#fffdf7;--reel:var(--accent);--slot:#151312;--head:var(--accent);color:#151312;z-index:1}
+.genre:has(select:focus-visible){outline:3px solid var(--on-accent);outline-offset:3px}
+.genre svg{position:absolute;inset:auto 0 0;width:100%;overflow:visible}
+.genre .line{fill:var(--accent)}.genre .slot{fill:var(--slot)}.genre .reel{fill:var(--reel)}.genre .hole{fill:var(--shell)}.genre .head{fill:var(--head)}
+.genre .lick{fill:#151312;transform:scaleY(0);transform-origin:69px 53px;transition:transform .3s var(--ease)}
+.genre:is([aria-pressed=true],.on) .lick{transform:none}
+.genre select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.genre option{background:var(--surface);color:var(--text-primary)}
+.more:not(.on) svg{display:none}
+.more:not(.on)::after{content:"";width:13px;height:13px;margin-top:14%;border:solid;border-width:0 2.5px 2.5px 0;rotate:45deg}
+.more.long{font-size:clamp(11px,1.1vw,14px);line-height:1.1;white-space:normal;text-align:center;text-wrap:balance}
+
+/* Telefon i uži ekrani: svi žanrovi su u jednom meniju iznad kasete */
+.pick{display:block;position:relative;margin-bottom:14px;color-scheme:light}
+.pick span{position:absolute;left:20px;top:50%;translate:0 -50%;color:var(--text-muted);font-size:15px;pointer-events:none}
+.pick select{appearance:none;width:100%;min-height:52px;padding:10px 44px 10px 68px;border:0;border-radius:999px;font-weight:600;font-size:17px;text-overflow:ellipsis;cursor:pointer;background:var(--surface) no-repeat right 20px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c9271f' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
+@media(min-width:960px){
+  #radio>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:clamp(28px,3.4vw,48px);align-items:start}
+  .deck,.side{max-width:none}
+  .genres{display:grid}.pick{display:none}
 }
-/* Niži ekrani laptopova: zbijeniji plejer, da svi žanrovi stanu bez skrolovanja i dok pesma svira. */
-@media(min-width:781px) and (max-height:900px){
-  #title:not(.idle){font-size:clamp(28px,min(4.6vw,5.2vh),44px);margin-block:8px 4px}
-  #album{margin-bottom:14px}#play,.skip{min-height:48px;padding-block:10px}
-  .seek{margin-top:4px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
-  .genres :is(button,select){min-height:40px}
+@media(max-width:600px),(min-width:960px) and (max-width:1239px){
+  .controls #play{padding-inline:8px}
+  #skip{flex:none;width:56px;padding:0}#skip span{display:none}
+}
+@media(max-width:379px){.controls{gap:8px}.controls #play{font-size:clamp(14px,4.4vw,16px);padding-inline:4px}#play svg{display:none}}
+@media(max-width:600px){
+  #radio>.wrap{padding-inline:16px;padding-top:4px}
+  #radio .mouth{inset-inline:3%}#radio .mouthful{width:88%}
+  .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
+  #queue li{gap:10px}
+}
+/* Telefon položen na stranu: jezik je pored kasete, da dugmad budu na prvom ekranu */
+@media(min-width:601px) and (max-width:959px) and (max-height:500px){
+  .deck{max-width:none;display:grid;grid-template:"tape pick" auto "tape tongue" 1fr/minmax(0,.8fr) minmax(0,1fr);gap:0 20px}
+  .deck .tape{grid-area:tape;align-self:start}.pick{grid-area:pick}
+  #radio .mouthful{grid-area:tongue;width:100%;margin:0;clip-path:none}
+  #radio .tongue-form{border-radius:36px;padding-top:20px;animation:none}#radio .tongue-form::before{display:none}
 }
 </style>
 <main>
-<section class="view" id="radio">
-  <div class="wrap hero">
+<section class="view" id="radio"><div class="wrap">
+  <div class="deck">
     <label class="pick"><span>Žanr</span><select id="allGenres"></select></label>
-    <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
-    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path fill="#fffdf7" d="M24 26h9v9h-9z"/><path fill="#fffdf7" d="M64 26h9v9h-9z"/><g><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
-    <div id="now">
-      <h1 id="title" class="idle">…</h1>
-      <p id="artist"></p>
-      <p id="album"></p>
+    <div class="tape">
+      <div id="now">
+        <p id="from" hidden>Podeljena pesma</p>
+        <h1 id="title" class="idle">Pritisni „Pusti radio“</h1>
+        <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b><span id="album"></span></p>
+      </div>
+      <svg class="face" viewBox="0 0 92 36" aria-hidden="true"><g fill="#151312"><circle id="reelL" cx="19" cy="18" r="18"/><circle id="reelR" cx="73" cy="18" r="14.4"/></g><g fill="#c9271f"><circle cx="19" cy="18" r="13.5"/><circle cx="73" cy="18" r="13.5"/></g><g fill="#fffdf7"><path class="hub" style="transform-origin:19px 18px" d="M14 13h10v10H14z"/><path class="hub" style="transform-origin:73px 18px" d="M68 13h10v10H68z"/></g></svg>
+      <div class="mouth"></div>
+    </div>
+    <div class="mouthful"><div class="tongue-form">
       <div class="controls">
-        <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
-        <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
-        <button id="share" class="skip" type="button" aria-label="Podeli pesmu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg><span>Podeli</span></button>
-        <label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+        <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
+        <button id="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg><span>Sledeća</span></button>
+        <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg></button>
       </div>
       <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
       <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
-      <div class="credit" id="credit"></div>
       <div id="msg" role="status"></div>
-      <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div><select id="moreGenres" aria-label="Još žanrova"></select></div>
-    </div>
-  </div>
-
-<style>
-.next{border-top:1.5px solid var(--text-primary);padding-block:28px 56px}
-.next h2{font-size:28px;margin-bottom:16px}
-.next ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.next li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--border)}
-.next time{font-weight:600;color:var(--accent-text)}
-.next .t{font-weight:600}.next .a{color:var(--text-muted)}
-.next .d{color:var(--text-muted);font-size:14px}
-.note{color:var(--text-muted);font-size:14px;margin-top:14px}
-</style>
-  <div class="wrap next">
-    <h2>Sledeće u tvojoj plejlisti</h2>
-    <ol id="queue"></ol>
-    <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+      <div class="fine"><div class="credit" id="credit"></div><label class="vol">Jačina <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label></div>
+      <h2>Sledeće na traci</h2>
+      <ol id="queue"></ol>
+      <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+    </div></div>
   </div>
 <style>
-.chat{border-top:1.5px solid var(--text-primary);padding-block:28px 56px}
-.chat .head{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
-.chat h2{font-size:28px;margin:0}
-.chat .ask{font-size:18px;max-width:62ch;margin:6px 0 0}
-.cbox{border:1.5px solid var(--text-primary);border-radius:16px;background:var(--bg-primary);overflow:hidden;display:flex;flex-direction:column}
-.cbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px}
-.cbar .dot{width:10px;height:10px;border-radius:50%;background:var(--on-accent);flex:none;animation:blink 1.6s infinite}
-.cbar.off .dot{animation:none;opacity:.4}
-.cbar #cStatus{margin-left:auto;font-weight:600;font-size:13px;background:#0003;border-radius:999px;padding:3px 10px}
+/* Razgovor je zasebna celina: svetla ploča sa naslovom, porukama i poljem za pisanje, ista u obe teme */
+.chat{color-scheme:light;background:var(--surface);color:var(--text-primary);border-radius:32px;overflow:hidden}
+#radio .chat :focus-visible{outline-color:var(--text-primary)}
+.chat .head{padding:26px 28px 14px;border-bottom:3px solid var(--accent)}
+#radio .chat h2{font-size:clamp(25px,2.4vw,30px)}
+.chat .ask{max-width:48ch;margin:8px 0 0;line-height:1.45;color:var(--text-muted)}
+.cbar{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:600}
+.cbar i{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.2}}
+.cbar.off i{animation:none;opacity:.4}
+#cTitle{margin-left:auto;font-weight:400;color:var(--text-muted)}
 .cwrap{position:relative}
-#msgs{height:min(460px,62vh);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:repeating-radial-gradient(circle at 100% 0,transparent 0 22px,color-mix(in srgb,var(--border) 35%,transparent) 22px 23px)}
-.day{align-self:center;font-size:12px;font-weight:600;color:var(--text-muted);background:var(--bg-primary);border:1.5px solid var(--border);border-radius:999px;padding:2px 12px;margin:2px 0}
-.msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;max-width:min(720px,88%)}
-.msg .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--on-accent);font:400 15px "Archivo Black",sans-serif;box-shadow:0 0 0 2px var(--bg-primary)}
-.msg .bub{background:var(--surface);border:1.5px solid var(--border);border-radius:4px 16px 16px 16px;padding:9px 15px 11px}
-.msg header{all:unset;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:2px}
-.msg b{font-weight:600;font-size:15px}.msg time{color:var(--text-muted);font-size:12px}
-.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:16px}
+#msgs{height:clamp(260px,46vh,360px);overflow-y:auto;overscroll-behavior:contain;padding:20px 28px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+#radio #msgs:focus-visible{outline-offset:-3px}
+.day{align-self:center;font-size:13px;font-weight:600;color:var(--text-muted)}
+.msg{align-self:flex-start;max-width:86%;padding:10px 16px 12px;border-radius:6px 20px 20px;background:#ece5d6}
+.msg header{all:unset;display:flex;flex-wrap:wrap;gap:0 8px;font-size:13px;line-height:1.6}
+.msg b{font-weight:600}.msg time{color:var(--text-muted)}
+.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
 .msg a{color:var(--accent-text);font-weight:600}
-.msg.me{align-self:flex-end;grid-template-columns:minmax(0,1fr)}
-.msg.me .av{display:none}
-.msg.me .bub{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary);border-radius:16px 4px 16px 16px}
-.msg.me time{color:inherit;opacity:.7}.msg.me a{color:#ff8a84}
-.msg.song .bub{border-left:5px solid var(--accent)}
+.msg.me{color-scheme:dark;align-self:flex-end;border-radius:20px 6px 20px 20px;background:var(--bg-primary);color:var(--text-primary)}
 .empty{color:var(--text-muted);margin:auto;text-align:center;padding:20px}
 .empty button{margin-top:10px}
-#newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:40px}
+#newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:44px}
 #newBtn.on{display:block}
-#chatForm{all:unset;display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto auto;gap:10px;align-items:end;padding:14px 16px;border-top:1.5px solid var(--text-primary);background:var(--surface)}
-#chatForm .row,#chatForm .line{display:contents}
-#cName{grid-column:1;grid-row:1}#cText{grid-column:2;grid-row:1}#cNow{grid-column:3;grid-row:1}#cSend{grid-column:4;grid-row:1}
-#chatForm input[type=text]{min-height:48px;padding:10px 14px}
-#chatForm textarea{min-height:48px;max-height:160px;resize:none;padding:12px 14px}
-#cSend{min-height:48px;padding:12px 24px}
 #newBtn:hover,.send:hover{background:var(--accent-deep)}
+#chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:18px 28px 22px;background:#ece5d6}
+#chatForm .line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+#chatForm :is(input[type=text],textarea){width:100%;min-height:52px;padding:12px 20px;border-color:#857d74;border-radius:26px}
+#chatForm :is(input,textarea)::placeholder{color:var(--text-muted);opacity:1}
+#chatForm :is(input,textarea):focus{border-color:var(--text-primary)}
+#chatForm textarea{display:block;max-height:160px;resize:none}
+.now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:10px 18px;font-weight:600;min-height:52px;white-space:nowrap}
+#cSend{min-height:52px;padding:12px 24px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:10px 16px;font-weight:600;min-height:48px;font-size:14px;white-space:nowrap}
-.cfoot{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--text-muted);margin-top:-2px}
-#chatMsg{color:var(--accent-text);font-weight:600}
+.cfoot{grid-column:1/-1;display:flex;align-items:baseline;font-size:13px;color:var(--text-muted)}
+#chatMsg{color:var(--accent-text);font-weight:600}#chatMsg:not(:empty){margin-right:10px}
 #chatMsg:not(:empty)+.hint{display:none}
 @media(hover:none){.hint{display:none}}
 .count{margin-left:auto}
-@media(max-width:860px){#chatForm{grid-template-columns:minmax(0,1fr) auto}#cName{grid-column:1;grid-row:1}#cNow{grid-column:2;grid-row:1}#cText{grid-column:1;grid-row:2}#cSend{grid-column:2;grid-row:2}}
-@media(max-width:600px){.msg{max-width:100%}#msgs{padding:14px 12px}#cSend{padding:12px 16px}.now{padding:10px 12px}}
+#chatForm .note{grid-column:1/-1;margin:0;line-height:1.45}
+@media(max-width:600px){
+  .chat .head{padding:22px 18px 12px}#msgs{padding:16px 18px}
+  #chatForm{padding:16px 18px 18px}.now{padding:10px 14px;font-size:15px}
+}
 </style>
-  <div class="wrap chat" id="razgovor">
-    <div class="head"><div><h2>Razgovor slušalaca</h2>
-    <p class="ask">Pišite utiske, predlažite kako da unapredimo Spotifuj, recite koju ste dobru stvar iskopali.</p></div></div>
-    <div class="cbox">
-      <div class="cbar" id="cBar"><span class="dot"></span><span id="cTitle">Razgovor</span><span id="cStatus">povezujem…</span></div>
+  <div class="side">
+    <div class="genres" role="group" aria-labelledby="gLbl">
+      <h2 id="gLbl">Izaberi kasetu</h2>
+      <div id="genres"></div>
+      <label class="genre more" id="moreTile"><span id="moreTxt">Još žanrova</span><select id="moreGenres" aria-label="Još žanrova"></select></label>
+    </div>
+    <section class="chat" id="razgovor" aria-labelledby="chatLbl">
+      <div class="head">
+        <h2 id="chatLbl">Razgovor slušalaca</h2>
+        <p class="ask">Pišite utiske, predlažite kako da unapredimo Spotifuj, recite koju ste dobru stvar iskopali.</p>
+        <p class="cbar" id="cBar"><i></i><span id="cStatus">povezujem…</span><span id="cTitle"></span></p>
+      </div>
       <div class="cwrap">
         <div id="msgs" role="log" aria-live="polite" tabindex="0"><p class="empty">Učitavam poruke…</p></div>
         <button type="button" id="newBtn">Nove poruke ↓</button>
       </div>
       <form id="chatForm" autocomplete="off">
-        <div class="row">
-          <input type="text" id="cName" maxlength="30" placeholder="Nadimak (nije obavezan)" aria-label="Nadimak">
-          <button type="button" class="now" id="cNow" title="Ubaci pesmu koja trenutno svira">♪ Pesma koja svira</button>
-        </div>
+        <input type="text" id="cName" maxlength="30" placeholder="Nadimak" aria-label="Nadimak (nije obavezan)">
+        <button type="button" class="now" id="cNow" title="Ubaci pesmu koja trenutno svira">♪ Pesma koja svira</button>
         <div class="line">
-          <textarea id="cText" maxlength="500" rows="1" required placeholder="Napiši poruku…" aria-label="Poruka"></textarea>
+          <textarea id="cText" maxlength="500" rows="1" required placeholder="Napiši poruku" aria-label="Poruka"></textarea>
           <button class="send" id="cSend">Pošalji</button>
         </div>
         <label class="hp" aria-hidden="true">Sajt <input type="text" id="cSite" tabindex="-1"></label>
         <div class="cfoot"><span id="chatMsg" role="status"></span><span class="hint">Enter šalje, Shift+Enter novi red</span><span class="count" id="cCount">0/500</span></div>
+        <p class="note">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</p>
       </form>
-    </div>
-    <p class="note">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</p>
+    </section>
   </div>
-</section>
+</div></section>
 
 <style>
 .page{padding-block:48px 64px}
@@ -304,7 +335,8 @@ header :focus-visible{outline-color:var(--on-accent)}
 #artists{list-style:none;margin:0;padding:0}
 .act{border-top:1.5px solid var(--text-primary);padding-block:20px 14px}
 .act h2{font-size:clamp(28px,4.2vw,56px);line-height:1;letter-spacing:-.035em;overflow-wrap:break-word;text-wrap:balance}
-.act .onair{display:none;margin-top:10px}
+.act .onair{display:none;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:14px;color:var(--accent-text)}
+.onair i{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:blink 1.4s infinite}
 .live .act.current h2{color:var(--accent-text)}
 .live .act.current .onair{display:inline-flex}
 .act ul{list-style:none;margin:12px 0 0;padding:0}
@@ -405,7 +437,7 @@ input,textarea,select{transition:border-color .2s var(--ease)}
 :is(input,textarea,select):focus{border-color:var(--text-primary)}
 
 /* Nahrani kasetu: cela strana je logo u velikom. Kaseta ima lice, a forma je njen isplaženi jezik.
-   color-scheme na kaseti i jeziku drži iste boje i u svetloj i u tamnoj temi. */
+   Isti oblik koristi i plejer na stranici „Radio“. color-scheme na kaseti i jeziku drži iste boje i u svetloj i u tamnoj temi. */
 #posalji{background:var(--accent);color:var(--on-accent)}
 #posalji :focus-visible{outline-color:var(--on-accent)}
 .feed{display:grid;grid-template:"say" auto "tape" auto "diet" auto/minmax(0,1fr);padding-block:clamp(28px,5vw,64px) clamp(48px,7vw,96px)}
@@ -566,13 +598,7 @@ body:has(#mini.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </style>
 
 <style>
-/* Telefon: svi žanrovi su u jednom meniju na vrhu, a pesma, dugmad i napredak staju na prvi ekran. */
-nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pick{display:none;grid-area:pick;position:relative}
-.pick span{position:absolute;left:18px;top:50%;translate:0 -50%;color:var(--text-muted);font-size:15px;pointer-events:none}
-.pick select{appearance:none;width:100%;min-height:52px;padding:10px 44px 10px 66px;border:1.5px solid var(--text-primary);border-radius:999px;font-weight:600;font-size:17px;text-overflow:ellipsis;cursor:pointer;background:var(--surface) no-repeat right 18px center/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23857d74' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
-.pick select:is(:hover,:active){border-color:var(--accent)}
-@media(max-width:600px),(max-height:500px){.pick{display:block}.genres{display:none}}
+nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){
   /* U zaglavlju je samo logo, a meni je traka pri dnu, kao u aplikaciji. Mali plejer stoji iznad nje. */
   :root{--tabs:calc(60px + env(safe-area-inset-bottom))}
@@ -580,43 +606,15 @@ nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke
   .logo{font-size:30px;gap:12px}.logo .mark{width:46px;height:46px}.logo small{display:none}
   nav{position:fixed;inset:auto 0 0;z-index:6;height:var(--tabs);margin:0;padding-bottom:env(safe-area-inset-bottom);gap:0;overflow:visible;background:var(--surface);border-top:1px solid var(--border)}
   nav a{flex:1 1 auto;flex-direction:column;justify-content:center;gap:3px;padding:0;border-radius:0;color:var(--text-muted);font-size:12px;line-height:1.2}
-  nav svg{display:block}
-  nav a:is(:hover,:active,[aria-current]){background:none;color:var(--accent-text)}
+  nav svg:not(.mascot){display:block}
+  nav .treat{gap:1px;margin:0;padding:0;color:var(--text-primary)}
+  nav .mascot{order:-1;width:30px;height:28px;margin:-1px 0 0}
+  nav a:is(:hover,:active,[aria-current]),nav .treat:is(:hover,:active,[aria-current]){background:none;color:var(--accent-text)}
   nav a:active svg{scale:.9}
   nav a:focus-visible{outline-color:var(--accent)}
   body{padding-bottom:var(--tabs)}
   body:has(#mini.on){padding-bottom:calc(64px + var(--tabs))}
   #mini{bottom:var(--tabs)}#mini .wrap{padding-bottom:0}
-  #radio .hero{grid-template:"pick pick" auto "air disc" auto "title disc" auto "artist disc" auto "album disc" 1fr/minmax(0,1fr) auto;gap:0 16px;padding-block:14px 16px}
-  .pick{margin-bottom:18px}
-  .disc{width:min(42vw,180px);margin-right:-13vw;align-self:start;box-shadow:0 10px 26px #0003}
-  .label b{display:none}.label .lmark{width:28%;height:auto}
-  #now{display:contents}
-  #now>*{grid-column:1/-1}
-  #now>#title{grid-area:title;font-size:clamp(23px,7vw,30px);margin:8px 0 6px;white-space:normal}
-  #now>#artist{grid-area:artist;font-size:17px;line-height:1.35}
-  #now>:is(#title,#artist) span{display:block}
-  #now>#album{grid-area:album;font-size:14px;line-height:1.4;margin:4px 0 0}
-  .controls{gap:8px;margin-top:18px}
-  #play,.skip{flex:1 1 auto;justify-content:center;padding-inline:8px}
-  #play{font-size:16px}
-  #share{flex:0 0 56px;margin:0;padding:0}#share span{display:none}
-  .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
-  .credit{margin-top:8px;padding:0;border:0;font-size:14px;gap:0 16px}
-  .credit a{display:inline-block;padding-block:6px}
-  #msg{margin-top:2px}
-  .next{padding-block:22px 32px}.chat{padding-block:22px 36px}
-  .next h2,.chat h2{font-size:24px}.next h2{margin-bottom:6px}
-  .next li{grid-template-columns:42px minmax(0,1fr) auto;gap:10px;padding:10px 0;line-height:1.4}
-  .next .d{font-size:12px}
-  .chat .ask{font-size:16px}
-}
-@media(max-width:359px){#skip{flex:0 0 56px;font-size:0;gap:0}}
-/* Telefon položen na stranu */
-@media(min-width:601px) and (max-height:500px){
-  #radio .hero{grid-template:"disc pick" auto "disc air" auto "disc now" 1fr/minmax(0,.6fr) minmax(0,1.3fr);gap:0 28px;padding-block:14px 20px}
-  .disc{width:min(100%,240px);margin:0;justify-self:center;align-self:start}
-  .pick{margin-bottom:12px}.pick select{min-height:44px;padding-block:6px}
 }
 </style>
 <section id="mini" aria-label="Plejer"><span id="mProg"></span><div class="wrap">
@@ -815,7 +813,7 @@ function openShared() {
   const p = opening = findShared(ref).catch(() => null).then(t => {
     if (opening !== p) return;         // slušalac je u međuvremenu prešao na sledeću
     opening = null; shared = t || null;
-    if (t) { show(t); $("airTxt").textContent = "Podeljena pesma"; }
+    if (t) { show(t); $("from").hidden = false; }
     else dropRef();
     $("msg").textContent = t ? "" : "Podeljena pesma trenutno ne može da se nađe. Pusti radio za svoju plejlistu.";
   });
@@ -856,25 +854,31 @@ function fill() {
 let shown = null;        // pesma čiji su podaci na ekranu
 let menuFrom = null;     // dugme iz kog je otvoren meni za deljenje
 function show(t) {
-  shown = t; $("share").hidden = false; $("airTxt").textContent = "Tvoja plejlista";
+  shown = t; $("share").hidden = false; $("from").hidden = true;
   if (menuFrom === $("share")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
-  $("title").textContent = t.title; $("title").classList.remove("idle");
+  $("title").textContent = t.title; $("title").className = t.title.length > 26 ? "long" : "";
   $("artist").textContent = t.artist;
-  $("album").textContent = "sa izdanja " + t.album;
-  $("labelTxt").textContent = t.artist;
+  $("album").textContent = ", sa izdanja " + t.album;
   $("mTitle").textContent = t.title; $("mArtist").textContent = t.artist; showMini();
-  [$("now"), $("disc")].forEach(el => { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); });
-  $("tLen").textContent = fmt(t.len);
-  $("credit").innerHTML = `<span>Autor: <a href="${page(t)}" target="_blank" rel="noopener">${esc(t.artist)}</a></span>
-    <span>Licenca: <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></span>
-    <span><a href="${page(t)}" target="_blank" rel="noopener">Ceo album i preuzimanje →</a></span>`;
+  const now = $("now"); now.classList.remove("swap"); void now.offsetWidth; now.classList.add("swap");
+  $("tNow").textContent = fmt(0); $("tLen").textContent = fmt(t.len); drawProgress(0);
+  $("credit").innerHTML = `<a href="${page(t)}" target="_blank" rel="noopener">Ceo album i preuzimanje</a>
+    <span>Licenca: <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></span>`;
   document.title = `${t.title} · ${t.artist} — Spotifuj`;
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
 }
 
+// Napredak: traka ispod dugmadi, mali plejer i kalemovi. Traka se s levog kalema odmotava na desni, pa im se površina, a ne poluprečnik, menja ravnomerno.
+const FULL = 18, BARE = 14.4;
+const wound = part => Math.sqrt(BARE ** 2 + (FULL ** 2 - BARE ** 2) * part).toFixed(2);
+function drawProgress(done) {
+  $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
+  $("reelL").setAttribute("r", wound(1 - done)); $("reelR").setAttribute("r", wound(done));
+}
+
 function drawQueue() {
   $("queue").innerHTML = queue.slice(0, 6).map(t =>
-    `<li><time>${fmt(t.len)}</time><span><span class="t">${esc(t.title)}</span> <span class="a">· ${esc(t.artist)}</span></span><span class="d">${esc(t.license)}</span></li>`
+    `<li><time>${fmt(t.len)}</time><span><span class="t">${esc(t.title)}</span> <span class="a">${esc(t.artist)}</span></span><span class="d">${esc(t.license)}</span></li>`
   ).join("") || `<li><span></span><span class="a">Biram muziku…</span><span></span></li>`;
 }
 
@@ -986,7 +990,7 @@ async function next() {
   const sent = shared;
   cur = sent || queue.shift(); shared = null; dropRef();
   enqueue([]); show(cur); drawQueue(); fill();
-  if (sent) $("airTxt").textContent = "Podeljena pesma";
+  if (sent) $("from").hidden = false;
   load(cur); waited = 0; lastPos = 0;
   $("msg").textContent = "Učitavam pesmu…";
   try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
@@ -1025,7 +1029,6 @@ const showMini = () => $("mini").classList.toggle("on", !!cur && !mainVisible);
 new IntersectionObserver(([e]) => { mainVisible = e.isIntersecting; showMini(); }).observe($("play"));
 
 function setUI() {
-  $("disc").classList.toggle("paused", !playing);
   document.body.classList.toggle("live", playing);
   $("playTxt").textContent = playing ? "Pauza" : "Pusti radio";
   ["play", "mPlay"].forEach(id => $(id).setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio"));
@@ -1086,7 +1089,9 @@ $("smCopy").addEventListener("click", async () => {
 });
 
 const topGenres = GENRES.slice(0, TOP_GENRES + 1), moreGenres = GENRES.slice(TOP_GENRES + 1);
-$("genres").innerHTML = topGenres.map(g => `<button type="button" data-g="${g.id}">${esc(g.name)}</button>`).join("");
+const CASSETTE = `<svg viewBox="0 0 138 60" aria-hidden="true"><path class="line" d="M12 .5h114v2H12z"/><rect class="slot" x="25" y="10" width="88" height="26" rx="13"/><path class="reel" d="M30 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM88 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0z"/><path class="hole" d="M36 19h8v8h-8zM94 19h8v8h-8z"/><path class="head" d="M37 60l5-14h54l5 14z"/><path class="slot" d="M9 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0zM125 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0z"/><path class="lick" d="M60 53h18v6a9 9 0 0 1-18 0z"/></svg>`;
+$("genres").innerHTML = topGenres.map(g => `<button type="button" class="genre" data-g="${g.id}">${esc(g.name)}${CASSETTE}</button>`).join("");
+$("moreTxt").insertAdjacentHTML("afterend", CASSETTE);
 $("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
 // Na telefonu su svi žanrovi u jednom meniju
 $("allGenres").innerHTML = GENRES.map(g => `<option value="${g.id}">${g.q ? esc(g.name) : "Svi žanrovi"}</option>`).join("");
@@ -1095,7 +1100,8 @@ function drawGenres() {
   $("genres").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === genre.id));
   const more = moreGenres.includes(genre);
   $("moreGenres").value = more ? genre.id : "";
-  $("moreGenres").classList.toggle("on", more);
+  $("moreTxt").textContent = more ? genre.name : "Još žanrova";
+  $("moreTile").classList.toggle("on", more); $("moreTile").classList.toggle("long", more && genre.name.length > 15);
 }
 $("genres").addEventListener("click", e => {
   const b = e.target.closest("button[data-g]");
@@ -1128,8 +1134,7 @@ audio.addEventListener("timeupdate", () => {
   const len = audio.duration || cur?.len || 1;
   $("tNow").textContent = fmt(audio.currentTime);
   if (audio.duration) $("tLen").textContent = fmt(audio.duration);
-  const done = Math.min(1, audio.currentTime / len);
-  $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
+  drawProgress(Math.min(1, audio.currentTime / len));
 });
 
 // Premotavanje namerno ne postoji: na pokušaj iskoči poruka iznad mesta gde je kliknuto
@@ -1231,9 +1236,6 @@ function route() {
 }
 addEventListener("hashchange", route);
 route();
-// Na telefonu je svaki <span> u svom redu
-$("title").innerHTML = "<span>Pritisni</span> <span>„Pusti radio“</span>";
-$("artist").innerHTML = "<span>Slobodna muzika</span> <span>nezavisnih izvođača</span>";
 drawGenres(); drawQueue(); drawArtists(); setUI();
 openShared();
 // ---- Razgovor slušalaca ----
@@ -1243,9 +1245,6 @@ let mine = new Set();
 try { mine = new Set(JSON.parse(localStorage.getItem("spotifujMine") || "[]")); } catch (e) {}
 const saveMine = () => { try { localStorage.setItem("spotifujMine", JSON.stringify([...mine].slice(-200))); } catch (e) {} };
 const box = $("msgs");
-const COLORS = ["#c9271f", "#2b62cf", "#167a52", "#9a3bbf", "#a35a0a", "#0b7285", "#b32d60", "#5b6b20"];
-const colorOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
-const initials = s => (s.match(/[\p{L}\p{N}]/gu) || ["?"]).slice(0, 1).join("").toUpperCase();
 const dayKey = ts => new Date(ts * 1000).toDateString();
 const dayLabel = ts => {
   const d = new Date(ts * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
@@ -1261,14 +1260,12 @@ const ago = ts => {
 const nearBottom = () => box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 const toBottom = () => { box.scrollTop = box.scrollHeight; unseen = 0; $("newBtn").classList.remove("on"); };
 function setStatus(ok, txt) { chatOk = ok; $("cBar").classList.toggle("off", !ok); $("cStatus").textContent = txt; }
-function countMsgs() { const n = box.querySelectorAll(".msg").length; $("cTitle").textContent = n ? `Razgovor · ${n} ${n === 1 ? "poruka" : n < 5 ? "poruke" : "poruka"}` : "Razgovor"; }
+function countMsgs() { const n = box.querySelectorAll(".msg").length; $("cTitle").textContent = n ? count(n, "poruka", "poruke", "poruka") : ""; }
 function msgEl(m) {
   const d = document.createElement("article");
   const me = mine.has(m.id);
-  d.className = "msg" + (me ? " me" : "") + (/^♪ /.test(m.text) ? " song" : "");
+  d.className = "msg" + (me ? " me" : "");
   d.dataset.id = m.id; d.dataset.ts = m.ts;
-  const av = document.createElement("span"); av.className = "av"; av.style.background = colorOf(m.name); av.textContent = initials(m.name); av.setAttribute("aria-hidden", "true");
-  const bub = document.createElement("div"); bub.className = "bub";
   const h = document.createElement("header");
   const b = document.createElement("b"); b.textContent = me ? "Ti" : m.name;
   const t = document.createElement("time"); t.textContent = ago(m.ts); t.dateTime = new Date(m.ts * 1000).toISOString(); t.title = new Date(m.ts * 1000).toLocaleString("sr-Latn");
@@ -1278,7 +1275,7 @@ function msgEl(m) {
     if (i % 2) { const a = document.createElement("a"); a.href = part; a.textContent = part.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60); a.title = part; a.target = "_blank"; a.rel = "noopener nofollow ugc"; p.append(a); }
     else p.append(part);
   });
-  bub.append(h, p); d.append(av, bub);
+  d.append(h, p);
   return d;
 }
 function addMsg(m) {
