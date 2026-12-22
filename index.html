@@ -19,35 +19,51 @@
 <meta property="og:locale" content="sr_RS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://spotifuj.in.co.rs/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap">
+<link rel="preload" href="fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3efe4,#151312);--ink:light-dark(#151312,#f3efe4);--red:#e5322b;--muted:light-dark(#5d5750,#b3aca2);--line:light-dark(#d8d1c2,#38332f);--card:light-dark(#fffdf7,#201d1b)}
+@font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+  --bg-primary:light-dark(#f3efe4,#151312);--text-primary:light-dark(#151312,#f3efe4);--text-muted:light-dark(#5d5750,#b3aca2);
+  --surface:light-dark(#fffdf7,#201d1b);--border:light-dark(#d8d1c2,#38332f);
+  --accent:#c9271f;--accent-deep:#a81d16;--accent-text:light-dark(#c0231b,#ff6f66);--on-accent:#fffdf7;
+  --ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
-a{color:inherit}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:16px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.025em;margin:0}
+a{color:inherit;text-underline-offset:.18em;transition:color .2s var(--ease),text-decoration-color .2s var(--ease)}
+main a:hover{color:var(--accent-text)}main a:active{text-decoration-thickness:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button{font:inherit;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
+button:active{scale:.96}
+button:disabled{opacity:.6;cursor:default;scale:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--red);color:#fff}
+header{background:var(--accent);color:var(--on-accent)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
 .logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
 .logo .mark{width:40px;height:40px;flex:none}
 .logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
-nav a[aria-current]{background:#151312}
+nav a{color:var(--on-accent);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+nav a{transition:background-color .2s var(--ease)}
+nav a:hover{background:var(--accent-deep)}nav a:active{background:#151312}nav a[aria-current]{background:#151312}
+header :focus-visible{outline-color:var(--on-accent)}
+@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:34px;height:34px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
 </style>
 <header><div class="wrap">
-  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><g fill="none" stroke="#e5322b" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
+  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
   <nav>
     <a href="#radio">Radio</a><a href="#izvodjaci">Izvođači</a><a href="#zasto">Zašto</a><a href="#posalji">Pošalji muziku</a>
   </nav>
@@ -55,55 +71,62 @@ nav a[aria-current]{background:#151312}
 
 <style>
 .view{display:none}.view.on{display:block}
-#radio .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;padding-block:48px}
-@media(max-width:780px){#radio .hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:28px}}
-.disc{width:min(100%,460px);aspect-ratio:1;margin:auto;border-radius:50%;position:relative;
+#radio .hero{overflow-x:clip;max-width:none;padding-inline:20px;padding-block:20px 32px;display:grid;grid-template:"air disc" auto "now now" auto/minmax(0,1fr) auto;gap:20px 16px}
+.onair{grid-area:air;align-self:end}#now{grid-area:now}
+.disc{grid-area:disc;width:min(54vw,250px);margin-right:-15vw;aspect-ratio:1;border-radius:50%;position:relative;
   background:repeating-radial-gradient(circle,#1b1918 0 2px,#262321 2px 4px);box-shadow:0 20px 50px #0004}
-.disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--bg)}
-.label{position:absolute;inset:31%;border-radius:50%;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5% 4% 6.5%}
+.disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--bg-primary)}
+@media(min-width:781px){
+  #radio .hero{padding-inline:max(20px,calc((100vw - 1240px)/2 + 20px));padding-block:56px;grid-template:"disc air" 1fr "disc now" 1fr/minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,56px)}
+  .disc{width:clamp(420px,48vw,760px);justify-self:end;align-self:center;margin:-24px 0}
+}
+.label{position:absolute;inset:31%;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5% 4% 6.5%}
 .label .lmark{width:clamp(20px,3vw,30px);height:clamp(20px,3vw,30px);flex:none;display:block}
 .label small{font:600 clamp(9px,1.4vw,12px) Archivo;opacity:.85}
 .label b{font:400 clamp(11px,2vw,17px)/1.05 "Archivo Black";overflow-wrap:break-word;max-width:100%}
 .spin{animation:spin 6s linear infinite}.spin.paused{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
-.onair{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--red);font-size:14px}
-.onair i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.onair{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--accent-text);font-size:14px}
+.onair i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .live .onair i{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
-#title{font-size:clamp(32px,5vw,52px);margin:12px 0 8px;overflow-wrap:anywhere}
+#title{font-size:clamp(32px,4.6vw,64px);margin:12px 0 8px;overflow-wrap:anywhere}
 .credit:empty{display:none}
-#title.idle{font-size:clamp(24px,3.3vw,42px);white-space:nowrap;overflow-wrap:normal}
+#now.swap :is(#title,#artist,#album),.swap .label b{animation:swap .36s var(--ease) both}
+#now.swap #artist{animation-delay:.05s}#now.swap #album{animation-delay:.1s}
+@keyframes swap{from{opacity:0;transform:translateY(14px)}}
+#title.idle{font-size:clamp(25px,3.3vw,48px);white-space:nowrap;overflow-wrap:normal}
 #artist{font-size:22px;font-weight:600;margin:0}
-#album{color:var(--muted);margin:4px 0 20px}
+#album{color:var(--text-muted);margin:4px 0 20px}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-#play{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:16px 30px;font-weight:600;font-size:18px;min-height:56px;display:inline-flex;gap:10px;align-items:center}
+#play{background:var(--text-primary);color:var(--bg-primary);border:0;border-radius:999px;padding:16px 30px;font-weight:600;font-size:18px;min-height:56px;display:inline-flex;gap:10px;align-items:center}
 #play svg,.skip svg{width:20px;height:20px;fill:currentColor}
-.skip{background:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:12px 22px;font-weight:600;min-height:56px;display:inline-flex;gap:8px;align-items:center}
-.vol{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-.vol input{accent-color:var(--red);width:120px}
-.bar{height:6px;background:var(--line);border-radius:3px;margin:24px 0 6px;overflow:hidden}
-.bar span{display:block;height:100%;width:0;background:var(--red)}
-.times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
-.credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.skip{background:none;color:var(--text-primary);border:1.5px solid var(--text-primary);border-radius:999px;padding:12px 22px;font-weight:600;min-height:56px;display:inline-flex;gap:8px;align-items:center}
+@media(hover:hover){#play:hover{background:var(--accent);color:var(--on-accent)}.skip:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+.vol{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:14px}
+.vol input{accent-color:var(--accent);width:120px}
+.bar{height:6px;background:var(--border);border-radius:3px;margin:24px 0 6px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent)}
+.times{display:flex;justify-content:space-between;color:var(--text-muted);font-size:13px}
+.credit{margin-top:22px;padding:14px 16px;border:1.5px solid var(--text-primary);border-radius:12px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}
 .credit a{font-weight:600}
-#msg{color:var(--red);font-size:14px;min-height:1.4em;margin-top:10px}
-.genres{margin:0 0 22px}
-.genres p{margin:0 0 8px;font-weight:600;font-size:14px;color:var(--muted)}
-.genres div{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-.genres button{background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
-@media(max-width:600px){.genres div{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
-.genres button:hover{border-color:var(--ink)}
-.genres button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#msg{color:var(--accent-text);font-size:14px;min-height:1.4em;margin-top:10px}
+.genres{margin:14px 0 0}
+.genres p{margin:0 0 8px;font-weight:600;font-size:14px;color:var(--text-muted)}
+.genres div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.genres button{background:none;color:var(--text-primary);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13.5px;line-height:1.2;min-height:44px;text-align:center}
+@media(max-width:600px){.genres div{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;padding-bottom:6px;margin-inline:-20px;padding-inline:20px}.genres button{flex:none;scroll-snap-align:start;white-space:nowrap;border-radius:999px;padding:6px 14px}}
+.genres button:hover{border-color:var(--text-primary);background:var(--surface)}
+.genres button[aria-pressed=true],.genres button:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 </style>
 <main>
 <section class="view" id="radio">
   <div class="wrap hero">
-    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fff"/><g fill="none" stroke="#e5322b" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
+    <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
+    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
     <div id="now">
-      <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
       <h1 id="title" class="idle">…</h1>
       <p id="artist"></p>
       <p id="album"></p>
-      <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div></div>
       <div class="controls">
         <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
         <button id="skip" class="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg>Sledeća</button>
@@ -113,18 +136,19 @@ nav a[aria-current]{background:#151312}
       <div class="times"><span id="tNow">0:00</span><span id="tLen">0:00</span></div>
       <div class="credit" id="credit"></div>
       <div id="msg" role="status"></div>
+      <div class="genres" role="group" aria-labelledby="gLbl"><p id="gLbl">Žanr</p><div id="genres"></div></div>
     </div>
   </div>
 
 <style>
-.next{border-top:1.5px solid var(--ink);padding-block:28px 56px}
+.next{border-top:1.5px solid var(--text-primary);padding-block:28px 56px}
 .next h2{font-size:28px;margin-bottom:16px}
 .next ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.next li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
-.next time{font-weight:600;color:var(--red)}
-.next .t{font-weight:600}.next .a{color:var(--muted)}
-.next .d{color:var(--muted);font-size:14px}
-.note{color:var(--muted);font-size:14px;margin-top:14px}
+.next li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--border)}
+.next time{font-weight:600;color:var(--accent-text)}
+.next .t{font-weight:600}.next .a{color:var(--text-muted)}
+.next .d{color:var(--text-muted);font-size:14px}
+.note{color:var(--text-muted);font-size:14px;margin-top:14px}
 </style>
   <div class="wrap next">
     <h2>Sledeće u tvojoj plejlisti</h2>
@@ -132,44 +156,45 @@ nav a[aria-current]{background:#151312}
     <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcije Netlabels na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
   </div>
 <style>
-.chat{border-top:1.5px solid var(--ink);padding-block:28px 56px}
+.chat{border-top:1.5px solid var(--text-primary);padding-block:28px 56px}
 .chat .head{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
 .chat h2{font-size:28px;margin:0}
 .chat .ask{font-size:18px;max-width:62ch;margin:6px 0 0}
-.cbox{border:1.5px solid var(--ink);border-radius:16px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
-.cbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--red);color:#fff;font-weight:600;font-size:15px}
-.cbar .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:blink 1.6s infinite}
+.cbox{border:1.5px solid var(--text-primary);border-radius:16px;background:var(--bg-primary);overflow:hidden;display:flex;flex-direction:column}
+.cbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px}
+.cbar .dot{width:10px;height:10px;border-radius:50%;background:var(--on-accent);flex:none;animation:blink 1.6s infinite}
 .cbar.off .dot{animation:none;opacity:.4}
 .cbar #cStatus{margin-left:auto;font-weight:600;font-size:13px;background:#0003;border-radius:999px;padding:3px 10px}
 .cwrap{position:relative}
-#msgs{height:min(460px,62vh);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:repeating-radial-gradient(circle at 100% 0,transparent 0 22px,color-mix(in srgb,var(--line) 35%,transparent) 22px 23px)}
-.day{align-self:center;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;margin:2px 0}
+#msgs{height:min(460px,62vh);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:repeating-radial-gradient(circle at 100% 0,transparent 0 22px,color-mix(in srgb,var(--border) 35%,transparent) 22px 23px)}
+.day{align-self:center;font-size:12px;font-weight:600;color:var(--text-muted);background:var(--bg-primary);border:1.5px solid var(--border);border-radius:999px;padding:2px 12px;margin:2px 0}
 .msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;max-width:min(720px,88%)}
-.msg .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 15px "Archivo Black",sans-serif;box-shadow:0 0 0 2px var(--bg)}
-.msg .bub{background:var(--card);border:1.5px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 15px 11px}
+.msg .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--on-accent);font:400 15px "Archivo Black",sans-serif;box-shadow:0 0 0 2px var(--bg-primary)}
+.msg .bub{background:var(--surface);border:1.5px solid var(--border);border-radius:4px 16px 16px 16px;padding:9px 15px 11px}
 .msg header{all:unset;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:2px}
-.msg b{font-weight:600;font-size:15px}.msg time{color:var(--muted);font-size:12px}
+.msg b{font-weight:600;font-size:15px}.msg time{color:var(--text-muted);font-size:12px}
 .msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:16px}
-.msg a{color:var(--red);font-weight:600}
+.msg a{color:var(--accent-text);font-weight:600}
 .msg.me{align-self:flex-end;grid-template-columns:minmax(0,1fr)}
 .msg.me .av{display:none}
-.msg.me .bub{background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:16px 4px 16px 16px}
+.msg.me .bub{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary);border-radius:16px 4px 16px 16px}
 .msg.me time{color:inherit;opacity:.7}.msg.me a{color:#ff8a84}
-.msg.song .bub{border-left:5px solid var(--red)}
-.empty{color:var(--muted);margin:auto;text-align:center;padding:20px}
+.msg.song .bub{border-left:5px solid var(--accent)}
+.empty{color:var(--text-muted);margin:auto;text-align:center;padding:20px}
 .empty button{margin-top:10px}
-#newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:40px}
+#newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:40px}
 #newBtn.on{display:block}
-#chatForm{all:unset;display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto auto;gap:10px;align-items:end;padding:14px 16px;border-top:1.5px solid var(--ink);background:var(--card)}
+#chatForm{all:unset;display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto auto;gap:10px;align-items:end;padding:14px 16px;border-top:1.5px solid var(--text-primary);background:var(--surface)}
 #chatForm .row,#chatForm .line{display:contents}
 #cName{grid-column:1;grid-row:1}#cText{grid-column:2;grid-row:1}#cNow{grid-column:3;grid-row:1}#cSend{grid-column:4;grid-row:1}
 #chatForm input[type=text]{min-height:48px;padding:10px 14px}
 #chatForm textarea{min-height:48px;max-height:160px;resize:none;padding:12px 14px}
 #cSend{min-height:48px;padding:12px 24px}
+#newBtn:hover,.send:hover{background:var(--accent-deep)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.now{background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:600;min-height:48px;font-size:14px;white-space:nowrap}
-.cfoot{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted);margin-top:-2px}
-#chatMsg{color:var(--red);font-weight:600}
+.now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:10px 16px;font-weight:600;min-height:48px;font-size:14px;white-space:nowrap}
+.cfoot{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--text-muted);margin-top:-2px}
+#chatMsg{color:var(--accent-text);font-weight:600}
 #chatMsg:not(:empty)+.hint{display:none}
 @media(hover:none){.hint{display:none}}
 .count{margin-left:auto}
@@ -207,88 +232,113 @@ nav a[aria-current]{background:#151312}
 .page h1{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
 .lead{font-size:19px;max-width:65ch;margin:0 0 32px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
-.artist{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.artist{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px}
 .artist h3{font-size:22px;margin-bottom:6px}
-.artist p{margin:4px 0;color:var(--muted);font-size:15px}
+.artist p{margin:4px 0;color:var(--text-muted);font-size:15px}
 .artist a{font-weight:600}
 </style>
 <section class="view" id="izvodjaci"><div class="wrap page">
   <h1>Izvođači u tvojoj plejlisti</h1>
-  <p class="lead">Svi oni su svoju muziku pustili slobodnom, pod licencom CC BY, CC BY-SA ili CC0: smete da je slušate, delite i prerađujete, dok god navodite autora. Ako vam se nešto dopadne, idite direktno kod njih.</p>
+  <p class="lead">Svi oni su svoju muziku pustili slobodnom, pod licencom CC BY, CC BY-SA ili CC0: smeš da je slušaš, deliš i prerađuješ, dok god navodiš autora. Ako ti se nešto dopadne, idi direktno kod njih.</p>
   <div class="grid" id="artists"></div>
 </div></section>
 
 <style>
-.manifest{max-width:70ch}
-.manifest p{font-size:18px}
-.manifest h2{font-size:26px;margin:36px 0 10px}
-.big{font-family:"Archivo Black";font-size:clamp(26px,4vw,40px);line-height:1.1;color:var(--red);margin:0 0 28px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:28px 0}
-.facts div{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px}
-.facts b{display:block;font:400 34px/1 "Archivo Black";color:var(--red)}
+.manifest h1{font-size:clamp(40px,8vw,104px)}
+.manifest .big{font:400 clamp(24px,3.4vw,44px)/1.12 "Archivo Black",sans-serif;letter-spacing:-.025em;color:var(--accent-text);max-width:24ch;margin:0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px;margin:clamp(36px,6vw,72px) 0;padding:0}
+.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dt{font-weight:600;max-width:16ch;line-height:1.3;margin-top:6px}
+.facts dd{margin:0;font:400 clamp(52px,10.5vw,136px)/.9 "Archivo Black",sans-serif;letter-spacing:-.05em}
+.facts div:last-child dd{color:var(--accent-text)}
+.prose{max-width:62ch}
+.prose p{font-size:18px}
+.prose h2{font-size:clamp(26px,3vw,34px);margin:40px 0 10px}
+@media(min-width:781px){.facts{grid-template-columns:1fr 1fr 1fr 2.1fr}.manifest .big{margin-left:8.333%}.prose{margin-left:33.333%}}
 </style>
 <section class="view" id="zasto"><div class="wrap page manifest">
   <h1>Zašto Spotifuj</h1>
   <p class="big">Muzika bez posrednika. Autor odlučuje, slušalac sluša, niko između ne uzima kontrolu.</p>
-  <div class="facts">
-    <div><b>0</b>reklama</div>
-    <div><b>0</b>praćenja i kolačića</div>
-    <div><b>0</b>dinara zarade</div>
-    <div><b>100%</b>slobodne muzike</div>
-  </div>
+  <dl class="facts">
+    <div><dt>reklama</dt><dd>0</dd></div>
+    <div><dt>praćenja i kolačića</dt><dd>0</dd></div>
+    <div><dt>dinara zarade</dt><dd>0</dd></div>
+    <div><dt>slobodne muzike</dt><dd>100%</dd></div>
+  </dl>
+  <div class="prose">
   <p>Današnji sistem muzike je napravljen tako da između onoga ko pravi i onoga ko sluša stoji niz posrednika: platforme, izdavači, organizacije koje u ime autora naplaćuju i raspodeljuju. Mali autori od toga često vide sitniš, a kontrolu nad sopstvenim delom predaju nekom drugom.</p>
-  <p>Postoji i drugi put. Copyleft licence omogućavaju autoru da sam kaže: ovo je slobodno, uzmite, slušajte, delite, prerađujte, samo recite od koga je i ostavite slobodnim i dalje. Bez ugovora, bez naplate, bez dozvole posrednika.</p>
-  <p>Spotifuj pušta samo takvu muziku. Ne zarađuje ništa i ne želi da zarađuje. Svaka pesma ima ime autora i link ka njemu, da biste podršku dali direktno onome ko je muziku napravio.</p>
+  <p>Postoji i drugi put. Copyleft licence omogućavaju autoru da sam kaže: ovo je slobodno, uzmi, slušaj, deli, prerađuj, samo reci od koga je i ostavi slobodnim i dalje. Bez ugovora, bez naplate, bez dozvole posrednika.</p>
+  <p>Spotifuj pušta samo takvu muziku. Ne zarađuje ništa i ne želi da zarađuje. Svaka pesma ima ime autora i link ka njemu, da podršku daš direktno onome ko je muziku napravio.</p>
   <h2>Kako radi</h2>
-  <p>Nema servera koji strimuje. Sajt je obična stranica, a muzika se pušta direktno iz slobodnih arhiva poput Internet Archive-a. Svako dobija svoju nasumičnu plejlistu iz hiljada slobodnih izdanja. Kod je otvoren: uzmite ga i napravite svoj radio.</p>
+  <p>Nema servera koji strimuje. Sajt je obična stranica, a muzika se pušta direktno iz slobodnih arhiva poput Internet Archive-a. Svako dobija svoju nasumičnu plejlistu iz hiljada slobodnih izdanja. Kod je otvoren: uzmi ga i napravi svoj radio.</p>
+  </div>
 </div></section>
 
 <style>
 form{display:grid;gap:14px;max-width:640px}
 label.f{display:grid;gap:6px;font-weight:600}
-input[type=text],input[type=url],input[type=email],textarea,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input[type=text],input[type=url],input[type=email],textarea,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-primary);min-height:48px}
 textarea{min-height:110px}
+input,textarea,select{transition:border-color .2s var(--ease)}
+:is(input,textarea,select):hover{border-color:var(--text-muted)}
+:is(input,textarea,select):focus{border-color:var(--text-primary)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--red);margin-top:2px;flex:none}
-.send{justify-self:start;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:600;min-height:48px}
-#out{display:none;max-width:640px;margin-top:20px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:18px}
-#out pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:10px 0}
+.chk input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:none}
+.send{justify-self:start;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:14px 28px;font-weight:600;min-height:48px}
+#subMsg{margin:0;font-weight:600;min-height:1.6em}#subMsg.err{color:var(--accent-text)}
 </style>
 <section class="view" id="posalji"><div class="wrap page">
   <h1>Pošalji svoju muziku</h1>
-  <p class="lead">Primamo muziku pod slobodnom licencom (CC BY ili CC BY-SA). Pošaljite link ka pesmama, mi ih preslušamo i ubacimo u program.</p>
+  <p class="lead">Primamo muziku pod slobodnom licencom (CC BY ili CC BY-SA). Pošalji link ka pesmama, mi ih preslušamo i ubacimo u program.</p>
   <form id="sub">
-    <label class="f">Ime izvođača <input type="text" id="sName" required></label>
-    <label class="f">Link ka muzici (Internet Archive, Bandcamp, sopstveni sajt…) <input type="url" id="sLink" required placeholder="https://"></label>
+    <label class="f">Ime izvođača <input type="text" id="sName" maxlength="120" required></label>
+    <label class="f">Link ka muzici (Internet Archive, Bandcamp, sopstveni sajt…) <input type="url" id="sLink" maxlength="500" required placeholder="https://"></label>
     <label class="f">Licenca
-      <select id="sLic"><option>CC BY-SA 4.0</option><option>CC BY 4.0</option><option>Drugo (napišite u poruci)</option></select></label>
-    <label class="f">Vaš email <input type="email" id="sMail" required></label>
-    <label class="f">Poruka (žanr, grad, par reči o vama) <textarea id="sNote"></textarea></label>
+      <select id="sLic"><option>CC BY-SA 4.0</option><option>CC BY 4.0</option><option>Drugo (napiši u poruci)</option></select></label>
+    <label class="f">Tvoj email <input type="email" id="sMail" maxlength="200" required></label>
+    <label class="f">Poruka (žanr, grad, par reči o tebi) <textarea id="sNote" maxlength="3000"></textarea></label>
     <label class="chk"><input type="checkbox" id="sOk" required> Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom slobodnom licencom.</label>
-    <button class="send">Pripremi poruku</button>
+    <label class="hp" aria-hidden="true">Sajt <input type="text" id="sSite" tabindex="-1" autocomplete="off"></label>
+    <button class="send" id="sSend">Pošalji muziku</button>
+    <p id="subMsg" role="status"></p>
   </form>
-  <div id="out" role="status">
-    <b>Poruka je spremna.</b> Pošaljite je na <a id="toLink"></a>:
-    <pre id="mailTxt"></pre>
-  </div>
 </div></section>
 </main>
 
 <style>
-footer{background:var(--ink);color:var(--bg);padding-block:28px;font-size:14px}
+footer{background:var(--text-primary);color:var(--bg-primary);padding-block:28px;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 </style>
 <footer><div class="wrap">
   <span>Spotifuj — slobodni radio. Bez reklama, bez praćenja, bez posrednika.</span>
-  <span>Muzika: autori navedeni uz svaku pesmu, licenca CC BY-SA. Kod sajta je slobodan.</span>
+  <span>Muzika: autori i licenca (CC BY, CC BY-SA ili CC0) navedeni su uz svaku pesmu. Kod sajta je slobodan.</span>
 </div></footer>
+
+<style>
+#mini{position:fixed;inset:auto 0 0;z-index:5;background:var(--text-primary);color:var(--bg-primary);visibility:hidden;transform:translateY(100%);transition:transform .3s var(--ease),visibility .3s}
+#mini.on{visibility:visible;transform:none}
+body:has(#mini.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+#mini .wrap{display:flex;align-items:center;gap:14px;min-height:64px;padding-bottom:env(safe-area-inset-bottom)}
+#mini p{margin:0;flex:1;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis}#mini small{font-size:14px;opacity:.8}
+#mini button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:none;color:inherit}
+#mini #mPlay{background:var(--accent);color:var(--on-accent)}
+#mini button:hover{background:var(--accent-deep);color:var(--on-accent)}
+#mini svg{width:20px;height:20px;fill:currentColor}
+#mProg{position:absolute;inset:0 0 auto;height:3px;background:var(--accent);transform-origin:0 0;transform:scaleX(0)}
+</style>
+<section id="mini" aria-label="Plejer"><span id="mProg"></span><div class="wrap">
+  <button type="button" id="mPlay" aria-label="Pusti radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mIcon" d="M7 4l13 8-13 8z"/></svg></button>
+  <p><b id="mTitle"></b><small id="mArtist"></small></p>
+  <button type="button" id="mSkip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></button>
+</div></section>
 
 <audio id="audio" preload="none"></audio>
 <script src="playlist.js"></script>
 <script>
 {
 // ---- Podešavanja ----
-const CONTACT = "radio@spotifuj.rs";      // promenite u svoju adresu
+const SERVER = "https://in.co.rs/spotifuj-chat/";  // PHP skripte za razgovor i slanje muzike
 const COLLECTION = "netlabels";           // Internet Archive kolekcija iz koje se bira muzika
 const POOL_PAGES = 40;                    // bira se iz najslušanijih POOL_PAGES × 100 izdanja
 
@@ -330,6 +380,23 @@ const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const m = Math.floor(s /
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = v => Array.isArray(v) ? v[0] : v;
 const secs = v => { v = String(v || ""); if (v.includes(":")) return v.split(":").reduce((a, n) => a * 60 + (+n || 0), 0); return +v || 0; };
+
+// Naslov pesme često je zapravo ime fajla ("rfl009-gosprom-04_-_jeweller_shops"): skini kataloški broj, izvođača i redni broj
+const flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function tidy(raw, artist) {
+  const orig = String(raw).replace(/\.(mp3|wav|flac|ogg|aiff?)$/i, "").trim();
+  const isFile = /_/.test(orig) || (!/\s/.test(orig) && /\w-\w/.test(orig) && /\d/.test(orig));
+  let t = orig;
+  if (isFile) {
+    t = t.replace(/_/g, " ").replace(/^\[?[a-z]{2,8}\d{2,4}\]?[\s.-]+/i, "").replace(/(\S)-(?=\d{1,2}\b)/g, "$1 - ");
+    t = t.replace(/^\d{1,2}[\s.)-]+(?=\S)/, "");
+  }
+  // "Izvođač - Naslov": izvođač već piše ispod
+  const parts = t.split(/\s+[-–]+\s+/);
+  if (parts.length > 1 && flat(parts[0]) === flat(artist)) t = parts.slice(1).join(" - ");
+  if (isFile) { t = t.replace(/^\d{1,2}[\s.)-]+(?=\S)/, ""); t = t.charAt(0).toUpperCase() + t.slice(1); }
+  return flat(t) ? t.replace(/\s+/g, " ").trim() : orig;
+}
 
 const audio = $("audio");
 let items = [];          // Internet Archive identifikatori koji još nisu ispitani
@@ -387,12 +454,15 @@ async function tracksFrom(id) {
   const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original" && secs(f.length) >= 60 && secs(f.length) <= 1200);
   const album = pick(m.title) || id;
   const artist = pick(m.creator) || "Nepoznat izvođač";
-  return shuffle(files).slice(0, 2).map(f => ({
-    item: id, file: f.name, len: secs(f.length),
-    title: f.title || f.name.replace(/\.mp3$/i, "").replace(/^\d+[\s._-]*/, "").replace(/_/g, " "),
-    artist: f.artist || f.creator || artist, album,
-    license: licName(lic), licenseUrl: lic
-  }));
+  return shuffle(files).slice(0, 2).map(f => {
+    const by = f.artist || f.creator || artist;
+    return {
+      item: id, file: f.name, len: secs(f.length),
+      title: tidy(f.title || f.name.replace(/^\d+[\s._-]*/, ""), by),
+      artist: by, album,
+      license: licName(lic), licenseUrl: lic
+    };
+  });
 }
 
 // Dopuni red dok ne bude bar 7 pesama
@@ -427,6 +497,8 @@ function show(t) {
   $("artist").textContent = t.artist;
   $("album").textContent = "sa izdanja " + t.album;
   $("labelTxt").textContent = t.artist;
+  $("mTitle").textContent = t.title; $("mArtist").textContent = t.artist; showMini();
+  [$("now"), $("disc")].forEach(el => { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); });
   $("tLen").textContent = fmt(t.len);
   $("credit").innerHTML = `<span>Autor: <a href="${page(t)}" target="_blank" rel="noopener">${esc(t.artist)}</a></span>
     <span>Licenca: <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></span>
@@ -448,32 +520,40 @@ function drawArtists() {
     const v = by.get(a);
     return `<div class="artist"><h3>${esc(a)}</h3><p>${v.n} ${v.n === 1 ? "pesma" : v.n < 5 ? "pesme" : "pesama"} odslušano</p>` +
       [...v.albums.values()].map(t => `<p><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · ${esc(t.license)}</p>`).join("") + `</div>`;
-  }).join("") || `<p class="note">Pustite radio, a ovde će se pojaviti izvođači koje ste čuli.</p>`;
+  }).join("") || `<p class="note">Pusti radio, a ovde će se pojaviti izvođači koje čuješ.</p>`;
 }
 
 let failStreak = 0;
 async function next() {
   if (!queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
-  if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proverite internet vezu."; return; }
+  if (!queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   cur = queue.shift(); enqueue([]); show(cur); drawQueue(); fill();
   audio.src = dl(cur);
   try { await audio.play(); $("msg").textContent = ""; failStreak = 0; } catch (e) {}
 }
 
+// Mali plejer pri dnu: vidi se kad je pesma izabrana, a glavna dugmad nisu na ekranu (i na drugim stranicama)
+let mainVisible = true;
+const showMini = () => $("mini").classList.toggle("on", !!cur && !mainVisible);
+new IntersectionObserver(([e]) => { mainVisible = e.isIntersecting; showMini(); }).observe($("play"));
+
 function setUI() {
   $("disc").classList.toggle("paused", !playing);
   document.body.classList.toggle("live", playing);
   $("playTxt").textContent = playing ? "Pauza" : "Pusti radio";
-  $("play").setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio");
-  $("playIcon").setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z");
+  ["play", "mPlay"].forEach(id => $(id).setAttribute("aria-label", playing ? "Pauziraj radio" : "Pusti radio"));
+  ["playIcon", "mIcon"].forEach(id => $(id).setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"));
 }
 
-$("play").addEventListener("click", () => {
+const toggle = () => {
   playing = !playing; setUI();
   if (!playing) return audio.pause();
   if (cur && audio.src) audio.play().catch(() => {});
   else { $("msg").textContent = "Biram muziku…"; next(); }
-});
+};
+const skip = () => { playing = true; setUI(); next(); };
+$("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle);
+$("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip);
 function drawGenres() {
   $("genres").innerHTML = GENRES.map(g => `<button type="button" data-g="${g.id}" aria-pressed="${g === genre}">${esc(g.name)}</button>`).join("");
 }
@@ -488,14 +568,13 @@ $("genres").addEventListener("click", e => {
   // Ako radio svira, odmah pređi na novi žanr; inače samo pripremi novi red
   if (playing) next(); else fill();
 });
-$("skip").addEventListener("click", () => { playing = true; setUI(); next(); });
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; });
 audio.volume = 0.9;
 audio.addEventListener("playing", () => { if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); drawArtists(); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
   if (!playing || !cur) return;
-  if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proverite internet vezu."; return; }
+  if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   $("msg").textContent = "Ova pesma ne može da se učita, prelazim na sledeću.";
   setTimeout(next, 500);
 });
@@ -503,18 +582,25 @@ audio.addEventListener("timeupdate", () => {
   const len = audio.duration || cur?.len || 1;
   $("tNow").textContent = fmt(audio.currentTime);
   if (audio.duration) $("tLen").textContent = fmt(audio.duration);
-  $("prog").style.width = Math.min(100, audio.currentTime / len * 100) + "%";
+  const done = Math.min(1, audio.currentTime / len);
+  $("prog").style.width = done * 100 + "%"; $("mProg").style.transform = `scaleX(${done})`;
 });
 
-// Pošalji muziku: pripremi poruku (statičan sajt nema gde da šalje formu).
-$("sub").addEventListener("submit", e => {
+// Pošalji muziku: poruku šalje muzika.php na serveru, koji jedini zna adresu primaoca
+$("sub").addEventListener("submit", async e => {
   e.preventDefault();
-  const txt = `Izvođač: ${$("sName").value}\nLink: ${$("sLink").value}\nLicenca: ${$("sLic").value}\nEmail: ${$("sMail").value}\n\n${$("sNote").value}\n\nPotvrđujem da sam autor i vlasnik snimka i da muziku puštam pod navedenom slobodnom licencom.`;
-  $("mailTxt").textContent = txt;
-  const a = $("toLink");
-  a.textContent = CONTACT;
-  a.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Muzika za Spotifuj: " + $("sName").value)}&body=${encodeURIComponent(txt)}`;
-  $("out").style.display = "block";
+  const btn = $("sSend"), say = (txt, err) => { $("subMsg").textContent = txt; $("subMsg").classList.toggle("err", !!err); };
+  if (btn.disabled) return;
+  btn.disabled = true; say("Šaljem…");
+  try {
+    const body = new URLSearchParams({ name: $("sName").value, link: $("sLink").value, license: $("sLic").value,
+      email: $("sMail").value, note: $("sNote").value, ok: $("sOk").checked ? "1" : "", website: $("sSite").value });
+    const r = await fetch(SERVER + "muzika.php", { method: "POST", body });
+    const d = await r.json();
+    if (!r.ok || d.error) say(d.error || "Poruka nije poslata. Pokušaj kasnije.", true);
+    else { $("sub").reset(); say("Hvala! Muzika je stigla, javićemo se na tvoj email."); }
+  } catch (err) { say("Slanje trenutno ne radi. Pokušaj kasnije.", true); }
+  btn.disabled = false;
 });
 
 // Navigacija preko #oznake
@@ -522,22 +608,22 @@ function route() {
   const id = (location.hash || "#radio").slice(1);
   const v = document.getElementById(id)?.classList.contains("view") ? id : "radio";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v));
-  document.querySelectorAll("nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+  document.querySelectorAll("nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
 route();
-$("title").textContent = "Pritisnite „Pusti radio“";
+$("title").textContent = "Pritisni „Pusti radio“";
 $("artist").textContent = "Slobodna muzika sa Internet Archive-a";
 drawGenres(); drawQueue(); drawArtists(); setUI();
 // ---- Razgovor slušalaca ----
-const CHAT_API = "https://in.co.rs/spotifuj-chat/chat.php";
+const CHAT_API = SERVER + "chat.php";
 let lastId = 0, chatBusy = false, chatOk = false, unseen = 0;
 let mine = new Set();
 try { mine = new Set(JSON.parse(localStorage.getItem("spotifujMine") || "[]")); } catch (e) {}
 const saveMine = () => { try { localStorage.setItem("spotifujMine", JSON.stringify([...mine].slice(-200))); } catch (e) {} };
 const box = $("msgs");
-const COLORS = ["#e5322b", "#2b6fe5", "#1f9d6b", "#b04ad6", "#e58a1f", "#0f8fa8", "#c2366b", "#5b6b20"];
+const COLORS = ["#c9271f", "#2b62cf", "#167a52", "#9a3bbf", "#a35a0a", "#0b7285", "#b32d60", "#5b6b20"];
 const colorOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
 const initials = s => (s.match(/[\p{L}\p{N}]/gu) || ["?"]).slice(0, 1).join("").toUpperCase();
 const dayKey = ts => new Date(ts * 1000).toDateString();
@@ -623,7 +709,7 @@ ta.addEventListener("input", grow);
 ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chatForm").requestSubmit(); } });
 $("cNow").addEventListener("click", () => {
   const t = cur || queue[0];
-  if (!t) { $("chatMsg").textContent = "Pustite radio, pa ubacite pesmu koja svira."; return; }
+  if (!t) { $("chatMsg").textContent = "Pusti radio, pa ubaci pesmu koja svira."; return; }
   ta.value = (ta.value ? ta.value.trimEnd() + "\n" : "") + `♪ ${t.title} · ${t.artist} ${page(t)}`;
   ta.focus(); grow();
 });
@@ -642,7 +728,7 @@ $("chatForm").addEventListener("submit", async e => {
       ta.value = ""; grow(); $("chatMsg").textContent = ""; toBottom();
       loadChat(true);
     }
-  } catch (err) { $("chatMsg").textContent = "Poruka nije poslata. Proverite internet vezu."; }
+  } catch (err) { $("chatMsg").textContent = "Poruka nije poslata. Proveri internet vezu."; }
   btn.disabled = false;
 });
 loadChat(true);
