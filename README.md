@@ -41,7 +41,7 @@ Na vrhu skripte u `index.html`:
 - `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
 - `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
 - `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja (`n`).
-- `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao dugmad; ostali idu u meni „Još žanrova“.
+- `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao dugmad; ostali idu u meni „Još žanrova“. Na telefonu su svi žanrovi u jednom meniju na vrhu.
 
 ## Server (razgovor i slanje muzike)
 
