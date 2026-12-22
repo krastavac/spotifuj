@@ -157,7 +157,7 @@ header :focus-visible{outline-color:var(--on-accent)}
   <div class="wrap next">
     <h2>Sledeće u tvojoj plejlisti</h2>
     <ol id="queue"></ol>
-    <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcije Netlabels na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+    <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
   </div>
 <style>
 .chat{border-top:1.5px solid var(--text-primary);padding-block:28px 56px}
@@ -343,42 +343,45 @@ body:has(#mini.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 {
 // ---- Podešavanja ----
 const SERVER = "https://in.co.rs/spotifuj-chat/";  // PHP skripte za razgovor i slanje muzike
-const COLLECTION = "netlabels";           // Internet Archive kolekcija iz koje se bira muzika
-const POOL_PAGES = 40;                    // bira se iz najslušanijih POOL_PAGES × 100 izdanja
+const COLLECTION = "(netlabels OR jamendo-albums)";  // Internet Archive kolekcije iz kojih se bira muzika
+const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; Internet Archive ne daje više od 10.000 rezultata
 
-// Žanrovi: q su oznake (subject) izdanja na Internet Archive-u. Prazan q znači sve žanrove.
-// Poređani su po broju slobodnih izdanja (decembar 2026). Prvih TOP_GENRES posle "Sve" su dugmad, ostali su u meniju.
+// Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
+// Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
+// Poređani su po n. Prvih TOP_GENRES posle "Sve" su dugmad, ostali su u meniju.
 const TOP_GENRES = 14;
 const GENRES = [
-  { id: "sve", name: "Sve", q: "" },
-  { id: "elektronika", name: "Elektronika", q: 'electronic OR electronica OR electro' },
-  { id: "nojz", name: "Nojz", q: 'noise OR harsh OR "harsh noise"' },
-  { id: "eksperiment", name: "Eksperimentalno", q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic' },
-  { id: "ambijent", name: "Ambijent", q: 'ambient OR soundscape OR "new age" OR atmospheric' },
-  { id: "mracni", name: "Mračni ambijent", q: '"dark ambient" OR drone OR ritual' },
-  { id: "haus", name: "Haus i dens", q: 'house OR "deep house" OR "tech house" OR dance OR club OR trance' },
-  { id: "tehno", name: "Tehno", q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
-  { id: "industrijal", name: "Industrijal", q: 'industrial OR ebm OR "power electronics"' },
-  { id: "idm", name: "IDM i glič", q: 'idm OR glitch OR "clicks and cuts"' },
-  { id: "metal", name: "Metal i hardkor", q: 'metal OR "black metal" OR doom OR grindcore OR hardcore' },
-  { id: "rok", name: "Rok i indi", q: 'rock OR alternative OR indie OR grunge' },
-  { id: "lofi", name: "Lo-fi i čilaut", q: 'lofi OR "lo-fi" OR chillout OR chill OR downtempo OR "trip hop" OR "trip-hop"' },
-  { id: "dnb", name: "Dram end bejs", q: '"drum and bass" OR dnb OR jungle OR breakcore OR breakbeat OR dubstep' },
-  { id: "priroda", name: "Zvuci prirode i okoline", q: '"field recording" OR "field recordings" OR nature' },
-  { id: "dzez", name: "Džez", q: 'jazz OR improvisation OR swing OR bebop' },
-  { id: "sintvejv", name: "Sintvejv i sintpop", q: 'synthwave OR retrowave OR vaporwave OR synthpop OR darkwave OR "new wave"' },
-  { id: "hiphop", name: "Hip-hop", q: '"hip hop" OR "hip-hop" OR hiphop OR rap' },
-  { id: "fank", name: "Fank i soul", q: 'funk OR soul OR disco OR rnb' },
-  { id: "postrok", name: "Post-rok i psihodelija", q: '"post-rock" OR "post rock" OR shoegaze OR psychedelic OR krautrock' },
-  { id: "pank", name: "Pank", q: 'punk OR "post-punk" OR garage' },
-  { id: "akusticno", name: "Folk i akustično", q: 'folk OR acoustic OR "singer-songwriter" OR country OR bluegrass' },
-  { id: "klasika", name: "Klasika i klavir", q: 'classical OR piano OR orchestral OR "modern classical" OR chamber OR neoclassical' },
-  { id: "dab", name: "Dab, rege i ska", q: 'dub OR reggae OR ska OR dancehall' },
-  { id: "pop", name: "Pop", q: 'pop OR "indie pop" OR electropop' },
-  { id: "svet", name: "Muzika sveta", q: 'world OR ethnic OR balkan OR latin OR cumbia OR afro' },
-  { id: "film", name: "Filmska muzika", q: 'soundtrack OR cinematic OR score' },
-  { id: "ciptjun", name: "Čiptjun", q: 'chiptune OR 8bit OR "8-bit" OR chipmusic OR gameboy' },
-  { id: "bluz", name: "Bluz", q: 'blues' }
+  { id: "sve", name: "Sve", n: 34756, q: "" },
+  { id: "elektronika", name: "Elektronika", n: 10457, q: 'electronic OR electronica OR electro OR edm' },
+  { id: "rok", name: "Rok i indi", n: 5550, q: 'rock OR alternative OR alternativerock OR indie OR indierock OR hardrock OR grunge' },
+  { id: "ambijent", name: "Ambijent", n: 5229, q: 'ambient OR soundscape OR "new age" OR newage OR atmospheric OR meditative' },
+  { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
+  { id: "hiphop", name: "Hip-hop", n: 4233, q: '"hip hop" OR "hip-hop" OR hiphop OR rap OR trap' },
+  { id: "pop", name: "Pop", n: 3658, q: 'pop OR "indie pop" OR indiepop OR poprock OR electropop' },
+  { id: "eksperiment", name: "Eksperimentalno", n: 3542, q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic OR abstract' },
+  { id: "lofi", name: "Lo-fi i čilaut", n: 2767, q: 'lofi OR "lo-fi" OR chillout OR chill OR chillhop OR downtempo OR lounge OR "trip hop" OR "trip-hop" OR triphop' },
+  { id: "klasika", name: "Klasika i klavir", n: 2380, q: 'classical OR piano OR orchestral OR orchestra OR symphonic OR "modern classical" OR chamber OR neoclassical' },
+  { id: "film", name: "Filmska muzika", n: 2232, q: 'soundtrack OR filmscore OR film OR cinematic OR score' },
+  { id: "tehno", name: "Tehno", n: 2057, q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
+  { id: "nojz", name: "Nojz", n: 1933, q: 'noise OR harsh OR "harsh noise" OR noiserock' },
+  { id: "metal", name: "Metal i hardkor", n: 1688, q: 'metal OR "black metal" OR blackmetal OR deathmetal OR heavymetal OR thrashmetal OR doom OR doommetal OR metalcore OR grindcore OR hardcore' },
+  { id: "dzez", name: "Džez", n: 1651, q: 'jazz OR acidjazz OR nujazz OR freejazz OR jazzfusion OR smoothjazz OR improvisation OR swing OR bebop' },
+  { id: "trans", name: "Trans", n: 1603, q: 'trance OR psytrance OR goa' },
+  { id: "mracni", name: "Mračni ambijent", n: 1483, q: '"dark ambient" OR darkambient OR drone OR ritual' },
+  { id: "fank", name: "Fank i soul", n: 1444, q: 'funk OR soul OR rnb OR rhythmandblues' },
+  { id: "svet", name: "Muzika sveta", n: 1420, q: 'world OR ethnic OR ethno OR celtic OR african OR afrobeat OR oriental OR balkan' },
+  { id: "akusticno", name: "Folk i akustično", n: 1364, q: 'folk OR acoustic OR "singer-songwriter" OR singersongwriter OR country OR bluegrass OR americana OR acousticguitar' },
+  { id: "sintvejv", name: "Sintvejv i sintpop", n: 1238, q: 'synthwave OR retrowave OR vaporwave OR synthpop OR darkwave OR "new wave" OR newwave' },
+  { id: "dnb", name: "Dram end bejs", n: 1209, q: '"drum and bass" OR drumnbass OR dnb OR jungle OR breakcore OR breakbeat OR dubstep' },
+  { id: "industrijal", name: "Industrijal", n: 927, q: 'industrial OR ebm OR "power electronics"' },
+  { id: "ciptjun", name: "Čiptjun", n: 800, q: 'chiptune OR 8bit OR "8-bit" OR chipmusic OR gameboy OR videogame' },
+  { id: "dab", name: "Dab, rege i ska", n: 772, q: 'dub OR reggae OR ska OR dancehall' },
+  { id: "idm", name: "IDM i glič", n: 711, q: 'idm OR glitch OR "clicks and cuts"' },
+  { id: "postrok", name: "Post-rok i psihodelija", n: 686, q: '"post-rock" OR "post rock" OR postrock OR shoegaze OR psychedelic OR psychedelicrock OR spacerock OR krautrock' },
+  { id: "pank", name: "Pank", n: 591, q: 'punk OR punkrock OR "post-punk" OR postpunk OR garage' },
+  { id: "latino", name: "Latino", n: 557, q: 'latin OR reggaeton OR bossanova OR samba OR flamenco OR cumbia OR tango OR salsa' },
+  { id: "bluz", name: "Bluz", n: 474, q: 'blues OR bluesrock' },
+  { id: "priroda", name: "Zvuci prirode i okoline", n: 406, q: '"field recording" OR "field recordings" OR nature' }
 ];
 
 // Dozvoljene licence: CC BY, CC BY-SA i CC0 / javno dobro. Bez NC (nekomercijalno) i ND (bez prerada).
@@ -451,14 +454,15 @@ function enqueue(list) {
   }
 }
 
-// 1) Nasumičan skup izdanja iz kolekcije (jedna stranica od 100, nasumično izabrana)
+// 1) Nasumičan skup izdanja iz obe kolekcije (jedna stranica od 100, nasumično izabrana).
+// "random" je ispremeštan, ali stalan redosled: stranice se gotovo ne preklapaju i na svakoj su izmešane obe kolekcije.
 async function loadItems() {
   const g = genre;
-  const pageNo = 1 + Math.floor(Math.random() * Math.min(POOL_PAGES, pages[g.id] || 1));
+  const pageNo = 1 + Math.floor(Math.random() * Math.min(POOL_PAGES, pages[g.id] || Math.floor(g.n / 100) || 1));
   const q = `collection:${COLLECTION} AND mediatype:audio AND (licenseurl:*by-sa* OR licenseurl:*licenses\\/by\\/* OR licenseurl:*publicdomain*)` +
     (g.q ? ` AND subject:(${g.q})` : "");
   const u = "https://archive.org/advancedsearch.php?" + new URLSearchParams({
-    q, "fl[]": "identifier", "sort[]": "downloads desc", rows: "100", page: String(pageNo), output: "json"
+    q, "fl[]": "identifier", "sort[]": "random", rows: "100", page: String(pageNo), output: "json"
   });
   const r = await fetch(u);
   if (!r.ok) throw new Error("pretraga " + r.status);
@@ -476,8 +480,9 @@ async function tracksFrom(id) {
   const lic = pick(m.licenseurl);
   if (!okLicense(lic)) return [];
   const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original" && secs(f.length) >= 60 && secs(f.length) <= 1200);
-  const album = pick(m.title) || id;
   const artist = pick(m.creator) || "Nepoznat izvođač";
+  let album = pick(m.title) || id;
+  if (album.startsWith(artist + " - ")) album = album.slice(artist.length + 3);  // Jamendo: "Izvođač - Album"
   return shuffle(files).slice(0, 2).map(f => {
     const by = f.artist || f.creator || artist;
     return {

@@ -6,7 +6,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 
 - Sajt je obična statična stranica: `index.html` + `playlist.js`. Fontovi (Archivo, licenca OFL) su u `fonts/`, pa pregledač ne kontaktira Google.
 - Muzika se pušta direktno sa Internet Archive-a, ništa ne hostujemo sami.
-- Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekciju Netlabels na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
+- Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekcije Netlabels i Jamendo (`jamendo-albums`) na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
 - `logo.svg` je logo (crveni krug sa tri vijugava talasa); koristi se i kao ikonica u tabu pregledača.
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita, plejer prelazi na sledeću.
@@ -36,9 +36,9 @@ U `playlist.js` dodajte jedan red:
 Na vrhu skripte u `index.html`:
 
 - `SERVER` — adresa fascikle sa PHP skriptama za razgovor i slanje muzike.
-- `COLLECTION` — Internet Archive kolekcija iz koje se bira muzika (sada `netlabels`).
-- `POOL_PAGES` — koliko najslušanijih izdanja ulazi u izbor (× 100).
-- `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja.
+- `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
+- `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
+- `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja (`n`).
 - `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao dugmad; ostali idu u meni „Još žanrova“.
 
 ## Server (razgovor i slanje muzike)
