@@ -401,6 +401,7 @@ nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke
   #now>*{grid-column:1/-1}
   #now>#title{grid-area:title;font-size:clamp(23px,7vw,30px);margin:8px 0 6px;white-space:normal}
   #now>#artist{grid-area:artist;font-size:17px;line-height:1.35}
+  #now>:is(#title,#artist) span{display:block}
   #now>#album{grid-area:album;font-size:14px;line-height:1.4;margin:4px 0 0}
   .controls{gap:10px;margin-top:18px}
   #play,.skip{flex:1 1 auto;justify-content:center;padding-inline:14px}
@@ -839,8 +840,9 @@ function route() {
 }
 addEventListener("hashchange", route);
 route();
-$("title").textContent = "Pritisni „Pusti radio“";
-$("artist").textContent = "Slobodna muzika nezavisnih izvođača";
+// Na telefonu je svaki <span> u svom redu
+$("title").innerHTML = "<span>Pritisni</span> <span>„Pusti radio“</span>";
+$("artist").innerHTML = "<span>Slobodna muzika</span> <span>nezavisnih izvođača</span>";
 drawGenres(); drawQueue(); drawArtists(); setUI();
 // ---- Razgovor slušalaca ----
 const CHAT_API = SERVER + "chat.php";
