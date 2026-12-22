@@ -98,9 +98,10 @@ header :focus-visible{outline-color:var(--on-accent)}
   background:repeating-radial-gradient(circle,#1b1918 0 2px,#262321 2px 4px);box-shadow:0 20px 50px #0004}
 .disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--bg-primary)}
 @media(min-width:781px){
-  #radio .hero{padding-inline:max(20px,calc((100vw - 1240px)/2 + 20px));padding-block:56px;grid-template:"disc air" 1fr "disc now" 1fr/minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,56px)}
-  .disc{width:clamp(420px,48vw,760px);justify-self:end;align-self:center;margin:-24px 0}
+  #radio .hero{padding-inline:max(20px,calc((100vw - 1240px)/2 + 20px));padding-block:clamp(20px,5vh,48px);grid-template:"disc air" 1fr "disc now" 1fr/minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,56px)}
+  .disc{width:min(100%,460px);justify-self:center;align-self:center;margin:0}
 }
+@media(min-width:1000px){#radio .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
 .label{position:absolute;inset:31%;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5% 4% 6.5%}
 .label .lmark{width:clamp(20px,3vw,30px);height:clamp(20px,3vw,30px);flex:none;display:block}
 .label small{font:600 clamp(9px,1.4vw,12px) Archivo;opacity:.85}
@@ -142,6 +143,13 @@ header :focus-visible{outline-color:var(--on-accent)}
 .genres :is(button,select):hover{border-color:var(--text-primary);background-color:var(--surface)}
 .genres select.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fffdf7' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 .genres button[aria-pressed=true],.genres button:active,.genres select.on{background-color:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* Niži ekrani laptopova: zbijeniji plejer, da svi žanrovi stanu bez skrolovanja i dok pesma svira. */
+@media(min-width:781px) and (max-height:900px){
+  #title:not(.idle){font-size:clamp(28px,min(4.6vw,5.2vh),44px);margin-block:8px 4px}
+  #album{margin-bottom:14px}#play,.skip{min-height:48px;padding-block:10px}
+  .bar{margin-top:16px}.credit{margin-top:12px;padding-block:8px}#msg{margin-top:4px}.genres{margin-top:4px}
+  .genres :is(button,select){min-height:40px}
+}
 </style>
 <main>
 <section class="view" id="radio">
