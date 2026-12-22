@@ -142,33 +142,34 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .eyes button:active{scale:none}.eyes button:active>svg{scale:.93}.eyes button:active .disc{fill:var(--accent-deep)}
 #radio .eyes button:focus-visible{outline:0}.eyes button:focus-visible>svg{outline:3px solid var(--text-primary);outline-offset:4px}
 #radio .mouthful{margin-top:calc(-1*clamp(27px,2.9vw,37px))}
-#radio .tongue-form{padding:0 clamp(18px,3.4vw,44px) clamp(40px,4.4vw,56px)}
-/* Crvena linija deli vrh jezika: levo je deljenje, desno „Uber sexy mod“ */
+#radio .tongue-form{--side:clamp(18px,3.4vw,44px);padding:0 var(--side) clamp(40px,4.4vw,56px)}
+/* Vrh jezika su tri polja od ivice do ivice, sa znakom gore i natpisom dole. Crvena linija ih deli:
+   levo su „Podeli“ i „Kopiraj“, a celu desnu polovinu ispunjava „Uber sexy mod“. */
 #radio .tongue-form{position:relative;overflow:clip}
-#radio .tongue-form::before{position:absolute;top:0;left:50%;height:clamp(68px,6vw,78px);margin:0 0 0 -3px}
-.extras{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,4vw,44px);align-items:center;padding:clamp(20px,2vw,28px) 0 clamp(8px,1vw,12px)}
-.extras{isolation:isolate}.extras>*{justify-self:center}
-.extras div{display:flex;gap:10px}
-.extras button{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:1.5px solid var(--text-primary);border-radius:999px;background:none;color:var(--text-primary);font-weight:600;font-size:15px;line-height:1.1}
-.extras svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* „Uber sexy mod“: crvena svila koja se preliva, žar koji diše oko dugmeta i dva oka koja žmirkaju */
-.extras #sexy{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;height:46px;padding-inline:14px 18px;border:0;white-space:nowrap;color:#fff3ea;text-shadow:0 1px 6px #4a0906;
-  background:radial-gradient(60% 90% at 50% 0,#ffb3a359,#0000 70%),linear-gradient(105deg,#5a0c08,#c9271f 22%,#7d120c 40%,#d5382c 58%,#6a0f0a 78%,#5a0c08) 0 0/240% 100%;
-  box-shadow:inset 0 0 0 1px #ff8a7566,inset 0 -8px 14px #3b0704a6;animation:sheen 11s ease-in-out infinite alternate}
-@keyframes sheen{to{background-position:0 0,100% 0}}
-#sexy::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 0 22px 3px #e5392c;opacity:.4;transition:opacity .3s var(--ease);animation:glow 4.5s ease-in-out infinite alternate}
-@keyframes glow{to{opacity:.85}}
-.extras #sexy:active{scale:.95}
+#radio .tongue-form::before{position:absolute;z-index:1;top:0;left:50%;height:var(--top);margin:0 0 0 -3px;border-radius:0}
+#radio .tongue-form{--top:clamp(88px,7vw,100px)}
+.extras{display:grid;grid-template-columns:1fr 1fr 2fr;height:var(--top);margin:0 calc(-1*var(--side)) clamp(10px,1vw,14px);box-shadow:inset 0 -1px var(--border)}
+.extras button{display:grid;grid-template-rows:28px auto;place-content:center;place-items:center;gap:8px;padding:0;border:0;background:none;color:var(--text-primary);font-weight:600;font-size:clamp(14px,1.2vw,16px);line-height:1.2;white-space:nowrap}
+.extras button:active{scale:none}
+#copy{box-shadow:inset 1px 0 var(--border)}
+.extras div svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:scale .2s var(--ease)}
+.extras>div{display:contents}
+.extras div button:not(:disabled):active{background:var(--border)}.extras button:active svg{scale:.9}
+@media(hover:hover){.extras div button:not(:disabled):hover{background:var(--surface)}.extras div button:not(:disabled):hover svg{scale:1.1}.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+#radio .extras :focus-visible{outline-offset:-5px}
+/* Crvena svila koja se preliva, žar koji diše i dva oka koja žmirkaju */
+.extras #sexy{position:relative;isolation:isolate;color:#fff3ea;text-shadow:0 1px 6px #4a0906;
+  background:linear-gradient(105deg,#5a0c08,#b8231b 22%,#7d120c 40%,#c9271f 58%,#6a0f0a 78%,#5a0c08) 0 0/240% 100%;
+  box-shadow:inset 0 -16px 26px #3b070499;animation:sheen 11s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 0}}
+#sexy::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(55% 75% at 50% 32%,#ff7a6275,#0000);opacity:.3;transition:opacity .3s var(--ease);animation:glow 4.5s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.9}}
+.extras #sexy:active{box-shadow:inset 0 0 40px #3b0704}
 @media(hover:hover){#sexy:hover::before{animation:none;opacity:1}#sexy:hover .lid{translate:0 3px}#sexy:hover .lid.r{translate:0 9px}}
-#sexy svg{width:32px;height:15px;stroke:none;overflow:visible}
+#sexy svg{width:56px;height:26px;overflow:visible;transition:scale .2s var(--ease)}
 #sexy .ball{fill:#fff3ea}#sexy .iris{fill:#1d0705}
-#sexy .lid{fill:#5a0c08;stroke:#1d0705;stroke-width:1.3;transition:translate .3s var(--ease);animation:wink 7s ease-in-out infinite}
+#sexy .lid{fill:#5a0c08;stroke:#1d0705;stroke-width:1;transition:translate .3s var(--ease);animation:wink 7s ease-in-out infinite}
 @keyframes wink{0%,92%,to{transform:none}95.5%{transform:translateY(8px)}}
-.extras div button:not(:disabled):active{background:var(--text-primary);color:var(--bg-primary)}
-@media(hover:hover){.extras div button:not(:disabled):hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
-@media(max-width:600px){.extras{gap:24px}.extras #sexy{gap:6px;padding-inline:9px 11px;margin-right:-10px;font-size:13px}#sexy svg{width:26px}}
-@media(max-width:385px){#sexy svg{display:none}.extras #sexy{padding-inline:14px;margin-right:0}}
-@media(max-width:379px){.extras{gap:22px}.extras div{gap:6px}.extras #sexy{padding-inline:10px}}
 .smenu{position:absolute;inset:auto;margin:0;width:min(340px,calc(100vw - 32px));padding:18px;border:1.5px solid var(--text-primary);border-radius:16px;background:var(--surface);color:var(--text-primary);box-shadow:0 18px 44px #0004}
 .smenu:popover-open{animation:swap .24s var(--ease)}
 .smenu h2{font-size:20px}
@@ -256,7 +257,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   .deck{max-width:none;display:grid;grid-template:"tape pick" auto "tape tongue" 1fr/minmax(0,.8fr) minmax(0,1fr);gap:0 20px}
   .deck .tape{grid-area:tape;align-self:start}.pick{grid-area:pick}
   #radio .mouthful{grid-area:tongue;width:100%;margin:0;clip-path:none}
-  #radio .tongue-form{border-radius:36px;padding-top:0;animation:none}#radio .tongue-form::before{border-radius:0 0 3px 3px}
+  #radio .tongue-form{border-radius:36px;padding-top:0;animation:none}
 }
 </style>
 <main>
@@ -282,10 +283,10 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
     <div class="mouthful"><div class="tongue-form">
       <div class="extras">
         <div>
-          <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg></button>
-          <button id="copy" type="button" aria-label="Kopiraj link ka pesmi" title="Kopiraj link ka pesmi" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="copyIcon" d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg></button>
+          <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg><span>Podeli</span></button>
+          <button id="copy" type="button" aria-label="Kopiraj link ka pesmi" title="Kopiraj link ka pesmi" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="copyIcon" d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg><span id="copyTxt">Kopiraj</span></button>
         </div>
-        <button id="sexy" type="button" aria-haspopup="dialog"><svg viewBox="0 0 32 15" aria-hidden="true"><defs><clipPath id="sexyEyes"><circle cx="7.5" cy="7.5" r="7"/><circle cx="24.5" cy="7.5" r="7"/></clipPath></defs><g clip-path="url(#sexyEyes)"><path class="ball" d="M0 0h32v15H0z"/><circle class="iris" cx="8.5" cy="9" r="3.4"/><circle class="iris" cx="23.5" cy="9" r="3.4"/><path class="lid" d="M-2-12H15.5V6Q8 10-2 8.5z"/><path class="lid r" d="M34-12H16.5V6Q24 10 34 8.5z"/></g></svg>Uber sexy mod</button>
+        <button id="sexy" type="button" aria-haspopup="dialog"><svg viewBox="0 0 32 15" aria-hidden="true"><defs><clipPath id="sexyEyes"><circle cx="7.5" cy="7.5" r="7"/><circle cx="24.5" cy="7.5" r="7"/></clipPath></defs><g clip-path="url(#sexyEyes)"><path class="ball" d="M0 0h32v15H0z"/><circle class="iris" cx="8.5" cy="9" r="3.4"/><circle class="iris" cx="23.5" cy="9" r="3.4"/><path class="lid" d="M-2-12H15.5V6Q8 10-2 8.5z"/><path class="lid r" d="M34-12H16.5V6Q24 10 34 8.5z"/></g></svg><span>Uber sexy mod</span></button>
       </div>
       <div class="vol" id="volRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 9.5v5h3.5l5 4v-13l-5 4z"/><path id="volWaves" d=""/></svg><input id="vol" type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Jačina zvuka"></div>
       <ul class="credit" id="credit"></ul>
@@ -1441,10 +1442,10 @@ let copyTimer;
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(songUrl(shown)); }
   catch (e) { return shareSong(shown, $("copy")); }   // pregledač ne da: u meniju link može da se označi
-  $("copyIcon").setAttribute("d", "M4 12.5l5 5L20 6.5"); $("msg").textContent = "Link je kopiran.";
+  $("copyIcon").setAttribute("d", "M4 12.5l5 5L20 6.5"); $("copyTxt").textContent = "Kopirano"; $("msg").textContent = "Link je kopiran.";
   clearTimeout(copyTimer);
   copyTimer = setTimeout(() => {
-    $("copyIcon").setAttribute("d", LINK_ICON);
+    $("copyIcon").setAttribute("d", LINK_ICON); $("copyTxt").textContent = "Kopiraj";
     if ($("msg").textContent === "Link je kopiran.") $("msg").textContent = "";
   }, 2000);
 });
