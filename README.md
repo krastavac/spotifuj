@@ -10,7 +10,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - `logo.svg` je logo (crveni krug sa tri vijugava talasa); koristi se i kao ikonica u tabu pregledača.
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita, plejer prelazi na sledeću.
-- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Dvanaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
+- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 
 ## Isprobavanje
