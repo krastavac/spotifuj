@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotifuj — slobodni radio</title>
-<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (crveni krug sa tri vijugava talasa), vinilna ploča i podebljana tipografija.">
+<meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (kaseta koja se plazi), vinilna ploča i podebljana tipografija.">
 <meta name="description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://spotifuj.in.co.rs/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spotifuj, slobodni radio: crvena pozadina, logo i vinilna ploča">
+<meta property="og:image:alt" content="Spotifuj, slobodni radio: crvena pozadina, kaseta koja se plazi i vinilna ploča">
 <meta property="og:locale" content="sr_RS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://spotifuj.in.co.rs/og.png">
@@ -53,15 +53,17 @@ button:disabled{opacity:.6;cursor:default;scale:none}
 header{background:var(--accent);color:var(--on-accent)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;min-height:72px;padding-block:12px}
 .logo{font-family:"Archivo Black";font-size:28px;text-decoration:none;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:10px}
-.logo .mark{width:40px;height:40px;flex:none;transition:scale .35s var(--ease),rotate .35s var(--ease)}
-/* Talas je za jedan period duži nego što se vidi; crtica (dasharray) drži vidljivi deo na mestu dok putanja klizi.
-   Animira se promenljiva, a ne sam transform, jer bi pregledač inače talase crtao kao mutnu sličicu. */
-@property --shift{syntax:"<number>";inherits:false;initial-value:0}
-.logo path{stroke-dasharray:var(--arcs) 99;stroke-dashoffset:calc(-2*var(--shift));transform:translateX(calc(-1*var(--shift)*var(--period)));animation:wave 5s linear infinite}
-@keyframes wave{from{--shift:1}to{--shift:0}}
+.logo .mark{width:42px;height:42px;flex:none;overflow:visible;transition:scale .2s var(--ease)}
+/* Kalemovi kasete su oči koje kolutaju, a traka je jezik. Za oči se animira promenljiva, a ne sam transform,
+   jer bi ih pregledač inače tokom okretanja crtao kao mutnu sličicu. */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.logo .eye{transform:rotate(var(--turn));transform-origin:30px 32px;animation:roll 5s linear infinite}
+.logo .eye+.eye{transform-origin:70px 32px}
+@keyframes roll{to{--turn:360deg}}
+.logo .tongue{transform-origin:50px 57px;transition:transform .35s var(--ease)}
 @media (prefers-reduced-motion:no-preference){
-  @media (hover:hover){.logo:hover .mark{scale:1.1;rotate:-8deg}}
-  .logo:focus-visible .mark{scale:1.1;rotate:-8deg}
+  @media (hover:hover){.logo:hover .tongue{transform:scaleY(1.35)}}
+  .logo:focus-visible .tongue{transform:scaleY(1.35)}
   .logo:active .mark{scale:.96}
 }
 .logo small{font:600 13px Archivo;opacity:.85;margin-left:-2px;letter-spacing:0}
@@ -70,21 +72,21 @@ nav a{color:var(--on-accent);text-decoration:none;font-weight:600;padding:10px 1
 nav a{transition:background-color .2s var(--ease)}
 nav a:hover{background:var(--accent-deep)}nav a:active{background:#151312}nav a[aria-current]{background:#151312}
 header :focus-visible{outline-color:var(--on-accent)}
-@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:34px;height:34px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
+@media(max-width:780px){header .wrap{gap:2px 16px;padding-block:8px;min-height:0}.logo{font-size:24px}.logo .mark{width:36px;height:36px}nav{flex-wrap:nowrap;margin-inline:-12px;overflow-x:auto;scrollbar-width:none}nav a{padding:8px 12px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center}nav a:focus-visible{outline-offset:-3px}}
 </style>
 <header><div class="wrap">
-  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path pathLength="6" style="--period:30px;--arcs:4" d="M20 37q7.5-8 15 0t15 0t15 0t15 0t15 0t15 0"/><path pathLength="6" style="--period:24px;--arcs:4" d="M26 52q6-7 12 0t12 0t12 0t12 0t12 0t12 0"/><path pathLength="5" style="--period:22.66px;--arcs:3" d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0t11.33 0t11.33 0"/></g></svg>Spotifuj<small>slobodni radio</small></a>
+  <a class="logo" href="#radio"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path class="eye" fill="#fffdf7" d="M24 26h9v9h-9z"/><path class="eye" fill="#fffdf7" d="M64 26h9v9h-9z"/><g class="tongue"><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg>Spotifuj<small>slobodni radio</small></a>
   <nav>
     <a href="#radio">Radio</a><a href="#izvodjaci">Izvođači</a><a href="#zasto">Zašto</a><a href="#posalji">Pošalji muziku</a>
   </nav>
 </div></header>
 <script>
-// Talasi u logou ubrzaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
+// Oči kasete u logou brže kolutaju dok je miš (ili fokus) na njemu, bez skoka u položaju.
 {
   const logo = document.querySelector(".logo");
   const tempo = () => {
     const rate = logo.matches(":hover, :focus-visible") ? 3 : 1;
-    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "wave") a.updatePlaybackRate(rate);
+    for (const a of logo.getAnimations({ subtree: true })) if (a.animationName === "roll") a.updatePlaybackRate(rate);
   };
   for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) logo.addEventListener(e, tempo);
 }
@@ -155,7 +157,7 @@ header :focus-visible{outline-color:var(--on-accent)}
 <section class="view" id="radio">
   <div class="wrap hero">
     <span class="onair"><i></i><span id="airTxt">Tvoja plejlista</span></span>
-    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><circle cx="50" cy="50" r="48" fill="#fffdf7"/><g fill="none" stroke="#c9271f" stroke-width="8" stroke-linecap="round"><path d="M20 37q7.5-8 15 0t15 0t15 0t15 0"/><path d="M26 52q6-7 12 0t12 0t12 0t12 0"/><path d="M33 67q5.67-6 11.33 0t11.33 0t11.33 0"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
+    <div class="disc spin paused" id="disc"><div class="label"><svg class="lmark" viewBox="0 0 100 100" role="img" aria-label="Spotifuj"><path fill="#fffdf7" d="M13 8h74a9 9 0 0 1 9 9v46a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path fill="#c9271f" d="M17 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM57 32a13 13 0 0 1 26 0a13 13 0 0 1-26 0zM28 57h44v6H28z"/><path fill="#fffdf7" d="M24 26h9v9h-9z"/><path fill="#fffdf7" d="M64 26h9v9h-9z"/><g><path fill="#151312" d="M38 57h24v27a12 12 0 0 1-24 0z"/><path fill="none" stroke="#c9271f" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round" d="M50 62v18"/></g></svg><b id="labelTxt">Spotifuj</b></div></div>
     <div id="now">
       <h1 id="title" class="idle">…</h1>
       <p id="artist"></p>
