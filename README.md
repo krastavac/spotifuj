@@ -13,7 +13,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource), jer običan `<audio>` sa adresom Internet Archive-a ume da ostane na 0:00. Gde pregledač to ne podržava, koristi se obična adresa.
 - Premotavanje namerno ne postoji.
 - Dugme „Podeli“ daje link ka pesmi koja svira: `?pesma=<izdanje na Internet Archive-u>/<oznaka fajla>`. Ko ga otvori vidi tu pesmu, a posle nje kreće njegova plejlista. Na telefonu se otvara sistemski meni za deljenje, na računaru mali meni na sajtu. Važe samo pesme sa slobodnom licencom iz istih kolekcija ili iz rezervne plejliste.
-- Stranica „Izvođači“ pokazuje sve što je slušalac čuo, grupisano po izvođaču, sa omotom izdanja i deljenjem svake pesme. Spisak (najviše 300 pesama) čuva se samo u pregledaču i može da se obriše.
+- Stranica „Šta sam slušao?“ pokazuje sve što je slušalac čuo, grupisano po izvođaču, sa omotom izdanja i deljenjem svake pesme. Spisak (najviše 300 pesama) čuva se samo u pregledaču i može da se obriše.
 - Stranica „Nahrani kasetu“ je kaseta iz logoa u velikom: forma je njen jezik, oči gledaju u polje koje se popunjava, a kad muzika stigne, kaseta uvuče jezik.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
