@@ -4,14 +4,14 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 
 ## Kako radi
 
-- Sajt je obična statična stranica: `index.html` + `playlist.js`. Fontovi (Archivo, licenca OFL) su u `fonts/`, pa pregledač ne kontaktira Google.
+- Sajt je obična statična stranica: `index.html` + `playlist.js`. Fontovi (Archivo i Patrick Hand, licenca OFL) su u `fonts/`, pa pregledač ne kontaktira Google.
 - Muzika se pušta direktno sa Internet Archive-a, ništa ne hostujemo sami.
 - Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekcije Netlabels i Jamendo (`jamendo-albums`) na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
 - `logo.svg` je logo (kaseta koja se plazi: kalemovi su oči, a traka je jezik); koristi se i kao ikonica u tabu pregledača.
 - `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
 - Ako neka pesma ne može da se učita ili 10 sekundi stoji u mestu, plejer prelazi na sledeću. Posle tri takve zaredom čeka duže, pa stane i javi da je veza spora.
 - Sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource), jer običan `<audio>` sa adresom Internet Archive-a ume da ostane na 0:00. Gde pregledač to ne podržava, koristi se obična adresa.
-- Naslovna strana je kaseta koja svira: pesma piše na nalepnici, traka se s levog kalema odmotava na desni kako pesma odmiče, a na isplaženom jeziku su dugmad i plejlista. Pored nje su žanrovi, nacrtani kao male kasete, i razgovor slušalaca.
+- Naslovna strana je kaseta koja svira: pesma piše na nalepnici, traka se s levog kalema odmotava na desni kako pesma odmiče, a na isplaženom jeziku su dugmad i plejlista. Pored nje su žanrovi, nacrtani kao male kasete, i razgovor slušalaca, nacrtan kao papirni omot kasete na koji se upisuju poruke.
 - Premotavanje namerno ne postoji.
 - Dugme „Podeli“ daje link ka pesmi koja svira: `?pesma=<izdanje na Internet Archive-u>/<oznaka fajla>`. Ko ga otvori vidi tu pesmu, a posle nje kreće njegova plejlista. Na telefonu se otvara sistemski meni za deljenje, na računaru mali meni na sajtu. Važe samo pesme sa slobodnom licencom iz istih kolekcija ili iz rezervne plejliste.
 - Stranica „Šta sam slušao?“ pokazuje sve što je slušalac čuo, grupisano po izvođaču, sa omotom izdanja i deljenjem svake pesme. Spisak (najviše 300 pesama) čuva se samo u pregledaču i može da se obriše.
