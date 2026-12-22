@@ -603,12 +603,41 @@ input,textarea,select{transition:border-color .2s var(--ease)}
 </main>
 
 <style>
-footer{background:var(--text-primary);color:var(--bg-primary);padding-block:28px;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+/* Podnožje je kraj trake: sve je namotano na desni kalem, a kaseta viri iznad donje ivice. Isto je na svim stranama i u obe teme. */
+footer{color-scheme:dark;background:var(--bg-primary);color:var(--text-primary);border-top:10px solid var(--accent);overflow:hidden}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(32px,6vw,96px)}
+.outro{padding-block:clamp(36px,5vw,60px) 28px}
+.outro h2{font-size:clamp(44px,7.4vw,96px);line-height:.95;letter-spacing:-.04em;margin-left:-.05em}
+#rewind{display:inline-flex;align-items:center;gap:12px;min-height:56px;margin:clamp(20px,2.4vw,30px) 0 clamp(28px,3.6vw,44px);padding:12px 26px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:17px}
+#rewind svg{width:20px;height:20px;fill:currentColor}
+#rewind:hover{background:var(--accent-deep)}
+footer :focus-visible{outline-color:var(--text-primary)}
+.outro p{margin:0;max-width:52ch;font-size:15px;line-height:1.55;color:var(--text-muted);text-wrap:pretty}
+.by-line{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:14px;color:var(--text-muted);text-decoration-color:transparent}
+footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-color:var(--accent)}
+.peek{display:block;align-self:end;justify-self:center;width:min(100%,460px)}
+.peek text{font:400 20.5px "Archivo Black",Archivo,sans-serif;letter-spacing:-.02em;fill:#151312}
+.peek .hub{transform:rotate(var(--turn));transform-box:view-box;animation:roll 5s linear infinite paused}
+.live .peek .hub{animation-play-state:running}
+.rewinding .peek .hub{animation:roll .4s linear infinite reverse}
+@media (hover:hover){footer:has(#rewind:hover) .peek .hub{animation:roll 1.2s linear infinite reverse}}
+@media(min-width:780px){footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}.peek{justify-self:end}}
 </style>
 <footer><div class="wrap">
-  <span>Spotifuj — slobodni radio. Bez reklama, bez praćenja, bez posrednika.</span>
-  <span>Muzika: autori i licenca (CC BY, CC BY-SA ili CC0) navedeni su uz svaku pesmu. Kod sajta je slobodan.</span>
+  <div class="outro">
+    <h2>Kraj trake.</h2>
+    <button type="button" id="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L3 12zM21 5v14l-9-7z"/></svg>Premotaj na početak</button>
+    <p>Bez reklama, bez praćenja, bez posrednika. Autor i licenca (CC BY, CC BY-SA ili CC0) pišu uz svaku pesmu, a kod sajta je slobodan.</p>
+    <a class="by-line" href="https://dam-dam.net" target="_blank" rel="noopener">by daM daM!</a>
+  </div>
+  <svg class="peek" viewBox="0 0 460 232" role="img" aria-label="Kaseta sa natpisom: Slobodna muzika za slobodne ljude!">
+    <rect width="460" height="300" rx="44" fill="#fffdf7"/>
+    <text x="230" y="54" text-anchor="middle">Slobodna muzika za slobodne ljude!</text>
+    <path fill="#c9271f" d="M34 74h392v4H34z"/>
+    <g fill="#151312"><circle cx="128" cy="164" r="54"/><circle cx="332" cy="164" r="68"/></g>
+    <g fill="#c9271f"><circle cx="128" cy="164" r="50"/><circle cx="332" cy="164" r="50"/></g>
+    <g fill="#fffdf7"><path class="hub" style="transform-origin:128px 164px" d="M110 146h36v36h-36z"/><path class="hub" style="transform-origin:332px 164px" d="M314 146h36v36h-36z"/></g>
+  </svg>
 </div></footer>
 
 <style>
@@ -635,7 +664,7 @@ nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:curren
   nav{position:fixed;inset:auto 0 0;z-index:6;height:var(--tabs);margin:0;padding-bottom:env(safe-area-inset-bottom);gap:0;overflow:visible;background:var(--surface);border-top:1px solid var(--border)}
   nav a{flex:1 1 auto;flex-direction:column;justify-content:center;gap:3px;padding:0;border-radius:0;color:var(--text-muted);font-size:12px;line-height:1.2}
   nav svg:not(.mascot){display:block}
-  nav .treat{gap:1px;margin:0;padding:0;color:var(--text-primary)}
+  nav .treat{gap:1px;margin:0;padding:0;background:none;color:var(--text-primary)}
   nav .mascot{order:-1;width:30px;height:28px;margin:-1px 0 0}
   nav a:is(:hover,:active,[aria-current]),nav .treat:is(:hover,:active,[aria-current]){background:none;color:var(--accent-text)}
   nav a:active svg{scale:.9}
@@ -1265,6 +1294,13 @@ function route() {
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
+// Podnožje: premotavanje vraća na vrh strane
+$("rewind").addEventListener("click", () => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, body = document.body;
+  body.classList.add("rewinding");
+  setTimeout(() => body.classList.remove("rewinding"), 1200);
+  window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
+});
 route();
 drawGenres(); drawQueue(); drawArtists(); setUI();
 openShared();
