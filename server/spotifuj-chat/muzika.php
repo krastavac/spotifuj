@@ -56,13 +56,15 @@ try {
 } catch (Throwable $e) { out(500, ['error' => 'Slanje trenutno ne radi. Pokušaj kasnije.']); }
 
 $body = "Izvođač: $name\nLink: $link\nLicenca: $lic\nEmail: $mail\n\n$note\n\nPošiljalac je potvrdio da je autor i vlasnik snimka i da muziku pušta pod navedenom licencom.\n";
+$from = $conf['from'] ?? 'spotifuj@in.co.rs';
 $headers = [
-  'From' => 'Spotifuj <' . ($conf['from'] ?? 'spotifuj@in.co.rs') . '>',
+  'From' => "Spotifuj <$from>",
   'Reply-To' => $mail,
   'MIME-Version' => '1.0',
   'Content-Type' => 'text/plain; charset=utf-8',
   'Content-Transfer-Encoding' => 'base64',
 ];
+// -f: pošiljalac na koverti mora biti sa in.co.rs, inače SPF ne prolazi i Gmail odbije poruku
 $subject = '=?UTF-8?B?' . base64_encode('Muzika za Spotifuj: ' . mb_substr($name, 0, 40)) . '?=';
-if (!@mail($conf['to'], $subject, chunk_split(base64_encode($body)), $headers)) out(502, ['error' => 'Poruka nije poslata. Pokušaj kasnije.']);
+if (!@mail($conf['to'], $subject, chunk_split(base64_encode($body)), $headers, '-f' . $from)) out(502, ['error' => 'Poruka nije poslata. Pokušaj kasnije.']);
 out(200, ['ok' => true]);
