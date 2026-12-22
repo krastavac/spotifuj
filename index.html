@@ -107,8 +107,8 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 
 <style>
 .view{display:none;scroll-margin-top:100vh}.view.on{display:block} /* margina: stranica otvorena preko #oznake kreće od zaglavlja */
-/* Radio: kaseta je plejer. Pesma piše na nalepnici, kalemovi su oči i pokazuju dokle je stigla, a na jeziku su dugmad i plejlista.
-   Oblik kasete (.tape, .face, .mouth, .mouthful, .tongue-form) deli sa stranicom „Nahrani kasetu“ i opisan je kod nje. */
+/* Radio: kaseta je plejer. Pesma piše na nalepnici, kalemovi su oči: levo pušta i pauzira, desno prelazi na sledeću. Na jeziku su napredak i plejlista.
+   Oblik kasete (.tape, .mouth, .mouthful, .tongue-form) deli sa stranicom „Nahrani kasetu“ i opisan je kod nje. */
 #radio{background:var(--accent);color:var(--on-accent)}
 #radio>.wrap{display:grid;gap:clamp(36px,6vw,52px);padding-block:12px clamp(40px,6vw,72px)}
 #radio :focus-visible{outline-color:var(--on-accent)}
@@ -126,21 +126,32 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 #now.swap>:is(#title,.by){animation:swap .36s var(--ease) both}
 #now.swap>.by{animation-delay:.05s}
 @keyframes swap{from{opacity:0;transform:translateY(14px)}}
-#radio .face{width:70%;max-width:none;margin-top:clamp(14px,1.6vw,22px)}
-#radio .hub{animation:roll 5s linear infinite paused}
-.live #radio .hub{animation-play-state:running}
+/* Oči: znak u sredini uvek stoji uspravno da bi se čitao, a oko njega se okreću zupci kalema. Crni obruč je namotana traka. */
+.eyes{display:grid;grid-template-columns:1fr 1fr;width:88%;margin:clamp(14px,1.6vw,22px) auto 0}
+.eyes button{display:grid;justify-items:center;gap:6px;padding:0;border:0;background:none;color:var(--text-primary);font-weight:600;font-size:clamp(16px,1.4vw,18px);line-height:1.3;-webkit-tap-highlight-color:transparent}
+.eyes button>svg{display:block;width:84%;border-radius:50%;overflow:visible;transition:scale .25s var(--ease)}
+.eyes .wound{fill:var(--text-primary)}
+.eyes .disc{fill:var(--accent);transition:fill .2s var(--ease)}
+.eyes .sign{fill:var(--on-accent);transition:translate .25s var(--ease)}
+.eyes .teeth{fill:none;stroke:var(--on-accent);stroke-width:2.4;transform:rotate(var(--turn));transform-origin:18px 18px;animation:roll 5s linear infinite paused}
+.live .eyes .teeth{animation-play-state:running}
+.eyes .call{fill:var(--accent);opacity:0;transform-origin:18px 18px}
+body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
+@keyframes call{0%{opacity:.5;transform:scale(.9)}60%,to{opacity:0;transform:scale(1.22)}}
+@media(hover:hover){.eyes button:hover>svg{scale:1.05}.eyes button:hover .disc{fill:var(--accent-deep)}.eyes #skip:hover .sign{translate:1px 0}}
+.eyes button:active{scale:none}.eyes button:active>svg{scale:.93}.eyes button:active .disc{fill:var(--accent-deep)}
+#radio .eyes button:focus-visible{outline:0}.eyes button:focus-visible>svg{outline:3px solid var(--text-primary);outline-offset:4px}
 #radio .mouth{inset:auto 5% clamp(20px,2.2vw,28px);height:clamp(13px,1.4vw,18px)}
 #radio .mouthful{margin-top:calc(-1*clamp(27px,2.9vw,37px))}
 #radio .tongue-form{padding:0 clamp(18px,3.4vw,44px) clamp(40px,4.4vw,56px)}
 #radio .tongue-form::before{height:clamp(26px,3.4vw,44px);margin-bottom:clamp(14px,1.5vw,20px)}
-.controls{display:flex;gap:10px}
-.controls button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 22px;border:1.5px solid var(--text-primary);border-radius:999px;background:none;color:var(--text-primary);font-weight:600}
-.controls svg{flex:none;width:20px;height:20px;fill:currentColor}
-.controls #play{flex:1;border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-size:18px;white-space:nowrap}
-#share{flex:none;width:56px;padding:0}
-#share svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.run{display:flex;align-items:center;gap:18px}
+.run>div{flex:1}
+#share{flex:none;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1.5px solid var(--text-primary);border-radius:50%;background:none;color:var(--text-primary)}
+#share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #share[hidden]{display:none}
-@media(hover:hover){.controls #play:hover{background:var(--accent-deep);border-color:var(--accent-deep)}.controls :is(#skip,#share):hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
+#share:active{background:var(--text-primary);color:var(--bg-primary)}
+@media(hover:hover){#share:hover,.now:hover{background:var(--text-primary);color:var(--bg-primary)}}
 .smenu{position:absolute;inset:auto;margin:0;width:min(340px,calc(100vw - 32px));padding:18px;border:1.5px solid var(--text-primary);border-radius:16px;background:var(--surface);color:var(--text-primary);box-shadow:0 18px 44px #0004}
 .smenu:popover-open{animation:swap .24s var(--ease)}
 .smenu h2{font-size:20px}
@@ -152,7 +163,7 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 .copy input[type=text]{flex:1;font-size:14px;padding:8px 12px;min-height:44px;text-overflow:ellipsis}
 .copy button{flex:none;min-width:96px;min-height:44px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
 .copy button:hover{background:var(--accent-deep)}
-.seek{position:relative;margin-top:8px;padding:12px 0 6px;cursor:pointer;touch-action:pan-y}
+.seek{position:relative;padding:12px 0 6px;cursor:pointer;touch-action:pan-y}
 .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;transition:background-color .2s var(--ease)}
 .seek:hover .bar{background:var(--text-muted)}
 #noSeek{position:absolute;bottom:calc(100% - 4px);left:0;width:max-content;max-width:min(300px,100%);margin:0;padding:10px 14px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary);font-size:14px;line-height:1.4;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
@@ -216,20 +227,15 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 }
 /* Niži ekrani laptopova: manja kaseta, da i podaci o pesmi budu na prvom ekranu */
 @media(min-width:960px) and (max-height:780px){
-  #title:not(.idle,.long){font-size:clamp(29px,3.2vw,42px)}#radio .face{width:58%;margin-top:14px}
+  #title:not(.idle,.long){font-size:clamp(29px,3.2vw,42px)}.eyes{width:72%;margin-top:14px}
 }
-@media(max-width:600px),(min-width:960px) and (max-width:1239px){
-  .controls #play{padding-inline:8px}
-  #skip{flex:none;width:56px;padding:0}#skip span{display:none}
-}
-@media(max-width:379px){.controls{gap:8px}.controls #play{font-size:clamp(14px,4.4vw,16px);padding-inline:4px}#play svg{display:none}}
 @media(max-width:600px){
   #radio>.wrap{padding-inline:16px;padding-top:4px}
   #radio .mouth{inset-inline:3%}#radio .mouthful{width:88%}
   .vol{display:none} /* jačinu na telefonu menjaju njegova dugmad */
   #queue li{gap:10px}
 }
-/* Telefon položen na stranu: jezik je pored kasete, da dugmad budu na prvom ekranu */
+/* Telefon položen na stranu: jezik je pored kasete, da i oči i napredak budu na prvom ekranu */
 @media(min-width:601px) and (max-width:959px) and (max-height:500px){
   .deck{max-width:none;display:grid;grid-template:"tape pick" auto "tape tongue" 1fr/minmax(0,.8fr) minmax(0,1fr);gap:0 20px}
   .deck .tape{grid-area:tape;align-self:start}.pick{grid-area:pick}
@@ -244,20 +250,23 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
     <div class="tape">
       <div id="now">
         <p id="from" hidden>Podeljena pesma</p>
-        <h1 id="title" class="idle">Pritisni „Pusti radio“</h1>
+        <h1 id="title" class="idle">Pritisni levo oko</h1>
         <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b></p>
       </div>
-      <svg class="face" viewBox="0 0 92 36" aria-hidden="true"><g fill="#151312"><circle id="reelL" cx="19" cy="18" r="18"/><circle id="reelR" cx="73" cy="18" r="14.4"/></g><g fill="#c9271f"><circle cx="19" cy="18" r="13.5"/><circle cx="73" cy="18" r="13.5"/></g><g fill="#fffdf7"><path class="hub" style="transform-origin:19px 18px" d="M14 13h10v10H14z"/><path class="hub" style="transform-origin:73px 18px" d="M68 13h10v10H68z"/></g></svg>
+      <div class="eyes">
+        <button type="button" id="play" aria-label="Pusti radio"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="call" cx="18" cy="18" r="18"/><circle id="reelL" class="wound" cx="18" cy="18" r="18"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="11" y="11" width="14" height="14" viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg></svg><span id="playTxt">Pusti radio</span></button>
+        <button type="button" id="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 36 36" aria-hidden="true"><circle id="reelR" class="wound" cx="18" cy="18" r="14.4"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="11" y="11" width="14" height="14" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></svg><span>Sledeća</span></button>
+      </div>
       <div class="mouth"></div>
     </div>
     <div class="mouthful"><div class="tongue-form">
-      <div class="controls">
-        <button id="play" aria-label="Pusti radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg><span id="playTxt">Pusti radio</span></button>
-        <button id="skip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg><span>Sledeća</span></button>
+      <div class="run">
+        <div>
+          <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
+          <div class="times"><span id="tNow">0:00</span><span id="msg" role="status"></span><span id="tLen">0:00</span></div>
+        </div>
         <button id="share" type="button" aria-label="Podeli pesmu" title="Podeli pesmu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.2M8.5 13.4l7 4.2"/></svg></button>
       </div>
-      <div class="seek" id="seek"><div class="bar"><span id="prog"></span></div><p id="noSeek" role="status"></p></div>
-      <div class="times"><span id="tNow">0:00</span><span id="msg" role="status"></span><span id="tLen">0:00</span></div>
       <div class="vol"><label for="vol">Jačina</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"><output id="volTxt" for="vol">90%</output></div>
       <ul class="credit" id="credit"></ul>
       <h2>Sledeće na traci</h2>
@@ -998,7 +1007,7 @@ function show(t) {
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
 }
 
-// Napredak: traka ispod dugmadi, mali plejer i kalemovi. Traka se s levog kalema odmotava na desni, pa im se površina, a ne poluprečnik, menja ravnomerno.
+// Napredak: traka na jeziku, mali plejer i kalemovi. Traka se s levog kalema odmotava na desni, pa im se površina, a ne poluprečnik, menja ravnomerno.
 const FULL = 18, BARE = 14.4;
 const wound = part => Math.sqrt(BARE ** 2 + (FULL ** 2 - BARE ** 2) * part).toFixed(2);
 function drawProgress(done) {
@@ -1157,7 +1166,7 @@ setInterval(() => {
   } else { stalls++; next(); }
 }, 1000);
 
-// Mali plejer pri dnu: vidi se kad je pesma izabrana, a glavna dugmad nisu na ekranu (i na drugim stranicama)
+// Mali plejer pri dnu: vidi se kad je pesma izabrana, a oči kasete nisu na ekranu (i na drugim stranicama)
 let mainVisible = true;
 const showMini = () => $("mini").classList.toggle("on", !!cur && !mainVisible);
 new IntersectionObserver(([e]) => { mainVisible = e.isIntersecting; showMini(); }).observe($("play"));
