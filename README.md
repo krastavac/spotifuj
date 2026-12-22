@@ -4,7 +4,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 
 ## Kako radi
 
-- Sajt je obična statična stranica: `index.html` + `playlist.js`.
+- Sajt je obična statična stranica: `index.html` + `playlist.js`. Fontovi (Archivo, licenca OFL) su u `fonts/`, pa pregledač ne kontaktira Google.
 - Muzika se pušta direktno sa Internet Archive-a, ništa ne hostujemo sami.
 - Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekciju Netlabels na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
 - `logo.svg` je logo (crveni krug sa tri vijugava talasa); koristi se i kao ikonica u tabu pregledača.
@@ -35,10 +35,16 @@ U `playlist.js` dodajte jedan red:
 
 Na vrhu skripte u `index.html`:
 
-- `CONTACT` — adresa na koju izvođači šalju muziku (sada je privremena `radio@spotifuj.rs`).
+- `SERVER` — adresa fascikle sa PHP skriptama za razgovor i slanje muzike.
 - `COLLECTION` — Internet Archive kolekcija iz koje se bira muzika (sada `netlabels`).
 - `POOL_PAGES` — koliko najslušanijih izdanja ulazi u izbor (× 100).
 - `GENRES` — spisak žanrova i oznaka po kojima se traže.
+
+## Server (razgovor i slanje muzike)
+
+Fajlovi iz `server/spotifuj-chat/` idu na PHP hosting. `chat.php` čuva razgovor, a `muzika.php` šalje formu „Pošalji muziku“ na mejl.
+
+Na serveru kopirajte `config.sample.php` u `config.php` i upišite adresu primaoca i nasumičan niz. `config.php` je u `.gitignore`: adresa se ne objavljuje. Isto tako, prave vrednosti `ADMIN_KEY` i `SALT` za `chat.php` postoje samo na serveru.
 
 ## Objavljivanje na vašem domenu (besplatno)
 
