@@ -12,6 +12,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Ako neka pesma ne može da se učita ili 10 sekundi stoji u mestu, plejer prelazi na sledeću. Posle tri takve zaredom čeka duže, pa stane i javi da je veza spora.
 - Sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource), jer običan `<audio>` sa adresom Internet Archive-a ume da ostane na 0:00. Gde pregledač to ne podržava, koristi se obična adresa.
 - Premotavanje namerno ne postoji.
+- Dugme „Podeli“ daje link ka pesmi koja svira: `?pesma=<izdanje na Internet Archive-u>/<oznaka fajla>`. Ko ga otvori vidi tu pesmu, a posle nje kreće njegova plejlista. Na telefonu se otvara sistemski meni za deljenje, na računaru mali meni na sajtu. Važe samo pesme sa slobodnom licencom iz istih kolekcija ili iz rezervne plejliste.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su dugmad, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 
@@ -38,6 +39,7 @@ U `playlist.js` dodajte jedan red:
 Na vrhu skripte u `index.html`:
 
 - `SERVER` — adresa fascikle sa PHP skriptama za razgovor i slanje muzike.
+- `SITE` — adresa sajta u linkovima ka pesmama; promenite je ako radio stavljate na svoj domen.
 - `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
 - `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
 - `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja (`n`).
