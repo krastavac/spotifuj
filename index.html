@@ -921,7 +921,8 @@ if (!("popover" in HTMLElement.prototype)) {
 <audio id="audio" preload="none"></audio>
 <script src="playlist.js"></script>
 <script>
-{
+// Sve je u funkciji, a ne u golim vitičastim zagradama: iz njih stariji Safari (viđeno na verziji 16) ne nalazi promenljive, pa dugmad ne rade ništa.
+(() => {
 // ---- Podešavanja ----
 const SERVER = "https://in.co.rs/spotifuj-chat/";  // PHP skripte za razgovor i slanje muzike
 const SITE = "https://spotifuj.in.co.rs/";          // adresa sajta u linkovima ka pesmama
@@ -1112,7 +1113,7 @@ function openShared() {
 }
 // Klik na pesmu u razgovoru: svira odmah, na istoj strani. Dok se traži, ono što svira ide dalje.
 async function playShared(ref, name) {
-  $("chatMsg").textContent = "Tražim pesmu…";
+  allowSound(); $("chatMsg").textContent = "Tražim pesmu…";
   const p = opening = findShared(ref, name).catch(() => null);
   const t = await p;
   if (opening !== p) { if (!opening) $("chatMsg").textContent = ""; return; }   // u međuvremenu je izabrano nešto drugo
@@ -1513,13 +1514,15 @@ function setUI() {
   ["playIcon", "mIcon", "dIcon"].forEach(id => $(id).setAttribute("d", playing ? PAUSE : PLAY));
 }
 
+// iPhone dozvoljava zvuk samo u trenutku dodira. Ako tada još nema pesme, load() čuva tu dozvolu dok plejlista ne stigne.
+const allowSound = () => { if (!cur) audio.load(); };
 const toggle = () => {
   playing = !playing; setUI();
   if (!playing) return audio.pause();
   if (cur && audio.src) audio.play().catch(() => {});
-  else { $("msg").textContent = "Biram muziku…"; next(); }
+  else { allowSound(); $("msg").textContent = "Biram muziku…"; next(); }
 };
-const skip = () => { opening = shared = null; playing = true; setUI(); next(); };
+const skip = () => { allowSound(); opening = shared = null; playing = true; setUI(); next(); };
 $("play").addEventListener("click", toggle); $("mPlay").addEventListener("click", toggle); $("dPlay").addEventListener("click", toggle);
 $("skip").addEventListener("click", skip); $("mSkip").addEventListener("click", skip); $("dSkip").addEventListener("click", () => {
   skip(); $("dSkip").classList.add("wink");   // desno oko namigne
@@ -1740,7 +1743,8 @@ const drawVol = () => { const v = Math.round($("vol").value * 100) + "%"; $("vol
   $("volWaves").setAttribute("d", +$("vol").value === 0 ? "M16 9.5l5 5M21 9.5l-5 5" : $("vol").value < .5 ? "M15.5 9a4.2 4.2 0 0 1 0 6" : "M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"); };
 $("vol").addEventListener("input", e => { audio.volume = +e.target.value; drawVol(); });
 $("vol").value = audio.volume = 0.9; drawVol();   // pregledač ume da zapamti položaj klizača od prošlog puta
-$("volRow").hidden = audio.volume !== 0.9;       // na iPhone-u sajt ne sme da menja jačinu, to rade samo dugmad telefona
+// Na iPhone-u sajt ne sme da menja jačinu, to rade samo dugmad telefona. Safari je vrati na staro tek posle ovog koda, pa se proverava malo kasnije.
+setTimeout(() => { $("volRow").hidden = audio.volume !== +$("vol").value; }, 100);
 audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak = 0; if (cur && heard[heard.length - 1] !== cur) { heard.push(cur); remember(cur); } });
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
@@ -2001,7 +2005,7 @@ setInterval(loadChat, 8000);
 document.addEventListener("visibilitychange", () => loadChat());
 
 fill();
-}
+})();
 </script>
 </body>
 </html>
