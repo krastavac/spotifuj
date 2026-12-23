@@ -8,7 +8,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Muzika se pušta direktno sa Internet Archive-a, ništa ne hostujemo sami.
 - Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekcije Netlabels i Jamendo (`jamendo-albums`) na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
 - `logo.svg` je logo (kaseta koja se plazi: kalemovi su oči, a traka je jezik); koristi se i kao ikonica u tabu pregledača.
-- `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi.
+- `playlist.js` je rezervna plejlista koja se pušta ako pretraga Internet Archive-a ne radi ili ne odgovori za 8 sekundi (`WAIT_SECONDS`). U njemu je i spisak pesama za žanr Domaćica (`HOME_TRACKS`), da taj žanr krene odmah.
 - Ako neka pesma ne može da se učita ili 10 sekundi stoji u mestu, plejer prelazi na sledeću. Posle tri takve zaredom čeka duže, pa stane i javi da je veza spora.
 - Sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource), jer običan `<audio>` sa adresom Internet Archive-a ume da ostane na 0:00. Gde pregledač to ne podržava, koristi se obična adresa.
 - Naslovna strana je kaseta koja svira: pesma piše na nalepnici, traka se s levog kalema odmotava na desni kako pesma odmiče, a oči su dugmad: levo pušta i pauzira, desno prelazi na sledeću pesmu. Usta su vremenska linija. Na isplaženom jeziku su deljenje, jačina (osim na iPhone-u, gde je menjaju samo dugmad telefona) i plejlista. Pored nje su žanrovi, nacrtani kao male kasete, i razgovor slušalaca, nacrtan kao papirni omot kasete na koji se upisuju poruke.

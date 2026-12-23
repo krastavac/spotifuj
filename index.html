@@ -111,7 +111,7 @@ h1,h2,h3,dt,dd,label,.lead,.by,.tip,.note,.outro p{text-wrap:balance}
 a{color:inherit;text-underline-offset:.18em;transition:color .2s var(--ease),text-decoration-color .2s var(--ease)}
 main a:hover{color:var(--accent-text)}main a:active{text-decoration-thickness:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button{font:inherit;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
 button:active{scale:.96}
 button:disabled{opacity:.6;cursor:default;scale:none}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -1111,6 +1111,17 @@ function enqueue(list) {
   }
 }
 
+// Podaci sa Internet Archive-a. Veza ume da visi bez odgovora i bez greške, pa se posle WAIT_SECONDS prekida.
+const WAIT_SECONDS = 8;
+async function ask(url) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), WAIT_SECONDS * 1000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error("arhiva " + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
 // 1) Nasumičan skup izdanja iz obe kolekcije (jedna stranica od 100, nasumično izabrana).
 // "random" je ispremeštan, ali stalan redosled: stranice se gotovo ne preklapaju i na svakoj su izmešane obe kolekcije.
 async function loadItems() {
@@ -1121,9 +1132,7 @@ async function loadItems() {
   const u = "https://archive.org/advancedsearch.php?" + new URLSearchParams({
     q, "fl[]": "identifier", "sort[]": "random", rows: "100", page: String(pageNo), output: "json"
   });
-  const r = await fetch(u);
-  if (!r.ok) throw new Error("pretraga " + r.status);
-  const d = await r.json();
+  const d = await ask(u);
   pages[g.id] = Math.ceil((d.response?.numFound || 0) / 100) || 1;
   if (g !== genre) return;   // žanr je promenjen dok je pretraga trajala
   items = shuffle((d.response?.docs || []).map(x => x.identifier).filter(Boolean));
@@ -1131,9 +1140,7 @@ async function loadItems() {
 
 // 2) Podaci o jednom izdanju: proveri licencu i vrati sve njegove mp3 pesme
 async function release(id) {
-  const r = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}`);
-  if (!r.ok) throw new Error("izdanje " + r.status);
-  const d = await r.json();
+  const d = await ask(`https://archive.org/metadata/${encodeURIComponent(id)}`);
   const m = d.metadata || {};
   const lic = pick(m.licenseurl);
   if (!okLicense(lic)) return { allowed: false, tracks: [] };
@@ -1157,16 +1164,19 @@ async function release(id) {
 // Za plejlistu: do 2 nasumične pesme sa izdanja
 const tracksFrom = async id => shuffle((await release(id)).tracks.filter(t => t.len >= 60 && t.len <= 1200)).slice(0, 2);
 
-// Domaći bendovi: sve pesme odjednom, jer ih je malo. Spisak se uzima sa Internet Archive-a, pa se nova izdanja pojave sama.
-let homeSongs = [], homeDeck = [], homeLoading = null, untilHome = Math.floor(Math.random() * 4);
+// Domaći bendovi: sve pesme odjednom, jer ih je malo. Kreće se od rezervnog spiska iz playlist.js,
+// da muzika ne čeka, a spisak sa Internet Archive-a ga zameni kad stigne, pa se nova izdanja pojave sama.
+let homeSongs = window.HOME_TRACKS || [], homeDeck = [], homeLoading = null, untilHome = Math.floor(Math.random() * 4);
 function loadHome() {
   if (homeLoading) return homeLoading;
   const names = Object.keys(HOME).map(n => `creator:"${n}"`).join(" OR ");
   homeLoading = search(`mediatype:audio AND subject:"${HOME_TAG}" AND (${names})`, ["identifier"], 100)
     .then(({ docs }) => Promise.all(docs.map(x => release(x.identifier).catch(() => null))))
     .then(all => {
-      homeSongs = all.filter(r => r?.home).flatMap(r => r.tracks).filter(t => t.len <= 1200);
-      if (!homeSongs.length) throw new Error("nema domaćih pesama");
+      const found = all.filter(r => r?.home).flatMap(r => r.tracks).filter(t => t.len <= 1200);
+      if (all.includes(null) || !found.length) throw new Error("spisak domaćih pesama nije ceo");
+      homeDeck = shuffle([...homeDeck, ...found.filter(t => !homeSongs.some(x => same(x, t)))]);
+      homeSongs = found;
     })
     .catch(e => { homeLoading = null; throw e; });   // sledeći put probaj ponovo
   return homeLoading;
@@ -1234,7 +1244,8 @@ function fill() {
   const p = (async () => {
     try {
       if (genre.id === "domacica") {      // ovde isti izvođač sme da ide zaredom
-        await loadHome();
+        const fresh = loadHome();
+        if (homeSongs.length) fresh.catch(() => {}); else await fresh;
         for (let t; my === gen && queue.length < 7 && (t = homeSong());) queue.push(t);
       } else {
         if (genre.home) loadHome().catch(() => {});   // ne čeka se: dok ne stigne, ide ostala muzika
@@ -1242,7 +1253,8 @@ function fill() {
         let tries = 0;
         while (my === gen && queue.length < 7 && items.length && tries++ < 25) {
           if (genre.home && homeSongs.length && --untilHome < 0) { untilHome = HOME_EVERY - 1; enqueue([homeSong()].filter(Boolean)); }
-          try { const t = await tracksFrom(items.pop()); if (my === gen) enqueue(t); } catch (e) {}
+          try { const t = await tracksFrom(items.pop()); if (my === gen) enqueue(t); }
+          catch (e) { if (e.name === "AbortError" && !queue.length) throw e; }   // veza visi, a nema šta da svira: pusti rezervu
           if (my === gen && !items.length && queue.length < 7) await loadItems();
           if (my === gen) drawQueue();
         }
@@ -1337,9 +1349,7 @@ function saveAbout() {
 async function search(q, fields, rows) {
   const p = new URLSearchParams({ q, rows, output: "json", "sort[]": "downloads asc" });   // retka izdanja prva, da ne ispadnu kod autora sa stotinama izdanja
   fields.forEach(f => p.append("fl[]", f));
-  const r = await fetch("https://archive.org/advancedsearch.php?" + p);
-  if (!r.ok) throw new Error("pretraga " + r.status);
-  const { response } = await r.json();
+  const { response } = await ask("https://archive.org/advancedsearch.php?" + p);
   return { total: response.numFound, docs: response.docs };
 }
 
@@ -1835,7 +1845,7 @@ function setGenre(id) {
   if (!g || g === genre) return;
   genre = g; gen++;
   try { localStorage.setItem("spotifujGenre", g.id); } catch (e) {}
-  homeDeck.push(...[...queue, ...held].filter(t => homeSongs.includes(t)));   // domaće pesme koje nisu stigle na red vrati u špil
+  homeDeck.push(...[...queue, ...held].filter(t => homeSongs.some(x => same(x, t))));   // domaće pesme koje nisu stigle na red vrati u špil
   items = []; queue = []; held = []; filling = null;
   drawGenres(); drawQueue();
   // Pesma koja je počela ide do kraja, a novi žanr kreće od sledeće
