@@ -344,7 +344,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 <section class="view" id="radio"><div class="wrap">
   <div class="deck">
     <label class="pick"><span>Žanr</span><select id="allGenres"></select></label>
-    <p class="fresh" hidden>Ovo su autori sami poslali. <a href="#posalji">Pošalji i ti.</a></p>
+    <p class="fresh"><span>Pesme šalju i sami autori.</span> <a href="#posalji">Pošalji i ti.</a></p>
     <div class="tape">
       <div id="now">
         <p id="from" hidden>Podeljena pesma</p>
@@ -448,7 +448,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
       <h2 id="gLbl">Izaberi kasetu</h2>
       <div id="genres"></div>
       <label class="genre more" id="moreTile"><span id="moreTxt">Još žanrova</span><select id="moreGenres" aria-label="Još žanrova"></select></label>
-      <p class="fresh" hidden>Ovo su autori sami poslali. <a href="#posalji">Pošalji i ti.</a></p>
+      <p class="fresh"><span>Pesme šalju i sami autori.</span> <a href="#posalji">Pošalji i ti.</a></p>
     </div>
     <section class="chat" id="razgovor" aria-labelledby="chatLbl">
       <div class="jcard">
@@ -1944,7 +1944,7 @@ function drawGenres() {
   const more = moreGenres.includes(genre);
   $("moreGenres").value = more ? genre.id : "";
   $("moreTxt").textContent = more ? genre.name : "Još žanrova";
-  document.querySelectorAll(".fresh").forEach(el => { el.hidden = genre.id !== "sveze"; });
+  document.querySelectorAll(".fresh").forEach(el => { el.firstChild.textContent = genre.id === "sveze" ? "Ovo su autori sami poslali." : "Pesme šalju i sami autori."; });
   $("moreTile").classList.toggle("on", more); $("moreTile").classList.toggle("long", more && genre.name.length > 15);
 }
 $("genres").addEventListener("click", e => {
