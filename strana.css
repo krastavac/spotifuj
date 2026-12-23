@@ -1,4 +1,4 @@
-/* Zajednički stil strana sa svojom adresom (slobodna-muzika/, ne-tamo/). Radio u index.html ima svoj, upisan u samu stranicu. */
+/* Stil strana sa svojom adresom (za sada slobodna-muzika/). Radio u index.html ima svoj, upisan u samu stranicu. */
 @font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
@@ -50,19 +50,6 @@ main h2{font-size:clamp(28px,4vw,52px);margin-bottom:clamp(18px,2.4vw,30px)}
 .places li{padding:14px 0;border-bottom:1px solid var(--border)}
 .places a{font-weight:600}.places+p{margin-top:1em}
 .prose h3{font-size:clamp(20px,2vw,24px);line-height:1.2;margin:1.6em 0 .4em}
-
-/* Izdanja: omot levo, pesme desno; svako drugo je obrnuto */
-.release{display:grid;gap:20px clamp(28px,5vw,80px)}
-.release img{display:block;width:100%;height:auto;aspect-ratio:1}
-.release h2{margin-bottom:8px}
-.release .meta{color:var(--text-muted);font-size:16px}
-.songs{list-style:none;margin:0;padding:0;counter-reset:song}
-.songs li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;border-bottom:1px solid var(--border);counter-increment:song}
-.songs li::before{content:counter(song);color:var(--text-muted);font-size:15px}
-.songs a{padding:10px 0;font-weight:600;text-decoration:none}
-.songs a:is(:hover,:active){text-decoration:underline}
-.songs span{color:var(--text-muted);font-size:15px;font-variant-numeric:tabular-nums}
-@media(min-width:800px){.release{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:start}.release:nth-of-type(even)>:first-child{order:1}}
 
 /* Poziv na radio: levo oko kasete, kao na naslovnoj */
 .play{background:var(--accent);color:var(--on-accent)}
