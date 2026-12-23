@@ -18,7 +18,8 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - U razgovoru dugme „Pesma koja svira“ ubacuje isti takav link. Klik na njega pušta tu pesmu odmah, u plejeru na istoj strani; posle nje se nastavlja plejlista. Ostali linkovi se otvaraju u novom tabu.
 - Stranica „Šta sam slušao?“ pokazuje sve što je slušalac čuo, grupisano po izvođaču, sa omotom izdanja i deljenjem svake pesme. Klik na pesmu je pušta u plejeru, a posle nje se nastavlja plejlista; pesma puštena sa spiska ostaje na svom mestu. Spisak (najviše 300 pesama) čuva se samo u pregledaču i može da se obriše. Ispod imena izvođača stoje žanr, godine i broj izdanja, a na „više“ opis, izdavač i broj preuzimanja. Ti podaci se uzimaju sa Internet Archive-a tek kad izvođač dođe na ekran i pamte se 30 dana; izdanja kolekcije Netlabels sa manje od 150 preuzimanja (`RARE`) imaju traku „Retko“.
 - Stranica „Nahrani kasetu“ je kaseta iz logoa u velikom: forma je njen jezik, oči gledaju u polje koje se popunjava, a kad muzika stigne, kaseta uvuče jezik.
-- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Četrnaest najbrojnijih žanrova su male kasete, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
+- Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Prvih petnaest sa spiska su male kasete, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
+- Žanr „Domaćica“ su domaći bendovi, za sada Ne Tamo. Njihova izdanja se nalaze na Internet Archive-u po oznaci `domaćica` i imenu iz spiska `HOME`, pa se novo izdanje pojavi samo. Iste pesme se mešaju i u „Sve“, „Rok i indi“ i „Fank i soul“ (`home: true` u `GENRES`), otprilike svaka deseta. U Domaćici isti izvođač sme da ide zaredom, a kad se sve pesme izvrte, kreću ispočetka.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 - Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
@@ -47,9 +48,11 @@ Na vrhu skripte u `index.html`:
 - `SERVER` — adresa fascikle sa PHP skriptama za razgovor i slanje muzike.
 - `SITE` — adresa sajta u linkovima ka pesmama; promenite je ako radio stavljate na svoj domen.
 - `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
+- `HOME` — domaći bendovi i strana na koju vodi ime svakog. Za novi bend dodajte red, a izdanju na Internet Archive-u oznaku `domaćica` i slobodnu licencu.
+- `HOME_EVERY` — na koliko izdanja dođe jedna domaća pesma u ostalim žanrovima.
 - `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
-- `GENRES` — spisak žanrova i oznaka po kojima se traže, poređan po broju izdanja (`n`).
-- `TOP_GENRES` — koliko prvih žanrova sa spiska se prikazuje kao male kasete; ostali idu u meni „Još žanrova“. Na telefonu i ekranima užim od 960 piksela svi žanrovi su u jednom meniju na vrhu.
+- `GENRES` — spisak žanrova i oznaka po kojima se traže, redom kojim se prikazuju.
+- `TOP_GENRES` — koliko prvih žanrova sa spiska (računajući i „Sve“) se prikazuje kao male kasete; ostali idu u meni „Još žanrova“. Na telefonu i ekranima užim od 960 piksela svi žanrovi su u jednom meniju na vrhu.
 
 ## Server (razgovor i slanje muzike)
 
