@@ -1,0 +1,75 @@
+/* Zajednički stil strana sa svojom adresom (slobodna-muzika/, ne-tamo/). Radio u index.html ima svoj, upisan u samu stranicu. */
+@font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Archivo";font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light;
+  --bg-primary:#f3efe4;--text-primary:#151312;--text-muted:#5d5750;--border:#d8d1c2;
+  --accent:#c9271f;--accent-deep:#a81d16;--accent-text:#c0231b;--on-accent:#fffdf7;--ink:#151312;
+  --ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg-primary:#151312;--text-primary:#f3efe4;--text-muted:#b3aca2;--border:#38332f;--accent-text:#ff6f66}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:18px/1.6 Archivo,system-ui,sans-serif;text-wrap:pretty;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{margin:0 0 1em}
+a{color:inherit;text-underline-offset:.18em;transition:color .2s var(--ease),background-color .2s var(--ease)}
+main a:hover{color:var(--accent-text)}main a:active{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{background:var(--accent);color:var(--on-accent)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;min-height:72px;padding-block:10px}
+header :focus-visible,.play :focus-visible{outline-color:var(--on-accent)}
+.logo{display:inline-flex;align-items:center;gap:10px;font:400 26px "Archivo Black",sans-serif;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:40px;height:40px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-inline:-14px}
+nav a{display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;font-size:16px;font-weight:600;text-decoration:none}
+nav a:hover{background:var(--accent-deep)}nav a:is(:active,[aria-current]){background:var(--ink)}
+@media(min-width:700px){nav{margin:0 0 0 auto}}
+
+h1{font-size:clamp(44px,11vw,136px);line-height:.92;letter-spacing:-.04em;margin-left:-.05em}
+main.wrap{padding-block:clamp(36px,6vw,80px) clamp(56px,8vw,112px)}
+.lead{font-size:clamp(20px,2.3vw,28px);line-height:1.4;max-width:34em;margin:clamp(20px,3vw,40px) 0 0}
+main section{margin-top:clamp(52px,8vw,112px)}
+main h2{font-size:clamp(28px,4vw,52px);margin-bottom:clamp(18px,2.4vw,30px)}
+.prose{max-width:62ch}
+@media(min-width:900px){.lead,.prose{margin-left:33.333%}}
+
+/* Licence: velika oznaka levo, objašnjenje desno */
+.licences{margin:0;border-top:6px solid var(--text-primary)}
+.licences div{display:grid;gap:4px 32px;padding:clamp(18px,2.4vw,30px) 0;border-bottom:1px solid var(--border)}
+.licences dt{font:400 clamp(34px,5vw,68px)/1 "Archivo Black",sans-serif;letter-spacing:-.04em}
+.licences dd{margin:0;max-width:52ch}
+.licences .no dt{color:var(--text-muted);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:.1em}
+@media(min-width:900px){.licences div{grid-template-columns:1fr 2fr;align-items:baseline}}
+
+.credit-line{margin:0 0 1em;padding:18px 22px;background:var(--ink);color:#f3efe4;font-weight:600;overflow-wrap:anywhere}
+.places{list-style:none;margin:0;padding:0}
+.places li{padding:14px 0;border-bottom:1px solid var(--border)}
+.places a{font-weight:600}.places+p{margin-top:1em}
+.prose h3{font-size:clamp(20px,2vw,24px);line-height:1.2;margin:1.6em 0 .4em}
+
+/* Izdanja: omot levo, pesme desno; svako drugo je obrnuto */
+.release{display:grid;gap:20px clamp(28px,5vw,80px)}
+.release img{display:block;width:100%;height:auto;aspect-ratio:1}
+.release h2{margin-bottom:8px}
+.release .meta{color:var(--text-muted);font-size:16px}
+.songs{list-style:none;margin:0;padding:0;counter-reset:song}
+.songs li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;border-bottom:1px solid var(--border);counter-increment:song}
+.songs li::before{content:counter(song);color:var(--text-muted);font-size:15px}
+.songs a{padding:10px 0;font-weight:600;text-decoration:none}
+.songs a:is(:hover,:active){text-decoration:underline}
+.songs span{color:var(--text-muted);font-size:15px;font-variant-numeric:tabular-nums}
+@media(min-width:800px){.release{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:start}.release:nth-of-type(even)>:first-child{order:1}}
+
+/* Poziv na radio: levo oko kasete, kao na naslovnoj */
+.play{background:var(--accent);color:var(--on-accent)}
+.play a{display:flex;align-items:center;gap:clamp(18px,3vw,40px);padding-block:clamp(28px,5vw,64px);font:400 clamp(30px,6vw,84px)/1 "Archivo Black",sans-serif;letter-spacing:-.04em;text-decoration:none}
+.play svg{flex:none;width:clamp(76px,13vw,168px);transition:transform .3s var(--ease)}
+.play a:hover svg{transform:rotate(30deg)}.play a:active svg{transform:rotate(60deg)}
+footer{background:var(--ink);color:#b3aca2;font-size:15px}
+footer .wrap{padding-block:28px 36px}footer p{margin:0;max-width:62ch}
+footer a:hover{color:#f3efe4}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
