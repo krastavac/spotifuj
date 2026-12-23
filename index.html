@@ -3,16 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spotifuj — slobodni radio</title>
+<title>Spotifuj — slobodna muzika, internet radio bez reklama</title>
 <meta name="claude:search" content="Spotifuj je internet radio sajt koji pušta slobodnu copyleft muziku. Posetilac pušta svoju nasumičnu plejlistu sa Internet Archive-a, preskače pesme, vidi šta sledi, listu izvođača, anonimni razgovor slušalaca ispod plejliste i formu za slanje muzike. Crveno zaglavlje sa logoom (kaseta koja se plazi), vinilna ploča i podebljana tipografija.">
-<meta name="description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
+<meta name="description" content="Spotifuj je besplatan internet radio sa slobodnom muzikom: više od 30.000 izdanja pod Creative Commons licencama. Bez reklama, naloga i praćenja.">
 <meta name="theme-color" content="#c9271f">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="ikonica.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="ikonica.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spotifuj">
 <meta property="og:title" content="Spotifuj — slobodni radio">
 <meta property="og:description" content="Internet radio koji pušta samo slobodnu, copyleft muziku. Bez reklama, bez praćenja, bez posrednika.">
-<!-- og:url namerno ne postoji: Facebook bi zbog njega svaki link ka pesmi pretvorio u link ka početnoj strani. -->
+<!-- og:url namerno ne postoji: Facebook bi zbog njega svaki link ka pesmi pretvorio u link ka početnoj strani.
+     Isto bi uradio i sa rel="canonical", pa ga zato dodaje skripta: pretraživači je izvršavaju, a Facebook ne. -->
+<script>
+document.head.append(Object.assign(document.createElement("link"), { rel: "canonical", href: "https://spotifuj.in.co.rs/" }));
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://spotifuj.in.co.rs/#sajt",
+   "url": "https://spotifuj.in.co.rs/",
+   "name": "Spotifuj",
+   "alternateName": [
+    "Spotifuj radio",
+    "Spotifuj slobodni radio",
+    "spotifuj.in.co.rs"
+   ],
+   "description": "Spotifuj je besplatan internet radio sa slobodnom muzikom: više od 30.000 izdanja pod Creative Commons licencama. Bez reklama, naloga i praćenja.",
+   "inLanguage": "sr-Latn"
+  },
+  {
+   "@type": "WebApplication",
+   "name": "Spotifuj",
+   "url": "https://spotifuj.in.co.rs/",
+   "description": "Spotifuj je besplatan internet radio sa slobodnom muzikom: više od 30.000 izdanja pod Creative Commons licencama. Bez reklama, naloga i praćenja.",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Any",
+   "browserRequirements": "JavaScript",
+   "isAccessibleForFree": true,
+   "inLanguage": "sr-Latn",
+   "image": "https://spotifuj.in.co.rs/og.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "RSD"
+   },
+   "license": "https://github.com/krastavac/spotifuj/blob/main/LICENSE",
+   "sameAs": "https://github.com/krastavac/spotifuj",
+   "author": {
+    "@type": "Person",
+    "name": "daM daM!",
+    "url": "https://dam-dam.net"
+   }
+  }
+ ]
+}
+</script>
 <meta property="og:image" content="https://spotifuj.in.co.rs/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -128,11 +178,16 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 #radio>.wrap{display:grid;gap:clamp(36px,6vw,52px);padding-block:12px clamp(40px,6vw,72px)}
 #radio :focus-visible{outline-color:var(--on-accent)}
 #radio h2{font-size:clamp(26px,3vw,34px)}
-.deck,.side{width:100%;max-width:640px;margin-inline:auto}
+.deck,.side,.intro{width:100%;max-width:640px;margin-inline:auto}
+.intro h1{font-size:clamp(34px,3.7vw,52px);line-height:.98;letter-spacing:-.04em;margin-bottom:18px}
+.intro p{margin:0 0 14px;max-width:46ch;font-size:17px}
+.intro .more-links{margin:0}
+.intro a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.intro a:hover{color:var(--on-accent);text-decoration-thickness:3px}
 .side{display:grid;gap:clamp(36px,4vw,52px);align-content:start}
 #radio .tape{--pad:clamp(20px,3vw,38px);padding:clamp(16px,2.2vw,26px) var(--pad) clamp(20px,2.2vw,28px);border-radius:clamp(30px,4vw,48px)}
 #now{border-bottom:3px solid var(--accent);padding-bottom:clamp(11px,1.3vw,16px)}
-#title{font-size:clamp(29px,4vw,50px);overflow-wrap:anywhere;text-wrap:balance}
+#title{margin:0;font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;letter-spacing:-.025em;font-size:clamp(29px,4vw,50px);overflow-wrap:anywhere;text-wrap:balance}
 #title.idle{font-size:clamp(27px,3.3vw,42px)}
 #title.long{font-size:clamp(23px,2.7vw,34px)}
 .by{margin:6px 0 0;font-size:clamp(16px,1.4vw,18px);line-height:1.35;overflow-wrap:anywhere}
@@ -256,8 +311,10 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .pick select{appearance:none;width:100%;min-height:52px;padding:10px 44px 10px 68px;border:0;border-radius:999px;font-weight:600;font-size:17px;text-overflow:ellipsis;cursor:pointer;background:var(--surface) no-repeat right 20px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c9271f' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 @media(min-width:960px){
   #radio>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:clamp(28px,3.4vw,48px);align-items:start}
-  .deck,.side{max-width:none}
+  .deck,.side,.intro{max-width:none}
   .genres{display:grid}.pick{display:none}
+  /* Predstavljanje popunjava prostor ispod jezika, a desna kolona ide celom visinom */
+  #radio>.wrap{grid-template-rows:auto 1fr}.deck{grid-area:1/1}.intro{grid-area:2/1;padding-left:clamp(20px,3vw,38px)}.side{grid-area:1/2/span 2}
 }
 /* Niži ekrani laptopova: manja kaseta, da i podaci o pesmi budu na prvom ekranu */
 @media(min-width:960px) and (max-height:780px){
@@ -283,7 +340,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
     <div class="tape">
       <div id="now">
         <p id="from" hidden>Podeljena pesma</p>
-        <h1 id="title" class="idle">Pritisni levo oko</h1>
+        <p id="title" class="idle">Pritisni levo oko</p>
         <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b></p>
       </div>
       <div class="eyes">
@@ -395,6 +452,12 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
       </form>
       </div>
     </section>
+  </div>
+  <div class="intro">
+    <h1>Slobodna muzika, bez reklama</h1>
+    <p>Spotifuj je besplatan internet radio koji pušta samo slobodnu muziku: pesme koje su autori sami objavili pod Creative Commons licencama, pa smeš da ih slušaš, deliš i prerađuješ uz njihovo ime.</p>
+    <p>Radi u pregledaču, bez naloga i praćenja. Izabereš žanr, a program se slaže nasumično iz više od 30.000 izdanja sa Internet Archive-a.</p>
+    <p class="more-links"><a href="slobodna-muzika/" target="_blank" rel="noopener">Šta je slobodna muzika</a></p>
   </div>
 </div></section>
 

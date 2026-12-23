@@ -21,6 +21,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Prvih petnaest sa spiska su male kasete, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Žanr „Domaćica“ su domaći bendovi, za sada Ne Tamo. Njihova izdanja se nalaze na Internet Archive-u po oznaci `domaćica` i imenu iz spiska `HOME`, pa se novo izdanje pojavi samo. Iste pesme se mešaju i u „Sve“, „Rok i indi“ i „Fank i soul“ (`home: true` u `GENRES`), otprilike svaka deseta. U Domaćici isti izvođač sme da ide zaredom, a kad se sve pesme izvrte, kreću ispočetka.
 - Isti izvođač ne svira dvaput zaredom: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
+- Za pretraživače: `slobodna-muzika/` je obična strana sa svojom adresom i stilom u `strana.css`. Ako dodaš još neku takvu, upiši je i u `sitemap.xml`. Početna namerno nema `og:url` ni upisan `canonical` (dodaje ga skripta), inače bi Facebook link ka pesmi pretvorio u link ka početnoj. Fajl sa dugim imenom od slova i brojeva je ključ za IndexNow, kojim se Bing-u javlja da je nešto promenjeno.
 - Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
 ## Isprobavanje
