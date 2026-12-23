@@ -935,12 +935,12 @@ const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; I
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
 // Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
-// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle Domaćice i "Sve" poređani su po n; "Haus i dens" je namerno u meniju.
+// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve" i Domaćice poređani su po n; "Haus i dens" je namerno u meniju.
 // home: true znači da se među pesme tog žanra mešaju i domaći bendovi iz HOME.
 const TOP_GENRES = 15;
 const GENRES = [
-  { id: "domacica", name: "Domaćica", q: HOME_TAG },
   { id: "sve", name: "Sve", n: 34756, q: "", home: true },
+  { id: "domacica", name: "Domaćica", q: HOME_TAG },
   { id: "elektronika", name: "Elektronika", n: 10457, q: 'electronic OR electronica OR electro OR edm' },
   { id: "rok", name: "Rok i indi", home: true, n: 5550, q: 'rock OR alternative OR alternativerock OR indie OR indierock OR hardrock OR grunge' },
   { id: "ambijent", name: "Ambijent", n: 5229, q: 'ambient OR soundscape OR "new age" OR newage OR atmospheric OR meditative' },
