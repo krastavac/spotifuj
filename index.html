@@ -308,7 +308,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
       <ul class="credit" id="credit"></ul>
       <h2>Sledeće na traci</h2>
       <ol id="queue"></ol>
-      <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+      <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u, uz domaće bendove iz žanra Domaćica. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
     </div></div>
   </div>
 <style>
@@ -927,18 +927,23 @@ if (!("popover" in HTMLElement.prototype)) {
 const SERVER = "https://in.co.rs/spotifuj-chat/";  // PHP skripte za razgovor i slanje muzike
 const SITE = "https://spotifuj.in.co.rs/";          // adresa sajta u linkovima ka pesmama
 const COLLECTION = "(netlabels OR jamendo-albums)";  // Internet Archive kolekcije iz kojih se bira muzika
+// Domaći bendovi: sami postavljaju muziku na Internet Archive, pa nisu u kolekcijama gore. Važe izdanja sa oznakom „domaćica“ i tačno ovim imenom autora.
+const HOME_TAG = "domaćica";
+const HOME = { __proto__: null, "Ne Tamo": "https://netamo.bandcamp.com/" };   // ime autora: strana na koju vodi njegovo ime
+const HOME_EVERY = 5;                     // u žanrovima sa home: true na toliko izdanja dođe jedna domaća pesma (otprilike svaka deseta)
 const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; Internet Archive ne daje više od 10.000 rezultata
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
 // Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
-// Poređani su po n. Prvih TOP_GENRES posle "Sve" su dugmad, ostali su u meniju.
-const TOP_GENRES = 14;
+// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle Domaćice i "Sve" poređani su po n; "Haus i dens" je namerno u meniju.
+// home: true znači da se među pesme tog žanra mešaju i domaći bendovi iz HOME.
+const TOP_GENRES = 15;
 const GENRES = [
-  { id: "sve", name: "Sve", n: 34756, q: "" },
+  { id: "domacica", name: "Domaćica", q: HOME_TAG },
+  { id: "sve", name: "Sve", n: 34756, q: "", home: true },
   { id: "elektronika", name: "Elektronika", n: 10457, q: 'electronic OR electronica OR electro OR edm' },
-  { id: "rok", name: "Rok i indi", n: 5550, q: 'rock OR alternative OR alternativerock OR indie OR indierock OR hardrock OR grunge' },
+  { id: "rok", name: "Rok i indi", home: true, n: 5550, q: 'rock OR alternative OR alternativerock OR indie OR indierock OR hardrock OR grunge' },
   { id: "ambijent", name: "Ambijent", n: 5229, q: 'ambient OR soundscape OR "new age" OR newage OR atmospheric OR meditative' },
-  { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
   { id: "hiphop", name: "Hip-hop", n: 4233, q: '"hip hop" OR "hip-hop" OR hiphop OR rap OR trap' },
   { id: "pop", name: "Pop", n: 3658, q: 'pop OR "indie pop" OR indiepop OR poprock OR electropop' },
   { id: "eksperiment", name: "Eksperimentalno", n: 3542, q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic OR abstract' },
@@ -949,9 +954,10 @@ const GENRES = [
   { id: "nojz", name: "Nojz", n: 1933, q: 'noise OR harsh OR "harsh noise" OR noiserock' },
   { id: "metal", name: "Metal i hardkor", n: 1688, q: 'metal OR "black metal" OR blackmetal OR deathmetal OR heavymetal OR thrashmetal OR doom OR doommetal OR metalcore OR grindcore OR hardcore' },
   { id: "dzez", name: "Džez", n: 1651, q: 'jazz OR acidjazz OR nujazz OR freejazz OR jazzfusion OR smoothjazz OR improvisation OR swing OR bebop' },
+  { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
   { id: "trans", name: "Trans", n: 1603, q: 'trance OR psytrance OR goa' },
   { id: "mracni", name: "Mračni ambijent", n: 1483, q: '"dark ambient" OR darkambient OR drone OR ritual' },
-  { id: "fank", name: "Fank i soul", n: 1444, q: 'funk OR soul OR rnb OR rhythmandblues' },
+  { id: "fank", name: "Fank i soul", home: true, n: 1444, q: 'funk OR soul OR rnb OR rhythmandblues' },
   { id: "svet", name: "Muzika sveta", n: 1420, q: 'world OR ethnic OR ethno OR celtic OR african OR afrobeat OR oriental OR balkan' },
   { id: "akusticno", name: "Folk i akustično", n: 1364, q: 'folk OR acoustic OR "singer-songwriter" OR singersongwriter OR country OR bluegrass OR americana OR acousticguitar' },
   { id: "sintvejv", name: "Sintvejv i sintpop", n: 1238, q: 'synthwave OR retrowave OR vaporwave OR synthpop OR darkwave OR "new wave" OR newwave' },
@@ -986,8 +992,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#";
 const dl = t => `https://archive.org/download/${encodeURIComponent(t.item)}/${t.file.split("/").map(encodeURIComponent).join("/")}`;
 const page = t => `https://archive.org/details/${encodeURIComponent(t.item)}`;
-// Autor vodi na njegova izdanja u istim kolekcijama; ako pesmu ne izvodi autor izdanja (kompilacije), vodi na samo izdanje
-const authorPage = t => t.solo ? `https://archive.org/search?query=${encodeURIComponent(`creator:"${t.artist.replace(/["\\]/g, " ")}" AND collection:${COLLECTION}`)}` : page(t);
+const worksOf = name => `creator:"${name.replace(/["\\]/g, " ")}" AND ${name in HOME ? `subject:"${HOME_TAG}"` : `collection:${COLLECTION}`}`;
+// Autor vodi na njegova izdanja u istim kolekcijama, a domaći bend na svoju stranu; ako pesmu ne izvodi autor izdanja (kompilacije), vodi na samo izdanje
+const authorPage = t => t.solo ? HOME[t.artist] || `https://archive.org/search?query=${encodeURIComponent(worksOf(t.artist))}` : page(t);
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const m = Math.floor(s / 60), x = String(s % 60).padStart(2, "0"); return `${m}:${x}`; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = v => Array.isArray(v) ? v[0] : v;
@@ -996,7 +1003,7 @@ const secs = v => { v = String(v || ""); if (v.includes(":")) return v.split(":"
 // Naslov pesme često je zapravo ime fajla ("rfl009-gosprom-04_-_jeweller_shops"): skini kataloški broj, izvođača i redni broj
 const flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 function tidy(raw, artist) {
-  const orig = String(raw).replace(/\.(mp3|wav|flac|ogg|aiff?)$/i, "").trim();
+  const orig = String(raw).normalize("NFC").replace(/\.(mp3|wav|flac|ogg|aiff?)$/i, "").trim();
   const isFile = /_/.test(orig) || (!/\s/.test(orig) && /\w-\w/.test(orig) && /\d/.test(orig));
   let t = orig;
   if (isFile) {
@@ -1006,6 +1013,8 @@ function tidy(raw, artist) {
   // "Izvođač - Naslov": izvođač već piše ispod
   const parts = t.split(/\s+[-–]+\s+/);
   if (parts.length > 1 && flat(parts[0]) === flat(artist)) t = parts.slice(1).join(" - ");
+  // "Izvođač - Album - 01 Naslov": album piše ispod
+  if (parts.length > 2 && /^\d{1,2}[\s.]+\S/.test(parts[parts.length - 1])) t = parts[parts.length - 1].replace(/^\d{1,2}[\s.]+/, "");
   if (isFile) { t = t.replace(/^\d{1,2}[\s.)-]+(?=\S)/, ""); t = t.charAt(0).toUpperCase() + t.slice(1); }
   return flat(t) ? t.replace(/\s+/g, " ").trim() : orig;
 }
@@ -1016,7 +1025,7 @@ let queue = [];          // pesme koje slede
 let heard = [];          // pesme koje su svirale otkad je stranica otvorena
 let cur = null, playing = false, filling = null;
 let held = [];           // pesme koje čekaju jer je isti izvođač bio odmah pre njih
-let genre = GENRES[0], gen = 0;   // gen raste pri promeni žanra, da stara pretraga ne upadne u novi red
+let genre = GENRES.find(g => g.id === "sve"), gen = 0;   // gen raste pri promeni žanra, da stara pretraga ne upadne u novi red
 const pages = {};        // koliko stranica od 100 izdanja ima svaki žanr (saznaje se pri prvoj pretrazi)
 try { genre = GENRES.find(g => g.id === localStorage.getItem("spotifujGenre")) || genre; } catch (e) {}
 
@@ -1064,24 +1073,48 @@ async function release(id) {
   const d = await r.json();
   const m = d.metadata || {};
   const lic = pick(m.licenseurl);
-  if (!okLicense(lic)) return { collections: [], tracks: [] };
+  if (!okLicense(lic)) return { allowed: false, tracks: [] };
   const files = (d.files || []).filter(f => /\.mp3$/i.test(f.name) && f.source === "original");
   const artist = pick(m.creator) || "Nepoznat izvođač";
-  let album = pick(m.title) || id;
+  let album = (pick(m.title) || id).normalize("NFC");
   if (album.startsWith(artist + " - ")) album = album.slice(artist.length + 3);  // Jamendo: "Izvođač - Album"
+  const has = (v, x) => [].concat(v || []).some(y => String(y).normalize("NFC").trim().toLowerCase() === x);
+  const home = artist in HOME && has(m.subject, HOME_TAG);
   const tracks = files.map(f => {
     const by = f.artist || f.creator || artist;
     return {
       item: id, file: f.name, len: secs(f.length),
       title: tidy(f.title || f.name.replace(/^\d+[\s._-]*/, ""), by),
-      artist: by, album, solo: by === pick(m.creator),
+      artist: by, album: home && f.album || album, solo: by === pick(m.creator),
       license: licName(lic), licenseUrl: lic
     };
   });
-  return { collections: [].concat(m.collection || []), tracks };
+  return { allowed: home || [].concat(m.collection || []).some(c => COLLECTION.includes(c)), home, tracks };
 }
 // Za plejlistu: do 2 nasumične pesme sa izdanja
 const tracksFrom = async id => shuffle((await release(id)).tracks.filter(t => t.len >= 60 && t.len <= 1200)).slice(0, 2);
+
+// Domaći bendovi: sve pesme odjednom, jer ih je malo. Spisak se uzima sa Internet Archive-a, pa se nova izdanja pojave sama.
+let homeSongs = [], homeDeck = [], homeLoading = null, untilHome = Math.floor(Math.random() * 4);
+function loadHome() {
+  if (homeLoading) return homeLoading;
+  const names = Object.keys(HOME).map(n => `creator:"${n}"`).join(" OR ");
+  homeLoading = search(`mediatype:audio AND subject:"${HOME_TAG}" AND (${names})`, ["identifier"], 100)
+    .then(({ docs }) => Promise.all(docs.map(x => release(x.identifier).catch(() => null))))
+    .then(all => {
+      homeSongs = all.filter(r => r?.home).flatMap(r => r.tracks).filter(t => t.len <= 1200);
+      if (!homeSongs.length) throw new Error("nema domaćih pesama");
+    })
+    .catch(e => { homeLoading = null; throw e; });   // sledeći put probaj ponovo
+  return homeLoading;
+}
+// Sledeća domaća pesma: sve se izvrte pre nego što se neka ponovi
+function homeSong() {
+  const free = t => ![cur, shared, ...queue, ...held].some(x => x && same(x, t));
+  if (!homeDeck.some(free)) homeDeck = shuffle(homeSongs.slice());
+  const i = homeDeck.findIndex(free);
+  return i < 0 ? null : homeDeck.splice(i, 1)[0];
+}
 
 // ---- Link ka pesmi: ?pesma=<izdanje>/<kratka oznaka fajla> ----
 const fileCode = name => { let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
@@ -1095,9 +1128,9 @@ async function findShared(ref, name) {
   const is = t => t.item === id && (code || !name ? fileCode(t.file) === code : songName(t) === name);
   const known = window.TRACKS?.find(is);
   if (known) return known;
-  // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije
-  const { collections, tracks } = await release(id);
-  return collections.some(c => COLLECTION.includes(c)) ? tracks.find(is) : null;
+  // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije ili domaći bend
+  const { allowed, tracks } = await release(id);
+  return allowed ? tracks.find(is) : null;
 }
 function openShared() {
   const ref = new URLSearchParams(location.search).get("pesma");
@@ -1137,12 +1170,19 @@ function fill() {
   const my = gen;
   const p = (async () => {
     try {
-      if (!items.length) await loadItems();
-      let tries = 0;
-      while (my === gen && queue.length < 7 && items.length && tries++ < 25) {
-        try { const t = await tracksFrom(items.pop()); if (my === gen) enqueue(t); } catch (e) {}
-        if (my === gen && !items.length && queue.length < 7) await loadItems();
-        if (my === gen) drawQueue();
+      if (genre.id === "domacica") {      // ovde isti izvođač sme da ide zaredom
+        await loadHome();
+        for (let t; my === gen && queue.length < 7 && (t = homeSong());) queue.push(t);
+      } else {
+        if (genre.home) loadHome().catch(() => {});   // ne čeka se: dok ne stigne, ide ostala muzika
+        if (!items.length) await loadItems();
+        let tries = 0;
+        while (my === gen && queue.length < 7 && items.length && tries++ < 25) {
+          if (genre.home && homeSongs.length && --untilHome < 0) { untilHome = HOME_EVERY - 1; enqueue([homeSong()].filter(Boolean)); }
+          try { const t = await tracksFrom(items.pop()); if (my === gen) enqueue(t); } catch (e) {}
+          if (my === gen && !items.length && queue.length < 7) await loadItems();
+          if (my === gen) drawQueue();
+        }
       }
       // Ako nijedan drugi izvođač nije stigao, pusti i ono što čeka: bolje i to nego tišina
       if (my === gen && !queue.length && held.length) queue.push(held.shift());
@@ -1255,9 +1295,8 @@ async function learn(k) {
   const items = [...new Set(songs.map(t => t.item))];
   const own = items.map(i => `identifier:"${i}"`).join(" OR ");
   const nobody = /^(various( artists?)?|v\.?\/?a\.?|unknown( artist)?|nepoznat izvođač)$/.test(k);
-  const name = songs[0].artist.replace(/["\\]/g, " ");
   const fields = ["identifier", "creator", "year", "subject", "downloads"];
-  const { total, docs } = await search(nobody ? own : `(creator:"${name}" AND collection:${COLLECTION}) OR ${own}`, fields, ABOUT_ROWS);
+  const { total, docs } = await search(nobody ? own : `(${worksOf(songs[0].artist)}) OR ${own}`, fields, ABOUT_ROWS);
   const heard = docs.filter(x => items.includes(x.identifier));
   if (total > docs.length && heard.length < items.length) heard.push(...(await search(own, fields, ABOUT_ROWS)).docs.filter(x => !heard.some(y => y.identifier === x.identifier)));
   // Pretraga vraća i slična imena („Cherry“ i „Black Cherry“), pa se broje samo ista
@@ -1282,7 +1321,7 @@ function describe(html) {
 }
 async function learnRelease(id) {
   const x = (await search(`identifier:"${id}"`, ["description", "collection", "downloads"], 1)).docs[0] || {};
-  const label = [].concat(x.collection || []).find(c => c !== "netlabels" && !c.startsWith("fav-"));
+  const label = [].concat(x.collection || []).find(c => c !== "netlabels" && c !== "opensource_audio" && !c.startsWith("fav-"));
   const title = label && (await search(`identifier:"${label}"`, ["title"], 1).catch(() => null))?.docs[0]?.title;
   return { text: describe(x.description), label: pick(title) || "", downloads: x.downloads || 0 };
 }
@@ -1708,7 +1747,7 @@ $("smCopy").addEventListener("click", async () => {
   catch (e) { $("smCopy").textContent = "Ctrl+C"; }   // pregledač ne da: link je već označen
 });
 
-const topGenres = GENRES.slice(0, TOP_GENRES + 1), moreGenres = GENRES.slice(TOP_GENRES + 1);
+const topGenres = GENRES.slice(0, TOP_GENRES), moreGenres = GENRES.slice(TOP_GENRES);
 const CASSETTE = `<svg viewBox="0 0 138 60" aria-hidden="true"><path class="line" d="M12 .5h114v2H12z"/><rect class="slot" x="25" y="10" width="88" height="26" rx="13"/><path class="reel" d="M30 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM88 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0z"/><path class="hole" d="M36 19h8v8h-8zM94 19h8v8h-8z"/><path class="head" d="M37 60l5-14h54l5 14z"/><path class="slot" d="M9 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0zM125 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0z"/><path class="lick" d="M60 53h18v6a9 9 0 0 1-18 0z"/></svg>`;
 $("genres").innerHTML = topGenres.map(g => `<button type="button" class="genre" data-g="${g.id}">${esc(g.name)}${CASSETTE}</button>`).join("");
 $("moreTxt").insertAdjacentHTML("afterend", CASSETTE);
@@ -1733,6 +1772,7 @@ function setGenre(id) {
   if (!g || g === genre) return;
   genre = g; gen++;
   try { localStorage.setItem("spotifujGenre", g.id); } catch (e) {}
+  homeDeck.push(...[...queue, ...held].filter(t => homeSongs.includes(t)));   // domaće pesme koje nisu stigle na red vrati u špil
   items = []; queue = []; held = []; filling = null;
   drawGenres(); drawQueue();
   // Pesma koja je počela ide do kraja, a novi žanr kreće od sledeće
