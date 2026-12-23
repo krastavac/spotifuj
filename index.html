@@ -367,66 +367,71 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
     </div></div>
   </div>
 <style>
-/* Razgovor je papirni omot iz kutije kasete: crni hrbat sa naslovom, pregib, pa spisak traka. Jedna linija deli poruke.
-   Pesma je red sa dugmetom, a ono što su ljudi napisali je običan tekst. Omot je papir, pa je isti u obe teme. */
-.chat{--rule:#dcc9b8;--in:28px;color-scheme:light;background:var(--accent-deep);color:var(--text-primary);border-radius:16px;padding:10px}
-.jcard{background:var(--surface);border-radius:5px;overflow:hidden}
+/* Razgovor je papirni omot iz kutije kasete: crni hrbat sa naslovom, pa zbijen spisak traka, jedna poruka u jednom redu.
+   Dugmad za puštanje stoje u svojoj koloni, a sav tekst počinje na istoj liniji. Omot je papir, pa je isti u obe teme. */
+.chat{--rule:#e4d8ca;--in:20px;color-scheme:light;background:var(--accent-deep);color:var(--text-primary);border-radius:16px;padding:10px}
+.jcard{background:var(--surface);border-radius:5px;overflow:hidden;container-type:inline-size}
 #radio .chat :focus-visible{outline-color:var(--text-primary)}
-.spine{color-scheme:dark;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding:16px var(--in);background:var(--bg-primary);color:var(--text-primary)}
+.spine{color-scheme:dark;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:14px var(--in);background:var(--bg-primary);color:var(--text-primary)}
 #radio .chat h2{font-size:clamp(23px,2.3vw,30px)}
-.chat .ask{margin:0;text-wrap:balance;padding:12px var(--in);font-size:14px;line-height:1.45;color:var(--text-muted);border-bottom:2px dashed #b9a998}
+.chat .ask{flex-basis:100%;margin:0;text-wrap:balance;font-size:14px;line-height:1.4;color:var(--text-muted)}
 .cbar{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600}
 .cbar i{width:10px;height:10px;border-radius:50%;background:#ff5a4f;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.2}}
 .cbar.off i{animation:none;opacity:.4}
 #cTitle{font-weight:400;color:var(--text-muted)}
 .cwrap{position:relative}
-#msgs{position:relative;height:368px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;display:flex;flex-direction:column}
+#msgs{height:320px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;display:flex;flex-direction:column}
 #radio #msgs:focus-visible{outline-offset:-3px}
-.day{flex:none;position:sticky;top:0;z-index:1;padding:8px var(--in);background:var(--surface);border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;line-height:1.2;color:var(--text-muted)}
-.msg{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 128px;column-gap:20px;align-items:center;padding:10px var(--in)}
-.msg+.msg{border-top:1px solid var(--rule)}.msg:has(+.day){border-bottom:1px solid var(--rule)}
-.msg header{all:unset;order:1;text-align:right;font-size:13px;line-height:1.35;color:var(--text-muted)}.msg time{flex:none;white-space:nowrap}
-.msg b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--accent-text)}
+.msg{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:4px var(--in)}
+.msg+.msg{border-top:1px solid var(--rule)}
+.msg header{all:unset;order:1;display:flex;gap:8px;align-items:center;height:36px;font-size:13px;color:var(--text-muted)}
+.msg b{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--accent-text)}
 .msg.me b{text-decoration:underline;text-underline-offset:3px}
-.msg p{margin:0;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg time{flex:none;min-width:36px;text-align:right;white-space:nowrap}
+.msg p{margin:0;padding:7px 0 7px 46px;font-size:15px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .tune~p{padding-top:0}
 .msg p a{color:inherit;text-decoration-color:var(--accent)}
 .msg p a:hover{color:var(--accent-text)}.msg p a:active{color:var(--accent-deep)}
-.tune{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;color:inherit;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
-p+.tune,.tune+.tune{margin-top:8px}
-.tune .go{width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--text-primary);border-radius:50%;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
-.tune .go svg{width:20px;height:20px;fill:currentColor}
-.tune strong{display:block;font-size:17px;font-weight:600;transition:color .2s var(--ease)}
-.tune small{display:block;font-size:14px;color:var(--text-muted)}
+.tune{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;color:inherit;font-size:15px;line-height:20px;text-decoration:none;overflow-wrap:anywhere}
+.tune .go{width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--text-primary);border-radius:50%;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
+.tune .go svg{width:16px;height:16px;fill:currentColor}
+.tune strong{margin-right:8px;font-weight:600;transition:color .2s var(--ease)}
+.tune small{font-size:14px;color:var(--text-muted)}
 .tune:is(:hover,.inplayer){.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}strong{color:var(--accent-text)}}
+.tune+.tune{margin-top:6px}
 .tune:active .go{background:var(--accent-deep);scale:.92}
 .empty{margin:auto;text-align:center;padding:0 20px;line-height:1.5;color:var(--text-muted);background:var(--surface)}
 .empty button{margin-top:10px}
 #newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:44px}
 #newBtn.on{display:block}
 #newBtn:hover,.send:hover{background:var(--accent-deep)}
-#chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px var(--in) 16px;background:var(--bg-primary);border-top:1.5px solid var(--text-primary)}
-#chatForm .line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-#chatForm :is(input[type=text],textarea){width:100%;min-height:52px;padding:12px 0;border:0;border-bottom:2px solid #857d74;border-radius:0;background:none;font:17px/26px Archivo,sans-serif}
+/* Poruka i „Upiši“, ispod njih nadimak i pesma koja svira; napomena je u istom redu kad ima mesta */
+#chatForm{display:grid;grid-template:"text text send" "name now now" "note note note"/minmax(0,1fr) auto auto;gap:8px 12px;align-items:end;padding:10px var(--in) 12px;background:var(--bg-primary);border-top:1.5px solid var(--text-primary)}
+#chatForm :is(input[type=text],textarea){width:100%;min-height:44px;padding:9px 0;border:0;border-bottom:1.5px solid #857d74;border-radius:0;background:none;font:16px/24px Archivo,sans-serif}
 #chatForm :is(input,textarea)::placeholder{color:var(--text-muted);opacity:1}
 #chatForm :is(input,textarea):focus{border-color:var(--text-primary)}
-#chatForm textarea{display:block;max-height:160px;resize:none}
-.now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:10px 18px;font-weight:600;min-height:52px;white-space:nowrap}
-#cSend{min-height:52px;padding:12px 24px}
+#chatForm textarea{grid-area:text;display:block;max-height:140px;resize:none}
+#cName{grid-area:name}#cNow{grid-area:now}
+.now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;min-height:44px;white-space:nowrap}
+#cSend{grid-area:send;justify-self:end;min-height:44px;padding:8px 20px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 /* Obaveštenje i brojač slova staju na mesto napomene kad imaju šta da kažu */
-.cfoot,#chatForm .note{grid-column:1/-1;grid-row:3;align-self:start}
-.cfoot{display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--text-muted)}
+.cfoot,#chatForm .note{grid-area:note;align-self:center;margin:0;font-size:13px;line-height:1.35;color:var(--text-muted)}
+.cfoot{display:flex;gap:10px}
 .cfoot:has(:not(:empty))+.note{visibility:hidden}
+#chatForm .note span{display:inline-block}
 #chatMsg{color:var(--accent-text);font-weight:600}
-.count{margin-left:auto}
-/* Uvek u jednom redu: slova prate širinu omota, a gde bi bila presitna, stoji kraći tekst */
-#chatForm .note{margin:0;line-height:1.45;white-space:nowrap;container-type:inline-size}
-.note .full{display:none}.note .short{font-size:clamp(10px,4.2cqi,14px)}
-@container (min-width:530px){.note .full{display:inline;font-size:clamp(12px,2.27cqi,14px)}.note .short{display:none}}
-@media(max-width:600px){
-  .chat{--in:16px;padding:8px}.now{padding:10px 14px;font-size:15px}
-  .msg{display:block}.msg header{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;text-align:left}
+#cCount{flex:none;margin-left:auto}
+@container (min-width:500px){#chatForm{grid-template:"text text text send" "name now note note"/minmax(96px,150px) auto minmax(0,1fr) auto}#chatForm .note{text-align:right}}
+/* Na uzanom omotu ime i vreme silaze ispod poruke, a uz pesmu bez komentara staju pored dugmeta */
+@container (max-width:459px){
+  .msg{display:flex;flex-direction:column;padding-block:7px}
+  .msg header{height:18px;padding-left:46px;pointer-events:none}.msg time{text-align:left}
+  .msg p{padding-block:0}
+  .tune{align-items:start}.tune+.tune{margin-top:20px}
+  .tune .go{margin-bottom:-16px}   /* dugme je više od jednog reda, pa ostatak visine deli sa redom ispod */
 }
+@media(max-width:600px){.chat{--in:14px;padding:8px}}
 </style>
   <div class="side">
     <div class="genres" role="group" aria-labelledby="gLbl">
@@ -439,22 +444,20 @@ p+.tune,.tune+.tune{margin-top:8px}
       <div class="spine">
         <h2 id="chatLbl">Podeli neku dobru traku</h2>
         <p class="cbar" id="cBar"><i></i><span id="cStatus">povezujem…</span><span id="cTitle"></span></p>
+        <p class="ask">Predlažite kako da unapredimo Spotifuj, podelite neku traku koju ste otkrili ovde.</p>
       </div>
-      <p class="ask">Predlažite kako da unapredimo Spotifuj, podelite neku traku koju ste otkrili ovde.</p>
       <div class="cwrap">
         <div id="msgs" role="log" aria-live="polite" tabindex="0"><p class="empty">Učitavam poruke…</p></div>
         <button type="button" id="newBtn">Nove poruke ↓</button>
       </div>
       <form id="chatForm" autocomplete="off">
+        <textarea id="cText" maxlength="500" rows="1" required placeholder="Napiši poruku" aria-label="Poruka"></textarea>
+        <button class="send" id="cSend">Upiši</button>
         <input type="text" id="cName" maxlength="30" placeholder="Nadimak" aria-label="Nadimak (nije obavezan)">
         <button type="button" class="now" id="cNow" title="Ubaci pesmu koja trenutno svira">♪ Pesma koja svira</button>
-        <div class="line">
-          <textarea id="cText" maxlength="500" rows="1" required placeholder="Napiši poruku" aria-label="Poruka"></textarea>
-          <button class="send" id="cSend">Upiši</button>
-        </div>
         <label class="hp" aria-hidden="true">Sajt <input type="text" id="cSite" tabindex="-1"></label>
         <div class="cfoot"><span id="chatMsg" role="status"></span><span class="count" id="cCount"></span></div>
-        <p class="note"><span class="full">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</span><span class="short">Anonimno, bez praćenja. Uvredljive poruke brišemo.</span></p>
+        <p class="note"><span>Anonimno, bez praćenja.</span> <span>Uvredljive poruke brišemo.</span></p>
       </form>
       </div>
     </section>
@@ -2003,17 +2006,16 @@ let mine = new Set();
 try { mine = new Set(JSON.parse(localStorage.getItem("spotifujMine") || "[]")); } catch (e) {}
 const saveMine = () => { try { localStorage.setItem("spotifujMine", JSON.stringify([...mine].slice(-200))); } catch (e) {} };
 const box = $("msgs");
-const dayKey = ts => new Date(ts * 1000).toDateString();
 const dayLabel = ts => {
   const d = new Date(ts * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
   const diff = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-  return diff === 0 ? "Danas" : diff === 1 ? "Juče" : d.toLocaleDateString("sr-Latn", { day: "numeric", month: "long" });
+  return diff === 0 ? "" : diff === 1 ? "juče" : d.toLocaleDateString("sr-Latn", { day: "numeric", month: "numeric" });
 };
 const ago = ts => {
   const s = Math.floor(Date.now() / 1000) - ts;
   if (s < 60) return "upravo";
   if (s < 3600) return `pre ${Math.floor(s / 60)} min`;
-  return new Date(ts * 1000).toLocaleTimeString("sr-Latn", { hour: "2-digit", minute: "2-digit" });
+  return dayLabel(ts) || new Date(ts * 1000).toLocaleTimeString("sr-Latn", { hour: "2-digit", minute: "2-digit" });
 };
 const nearBottom = () => box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 const toBottom = () => { box.scrollTop = box.scrollHeight; unseen = 0; $("newBtn").classList.remove("on"); };
@@ -2055,8 +2057,8 @@ function msgEl(m) {
     p.append(a);
   });
   const body = document.createElement("div");
-  if (p.hasChildNodes()) body.append(p);
   body.append(...tunes);
+  if (p.hasChildNodes()) body.append(p);
   d.append(h, body);
   return d;
 }
@@ -2072,10 +2074,6 @@ function tuneEl(link, ref, name = "") {
 }
 function addMsg(m) {
   if (box.querySelector(`.msg[data-id="${+m.id}"]`)) return false;
-  const last = [...box.querySelectorAll(".msg")].pop();
-  if (!last || dayKey(+last.dataset.ts) !== dayKey(m.ts)) {
-    const s = document.createElement("div"); s.className = "day"; s.dataset.ts = m.ts; s.textContent = dayLabel(m.ts); box.append(s);
-  }
   box.append(msgEl(m)); lastId = Math.max(lastId, m.id); return true;
 }
 function showEmpty(text, retry) {
@@ -2120,7 +2118,7 @@ box.addEventListener("click", e => {
 });
 try { $("cName").value = localStorage.getItem("spotifujName") || ""; } catch (e) {}
 const ta = $("cText");
-const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + "px"; $("cCount").textContent = ta.value.length > 400 ? `${ta.value.length}/500` : ""; };
+const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 140) + "px"; $("cCount").textContent = ta.value.length > 400 ? `${ta.value.length}/500` : ""; };
 ta.addEventListener("input", grow);
 ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chatForm").requestSubmit(); } });
 $("cNow").addEventListener("click", () => {
