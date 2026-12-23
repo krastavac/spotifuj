@@ -88,7 +88,7 @@ document.head.append(Object.assign(document.createElement("link"), { rel: "canon
 /* Safari pre 17.5 ne zna za light-dark(), pa bi sve ove boje bile providne. Tu se iste vrednosti zadaju ručno.
    Svaki deo koji ima svoj color-scheme mora da bude i na ovom spisku. */
 @supports not (color:light-dark(red,red)){
-  :root,.pick,.chat,.tape,.coffee{--bg-primary:#f3efe4;--text-primary:#151312;--text-muted:#5d5750;--surface:#fffdf7;--border:#d8d1c2;--accent-text:#c0231b}
+  :root,.pick,.chat,.tape,.intro,.coffee{--bg-primary:#f3efe4;--text-primary:#151312;--text-muted:#5d5750;--surface:#fffdf7;--border:#d8d1c2;--accent-text:#c0231b}
   .spine,.tongue-form,footer,:root[data-theme=dark]{--bg-primary:#151312;--text-primary:#f3efe4;--text-muted:#b3aca2;--surface:#201d1b;--border:#38332f;--accent-text:#ff6f66}
   @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg-primary:#151312;--text-primary:#f3efe4;--text-muted:#b3aca2;--surface:#201d1b;--border:#38332f;--accent-text:#ff6f66}}
 }
@@ -308,11 +308,17 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .pick span{position:absolute;left:20px;top:50%;translate:0 -50%;color:var(--text-muted);font-size:15px;pointer-events:none}
 .pick select{appearance:none;width:100%;min-height:52px;padding:10px 44px 10px 68px;border:0;border-radius:999px;font-weight:600;font-size:17px;text-overflow:ellipsis;cursor:pointer;background:var(--surface) no-repeat right 20px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c9271f' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 @media(min-width:960px){
-  #radio>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:clamp(28px,3.4vw,48px);align-items:start}
+  #radio>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:clamp(28px,3.4vw,48px);align-items:start;padding-bottom:0}
+  .deck{grid-area:1/1}.side{grid-area:1/2}
   .deck,.side,.intro{max-width:none}
+  /* Predstavljanje je pojas od papira preko cele širine: border-image boji i prostor levo i desno od sadržaja */
+  .intro{color-scheme:light;grid-area:2/1/auto/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);column-gap:clamp(28px,3.4vw,48px);margin-top:clamp(8px,1.5vw,20px);padding-block:clamp(48px,5.5vw,76px);color:var(--text-primary);border-image:conic-gradient(var(--bg-primary) 0 0) fill 0//0 100vw}
+  .intro h1{grid-column:1/-1;font-size:clamp(48px,5.6vw,76px);margin-bottom:clamp(22px,2.4vw,32px)}
+  .intro p{margin:0;max-width:50ch}.intro h1+p{grid-row:2/span 2}
+  .intro .more-links{grid-column:2;margin-top:10px}
+  .intro a:hover{color:var(--accent-text)}
+  .intro :focus-visible{outline-color:var(--text-primary)}
   .genres{display:grid}.pick{display:none}
-  /* Predstavljanje popunjava prostor ispod jezika, a desna kolona ide celom visinom */
-  #radio>.wrap{grid-template-rows:auto 1fr}.deck{grid-area:1/1}.intro{grid-area:2/1;padding-left:clamp(20px,3vw,38px)}.side{grid-area:1/2/span 2}
 }
 /* Niži ekrani laptopova: manja kaseta, da i podaci o pesmi budu na prvom ekranu */
 @media(min-width:960px) and (max-height:780px){
