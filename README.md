@@ -4,7 +4,7 @@ Internet radio koji pušta samo slobodnu, copyleft muziku (CC BY-SA). Bez server
 
 ## Kako radi
 
-- Sajt je obična statična stranica: `index.html` + `playlist.js`. Fontovi (Archivo i Patrick Hand, licenca OFL) su u `fonts/`, pa pregledač ne kontaktira Google.
+- Sajt je obična statična stranica: `index.html` + `playlist.js`. Font Archivo (licenca OFL) je u `fonts/`, pa pregledač ne kontaktira Google.
 - Muzika se pušta direktno sa Internet Archive-a, ništa ne hostujemo sami.
 - Svaki slušalac dobija svoju nasumičnu plejlistu: sajt pretražuje kolekcije Netlabels i Jamendo (`jamendo-albums`) na Internet Archive-u, uzima samo izdanja pod CC BY, CC BY-SA ili CC0 i pušta po dve nasumične pesme sa svakog.
 - `logo.svg` je logo (kaseta koja se plazi: kalemovi su oči, a traka je jezik); koristi se i kao ikonica u tabu pregledača.

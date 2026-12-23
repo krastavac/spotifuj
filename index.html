@@ -79,8 +79,6 @@ document.head.append(Object.assign(document.createElement("link"), { rel: "canon
 @font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;
   --bg-primary:light-dark(#f3efe4,#151312);--text-primary:light-dark(#151312,#f3efe4);--text-muted:light-dark(#5d5750,#b3aca2);
   --surface:light-dark(#fffdf7,#201d1b);--border:light-dark(#d8d1c2,#38332f);
@@ -370,7 +368,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   </div>
 <style>
 /* Razgovor je papirni omot iz kutije kasete: crni hrbat sa naslovom, pregib, pa spisak traka. Jedna linija deli poruke.
-   Pesma je red sa dugmetom, a rukom je ispisano samo ono što su ljudi sami napisali. Omot je papir, pa je isti u obe teme. */
+   Pesma je red sa dugmetom, a ono što su ljudi napisali je običan tekst. Omot je papir, pa je isti u obe teme. */
 .chat{--rule:#dcc9b8;--in:28px;color-scheme:light;background:var(--accent-deep);color:var(--text-primary);border-radius:16px;padding:10px}
 .jcard{background:var(--surface);border-radius:5px;overflow:hidden}
 #radio .chat :focus-visible{outline-color:var(--text-primary)}
@@ -390,7 +388,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .msg header{all:unset;order:1;text-align:right;font-size:13px;line-height:1.35;color:var(--text-muted)}.msg time{flex:none;white-space:nowrap}
 .msg b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--accent-text)}
 .msg.me b{text-decoration:underline;text-underline-offset:3px}
-.msg p{margin:0;font:22px/1.25 "Patrick Hand",Archivo,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg p{margin:0;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg p a{color:inherit;text-decoration-color:var(--accent)}
 .msg p a:hover{color:var(--accent-text)}.msg p a:active{color:var(--accent-deep)}
 .tune{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;color:inherit;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
@@ -401,14 +399,14 @@ p+.tune,.tune+.tune{margin-top:8px}
 .tune small{display:block;font-size:14px;color:var(--text-muted)}
 .tune:is(:hover,.inplayer){.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}strong{color:var(--accent-text)}}
 .tune:active .go{background:var(--accent-deep);scale:.92}
-.empty{margin:auto;text-align:center;padding:0 20px;font:22px/32px "Patrick Hand",Archivo,sans-serif;color:var(--text-muted);background:var(--surface)}
-.empty button{margin-top:10px;font-family:Archivo;font-size:16px}
+.empty{margin:auto;text-align:center;padding:0 20px;line-height:1.5;color:var(--text-muted);background:var(--surface)}
+.empty button{margin-top:10px}
 #newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:44px}
 #newBtn.on{display:block}
 #newBtn:hover,.send:hover{background:var(--accent-deep)}
 #chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px var(--in) 16px;background:var(--bg-primary);border-top:1.5px solid var(--text-primary)}
 #chatForm .line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-#chatForm :is(input[type=text],textarea){width:100%;min-height:52px;padding:10px 2px;border:0;border-bottom:2px solid #857d74;border-radius:0;background:none;font:22px/30px "Patrick Hand",Archivo,sans-serif}
+#chatForm :is(input[type=text],textarea){width:100%;min-height:52px;padding:12px 0;border:0;border-bottom:2px solid #857d74;border-radius:0;background:none;font:17px/26px Archivo,sans-serif}
 #chatForm :is(input,textarea)::placeholder{color:var(--text-muted);opacity:1}
 #chatForm :is(input,textarea):focus{border-color:var(--text-primary)}
 #chatForm textarea{display:block;max-height:160px;resize:none}
