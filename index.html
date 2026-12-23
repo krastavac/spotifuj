@@ -369,37 +369,44 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
     </div></div>
   </div>
 <style>
-/* Razgovor je papirni omot iz kutije kasete: crni hrbat sa naslovom, pregib, pa linije na koje se rukom upisuju poruke.
-   Sve poruke stoje na istom razmaku od 32 px, da slova legnu na linije. Omot je papir, pa je isti u obe teme. */
-.chat{--row:32px;--rule:#dcc9b8;--in:28px;--who:112px;color-scheme:light;background:var(--accent-deep);color:var(--text-primary);border-radius:16px;padding:10px}
+/* Razgovor je papirni omot iz kutije kasete: crni hrbat sa naslovom, pregib, pa spisak traka. Jedna linija deli poruke.
+   Pesma je red sa dugmetom, a rukom je ispisano samo ono što su ljudi sami napisali. Omot je papir, pa je isti u obe teme. */
+.chat{--rule:#dcc9b8;--in:28px;color-scheme:light;background:var(--accent-deep);color:var(--text-primary);border-radius:16px;padding:10px}
 .jcard{background:var(--surface);border-radius:5px;overflow:hidden}
 #radio .chat :focus-visible{outline-color:var(--text-primary)}
 .spine{color-scheme:dark;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding:16px var(--in);background:var(--bg-primary);color:var(--text-primary)}
 #radio .chat h2{font-size:clamp(23px,2.3vw,30px)}
-.chat .ask{margin:0;text-wrap:balance;padding:16px var(--in) 14px;line-height:1.45;color:var(--text-muted);border-bottom:2px dashed #b9a998}
+.chat .ask{margin:0;text-wrap:balance;padding:12px var(--in);font-size:14px;line-height:1.45;color:var(--text-muted);border-bottom:2px dashed #b9a998}
 .cbar{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600}
 .cbar i{width:10px;height:10px;border-radius:50%;background:#ff5a4f;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.2}}
 .cbar.off i{animation:none;opacity:.4}
 #cTitle{font-weight:400;color:var(--text-muted)}
 .cwrap{position:relative}
-#msgs{height:calc(var(--row)*10);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;display:flex;flex-direction:column;
-  background:repeating-linear-gradient(transparent 0 calc(var(--row) - 1px),var(--rule) calc(var(--row) - 1px) var(--row)) local}
+#msgs{position:relative;height:368px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;display:flex;flex-direction:column}
 #radio #msgs:focus-visible{outline-offset:-3px}
-.day{flex:none;height:var(--row);padding-inline:var(--in);font-size:13px;font-weight:600;line-height:var(--row);color:var(--text-muted)}
-.msg{flex:none;display:grid;grid-template-columns:var(--who) minmax(0,1fr) auto;column-gap:16px;padding-inline:var(--in);line-height:var(--row)}
-.msg header{all:unset;display:contents}
-.msg b,.msg p{font-family:"Patrick Hand",Archivo,sans-serif;font-size:22px;font-weight:400;line-height:var(--row);overflow-wrap:anywhere}
-.msg b{color:var(--accent-text)}
-.msg time{order:1;font-size:13px;color:var(--text-muted)}
-.msg p{margin:0;white-space:pre-wrap}
-.msg a{color:inherit;text-decoration-color:var(--accent)}
-.msg.me b{text-decoration:underline;text-underline-offset:4px}
-.empty{margin:auto;text-align:center;padding:0 20px;font:22px/var(--row) "Patrick Hand",Archivo,sans-serif;color:var(--text-muted);background:var(--surface)}
+.day{flex:none;position:sticky;top:0;z-index:1;padding:8px var(--in);background:var(--surface);border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;line-height:1.2;color:var(--text-muted)}
+.msg{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 128px;column-gap:20px;align-items:center;padding:10px var(--in)}
+.msg+.msg{border-top:1px solid var(--rule)}.msg:has(+.day){border-bottom:1px solid var(--rule)}
+.msg header{all:unset;order:1;text-align:right;font-size:13px;line-height:1.35;color:var(--text-muted)}.msg time{flex:none;white-space:nowrap}
+.msg b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--accent-text)}
+.msg.me b{text-decoration:underline;text-underline-offset:3px}
+.msg p{margin:0;font:22px/1.25 "Patrick Hand",Archivo,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg p a{color:inherit;text-decoration-color:var(--accent)}
+.msg p a:hover{color:var(--accent-text)}.msg p a:active{color:var(--accent-deep)}
+.tune{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;color:inherit;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+p+.tune,.tune+.tune{margin-top:8px}
+.tune .go{width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--text-primary);border-radius:50%;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),scale .2s var(--ease)}
+.tune .go svg{width:20px;height:20px;fill:currentColor}
+.tune strong{display:block;font-size:17px;font-weight:600;transition:color .2s var(--ease)}
+.tune small{display:block;font-size:14px;color:var(--text-muted)}
+.tune:is(:hover,.inplayer){.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}strong{color:var(--accent-text)}}
+.tune:active .go{background:var(--accent-deep);scale:.92}
+.empty{margin:auto;text-align:center;padding:0 20px;font:22px/32px "Patrick Hand",Archivo,sans-serif;color:var(--text-muted);background:var(--surface)}
 .empty button{margin-top:10px;font-family:Archivo;font-size:16px}
 #newBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0003;min-height:44px}
 #newBtn.on{display:block}
 #newBtn:hover,.send:hover{background:var(--accent-deep)}
-#chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:16px var(--in) 20px;border-top:3px solid var(--accent)}
+#chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px var(--in) 16px;background:var(--bg-primary);border-top:1.5px solid var(--text-primary)}
 #chatForm .line{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 #chatForm :is(input[type=text],textarea){width:100%;min-height:52px;padding:10px 2px;border:0;border-bottom:2px solid #857d74;border-radius:0;background:none;font:22px/30px "Patrick Hand",Archivo,sans-serif}
 #chatForm :is(input,textarea)::placeholder{color:var(--text-muted);opacity:1}
@@ -408,18 +415,19 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .now{background:none;border:1.5px solid var(--text-primary);color:var(--text-primary);border-radius:999px;padding:10px 18px;font-weight:600;min-height:52px;white-space:nowrap}
 #cSend{min-height:52px;padding:12px 24px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.cfoot{grid-column:1/-1;display:flex;align-items:baseline;font-size:13px;color:var(--text-muted)}
-#chatMsg{color:var(--accent-text);font-weight:600}#chatMsg:not(:empty){margin-right:10px}
-#chatMsg:not(:empty)+.hint{display:none}
-@media(hover:none){.hint{display:none}}
+/* Obaveštenje i brojač slova staju na mesto napomene kad imaju šta da kažu */
+.cfoot,#chatForm .note{grid-column:1/-1;grid-row:3;align-self:start}
+.cfoot{display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--text-muted)}
+.cfoot:has(:not(:empty))+.note{visibility:hidden}
+#chatMsg{color:var(--accent-text);font-weight:600}
 .count{margin-left:auto}
 /* Uvek u jednom redu: slova prate širinu omota, a gde bi bila presitna, stoji kraći tekst */
-#chatForm .note{grid-column:1/-1;margin:0;line-height:1.45;white-space:nowrap;container-type:inline-size}
+#chatForm .note{margin:0;line-height:1.45;white-space:nowrap;container-type:inline-size}
 .note .full{display:none}.note .short{font-size:clamp(10px,4.2cqi,14px)}
 @container (min-width:530px){.note .full{display:inline;font-size:clamp(12px,2.27cqi,14px)}.note .short{display:none}}
 @media(max-width:600px){
   .chat{--in:16px;padding:8px}.now{padding:10px 14px;font-size:15px}
-  .msg{grid-template-columns:minmax(0,1fr) auto}.msg p{order:2;grid-column:1/-1}
+  .msg{display:block}.msg header{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;text-align:left}
 }
 </style>
   <div class="side">
@@ -447,7 +455,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
           <button class="send" id="cSend">Upiši</button>
         </div>
         <label class="hp" aria-hidden="true">Sajt <input type="text" id="cSite" tabindex="-1"></label>
-        <div class="cfoot"><span id="chatMsg" role="status"></span><span class="hint">Enter upisuje, Shift+Enter novi red</span><span class="count" id="cCount">0/500</span></div>
+        <div class="cfoot"><span id="chatMsg" role="status"></span><span class="count" id="cCount"></span></div>
         <p class="note"><span class="full">Anonimno, bez naloga i bez praćenja. Budite dobri jedni prema drugima; uvredljive poruke brišemo.</span><span class="short">Anonimno, bez praćenja. Uvredljive poruke brišemo.</span></p>
       </form>
       </div>
@@ -1465,6 +1473,14 @@ function markSong() {
     b.setAttribute("aria-label", `${on && playing ? "Pauziraj" : "Pusti"} pesmu ${b.textContent}`);
   });
   $("artists").querySelectorAll(".act").forEach(li => li.classList.toggle("current", !!li.querySelector(".inplayer")));
+  $("msgs").querySelectorAll(".tune").forEach(markTune);
+}
+// Isto to za pesmu u razgovoru
+function markTune(a) {
+  const { song, name } = a.dataset, on = !!cur && (song.includes("/") ? song === `${cur.item}/${fileCode(cur.file)}` : song === cur.item && name === songName(cur));
+  a.classList.toggle("inplayer", on);
+  a.querySelector("path").setAttribute("d", on && playing ? PAUSE : PLAY);
+  a.setAttribute("aria-label", `${on && playing ? "Pauziraj" : "Pusti"} pesmu ${name}`.trim());
 }
 $("artists").addEventListener("click", e => {
   const li = e.target.closest(".song");
@@ -2020,23 +2036,41 @@ function msgEl(m) {
   const b = document.createElement("b"); b.textContent = me ? "Ti" : m.name;
   const t = document.createElement("time"); t.textContent = ago(m.ts); t.dateTime = new Date(m.ts * 1000).toISOString(); t.title = new Date(m.ts * 1000).toLocaleString("sr-Latn");
   h.append(b, t);
-  const p = document.createElement("p");
+  const p = document.createElement("p"), tunes = [];
   const parts = m.text.split(/(https?:\/\/[^\s<>"']+)/g);
   const nameIn = text => text.match(/♪ ([^♪\n]+?)\s$/)?.[1];
+  let afterTune = false;
   parts.forEach((part, i) => {
-    if (i % 2 === 0) {   // naziv ispred linka ka pesmi postaje tekst tog linka
-      const name = nameIn(part);
-      p.append(name && songRef(parts[i + 1], name) ? part.slice(0, part.lastIndexOf("♪")) : part);
+    if (i % 2 === 0) {   // naziv ispred linka ka pesmi ide u red te pesme, a ostalo je komentar
+      const next = parts[i + 1], name = nameIn(part);
+      if (next && songRef(next, name)) part = (name ? part.slice(0, part.lastIndexOf("♪")) : part).trimEnd();
+      if (afterTune) { part = part.trimStart(); if (part && p.hasChildNodes()) p.append("\n"); }
+      if (part) p.append(part);
       return;
     }
-    const a = document.createElement("a"), name = nameIn(parts[i - 1]), ref = songRef(part, name);
-    a.href = part;
-    if (ref) { a.className = "tune"; a.dataset.song = ref; a.dataset.name = name || ""; a.textContent = "♪ " + (name || "Pusti pesmu"); a.title = "Pusti ovu pesmu"; }
-    else { a.textContent = part.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60); a.title = part; a.target = "_blank"; a.rel = "noopener nofollow ugc"; }
+    const name = nameIn(parts[i - 1]), ref = songRef(part, name);
+    afterTune = !!ref;
+    if (ref) { tunes.push(tuneEl(part, ref, name)); return; }
+    const a = document.createElement("a");
+    a.href = a.title = part; a.textContent = part.split("/")[2].replace(/^www\./, "") + " ↗";
+    a.target = "_blank"; a.rel = "noopener nofollow ugc";
     p.append(a);
   });
-  d.append(h, p);
+  const body = document.createElement("div");
+  if (p.hasChildNodes()) body.append(p);
+  body.append(...tunes);
+  d.append(h, body);
   return d;
+}
+function tuneEl(link, ref, name = "") {
+  const a = document.createElement("a"), cutAt = name.lastIndexOf(" · ");   // „Naslov · Izvođač“
+  a.className = "tune"; a.href = link; a.dataset.song = ref; a.dataset.name = name;
+  a.innerHTML = '<span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span><span><strong></strong></span>';
+  const title = a.querySelector("strong");
+  title.textContent = (cutAt > 0 ? name.slice(0, cutAt) : name) || "Podeljena pesma";
+  if (cutAt > 0) { const by = document.createElement("small"); by.textContent = name.slice(cutAt + 3); title.after(by); }
+  markTune(a);
+  return a;
 }
 function addMsg(m) {
   if (box.querySelector(`.msg[data-id="${+m.id}"]`)) return false;
@@ -2082,11 +2116,13 @@ $("newBtn").addEventListener("click", toBottom);
 box.addEventListener("click", e => {
   const a = e.target.closest("a.tune");
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // novi tab ostaje moguć
-  e.preventDefault(); playShared(a.dataset.song, a.dataset.name);
+  e.preventDefault();
+  if (playing && a.classList.contains("inplayer")) return toggle();
+  playShared(a.dataset.song, a.dataset.name);
 });
 try { $("cName").value = localStorage.getItem("spotifujName") || ""; } catch (e) {}
 const ta = $("cText");
-const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + "px"; $("cCount").textContent = `${ta.value.length}/500`; };
+const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + "px"; $("cCount").textContent = ta.value.length > 400 ? `${ta.value.length}/500` : ""; };
 ta.addEventListener("input", grow);
 ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chatForm").requestSubmit(); } });
 $("cNow").addEventListener("click", () => {
