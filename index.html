@@ -287,11 +287,17 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 #radio .credit a:hover{color:var(--accent-text)}.credit a:hover b{text-decoration-color:currentColor}.credit a:hover svg{translate:2px -2px;stroke:currentColor}.credit a:active b{text-decoration-thickness:2px}
 #radio .deck h2{font-size:25px;margin:24px 0 4px}
 #queue{list-style:none;margin:0;padding:0}
-#queue li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);line-height:1.35;overflow-wrap:anywhere}
-#queue time{font-weight:600;color:var(--accent-text)}
-#queue .t{display:block;font-weight:600}
+/* Ceo red je dugme: znak za puštanje stoji u svojoj koloni, a desno su dužina i licenca */
+#queue li{border-bottom:1px solid var(--border)}
+#queue button,#queue .wait{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;width:100%;padding:11px 0;border:0;background:none;color:inherit;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+#queue svg{width:14px;height:14px;margin-top:4px;fill:var(--accent-text);transition:translate .2s var(--ease)}
+#queue .t{display:block;font-weight:600;transition:color .2s var(--ease)}
 #queue .a{font-size:15px;color:var(--text-muted)}
-#queue .d{font-size:13px;line-height:1.7;color:var(--text-muted);white-space:nowrap}
+#queue .d{font-size:13px;line-height:1.7;text-align:right;color:var(--text-muted);white-space:nowrap}
+#queue time{display:block;font-size:16px;line-height:1.35;font-weight:600;font-variant-numeric:tabular-nums}
+#queue .wait{grid-template-columns:1fr;margin:0}
+@media(hover:hover){#queue button:hover .t{color:var(--accent-text)}#queue button:hover svg{translate:3px 0}}
+#queue button:active{scale:.985;background:var(--surface)}
 .note{color:var(--text-muted);font-size:14px;margin-top:14px}
 .deck .note{margin:18px auto 0;max-width:42ch;text-align:center;text-wrap:balance}
 
@@ -340,7 +346,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 @media(max-width:600px){
   #radio>.wrap{padding-inline:16px;padding-top:4px}
   .seek{margin-inline:calc(3% - .94*var(--pad))}#radio .mouthful{width:88%}
-  #queue li{gap:10px}
+  #queue button{gap:10px}
 }
 /* Telefon položen na stranu: jezik je pored kasete, da i oči i napredak budu na prvom ekranu */
 @media(min-width:601px) and (max-width:959px) and (max-height:500px){
@@ -1459,11 +1465,25 @@ function drawProgress(done) {
   $("dPlay").style.setProperty("--wound", left / FULL); $("dSkip").style.setProperty("--wound", right / FULL);
 }
 
+// Dok se red dopunjava, novi redovi se samo dodaju na kraj, da se dugme ne zameni ispod prsta
+let queueRows = "";
 function drawQueue() {
-  $("queue").innerHTML = queue.slice(0, 6).map(t =>
-    `<li><time>${fmt(t.len)}</time><span><span class="t">${esc(t.title)}</span> <span class="a">${esc(t.artist)}</span></span><span class="d">${esc(t.license)}</span></li>`
-  ).join("") || `<li><span></span><span class="a">Biram muziku…</span><span></span></li>`;
+  const was = queueRows, list = $("queue");
+  queueRows = queue.slice(0, 6).map(t =>
+    `<li><button type="button" data-next="${esc(songId(t))}" aria-label="Pusti pesmu ${esc(t.title)}, ${esc(t.artist)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY}"/></svg><span><span class="t">${esc(t.title)}</span> <span class="a">${esc(t.artist)}</span></span><span class="d"><time>${fmt(t.len)}</time>${esc(t.license)}</span></button></li>`
+  ).join("");
+  if (was && queueRows.startsWith(was)) { list.insertAdjacentHTML("beforeend", queueRows.slice(was.length)); return; }
+  // Kad se redovi pomere, fokus ostaje na istoj pesmi, a ako je ona otišla u plejer, na redu koji je došao na njeno mesto
+  const buttons = () => [...list.querySelectorAll("button")];
+  const at = buttons().indexOf(document.activeElement), id = document.activeElement?.dataset?.next;
+  list.innerHTML = queueRows || `<li><p class="wait a">Biram muziku…</p></li>`;
+  if (at >= 0) (buttons().find(b => b.dataset.next === id) || buttons()[at] || buttons().pop())?.focus({ preventScroll: true });
 }
+// Klik na pesmu sa trake: svira odmah, a ostale čekaju kao i do sada
+$("queue").addEventListener("click", e => {
+  const id = e.target.closest("[data-next]")?.dataset.next, t = id && queue.find(x => songId(x) === id);
+  if (t) { opening = null; playNow(t); }
+});
 
 // ---- Stranica „Šta sam slušao?“: pesme koje su svirale, najnovija prva. Spisak ostaje samo u pregledaču slušaoca. ----
 const LOG_MAX = 300;
@@ -1816,11 +1836,13 @@ async function next() {
   if (!shared && !queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
   if (my !== turn) return;
   if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
-  const sent = shared;
+  const sent = shared, picked = log.includes(sent) || queue.includes(sent);   // sa spiska ili sa trake, a ne iz tuđeg linka
   cur = sent || queue.shift(); shared = null; dropRef();
   if (sent) [queue, held] = [queue, held].map(l => l.filter(t => key(t) !== key(sent)));   // da ne svira ponovo iz plejliste
+  // Pesma van reda može da se nađe tik ispred istog izvođača, pa se ostale ponovo razmaknu (gde isti izvođač ne sme zaredom)
+  if (sent && !["domacica", "ai", "sveze"].includes(genre.id)) { held = [...queue, ...held]; queue = []; }
   enqueue([]); show(cur); drawQueue(); fill();
-  if (sent) $("from").hidden = log.includes(sent);   // pesma sa spiska nije podeljena
+  if (sent) $("from").hidden = picked;
   markSong(); load(cur); waited = 0; lastPos = 0;
   $("msg").textContent = "Učitavam pesmu…";
   try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
