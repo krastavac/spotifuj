@@ -1941,12 +1941,14 @@ $("smCopy").addEventListener("click", async () => {
 });
 
 const CASSETTE = `<svg viewBox="0 0 138 60" aria-hidden="true"><path class="line" d="M12 .5h114v2H12z"/><rect class="slot" x="25" y="10" width="88" height="26" rx="13"/><path class="reel" d="M30 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM88 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0z"/><path class="hole" d="M36 19h8v8h-8zM94 19h8v8h-8z"/><path class="head" d="M37 60l5-14h54l5 14z"/><path class="slot" d="M9 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0zM125 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0z"/><path class="lick" d="M60 53h18v6a9 9 0 0 1-18 0z"/></svg>`;
+// AI ume da nacrta šesti prst, pa kaseta za „AI zika“ ima treće oko
+const AI_CASSETTE = CASSETTE.replace("M30 23", "M59 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM30 23").replace("M36 19", "M65 19h8v8h-8zM36 19");
 $("moreTxt").insertAdjacentHTML("afterend", CASSETTE);
 let moreGenres = [];
 function listGenres() {
   const all = GENRES.filter(g => g.id !== "sveze" || hasFresh), topGenres = all.slice(0, TOP_GENRES);
   moreGenres = all.slice(TOP_GENRES);
-  $("genres").innerHTML = topGenres.map(g => `<button type="button" class="genre" data-g="${g.id}">${esc(g.name)}${CASSETTE}</button>`).join("");
+  $("genres").innerHTML = topGenres.map(g => `<button type="button" class="genre" data-g="${g.id}">${esc(g.name)}${g.id === "ai" ? AI_CASSETTE : CASSETTE}</button>`).join("");
   $("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   // Na telefonu su svi žanrovi u jednom meniju
   $("allGenres").innerHTML = all.map(g => `<option value="${g.id}">${g.q ? esc(g.name) : "Svi žanrovi"}</option>`).join("");
