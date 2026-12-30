@@ -192,14 +192,14 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 .by b{font-weight:600}
 #from{margin:0 0 6px;font-weight:600;font-size:14px;line-height:1.3;color:var(--accent-text)}#from[hidden]{display:none}
 #now>p{grid-column:1}
-/* Srce: prazno dok pesma nije favorit, puno kad jeste */
+/* Srce i palac dole: prazni dok nisu pritisnuti, puni kad jesu */
 .fav{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:inherit}
-.fav[hidden]{display:none}
+.rate[hidden]{display:none}
 .fav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .2s var(--ease),scale .2s var(--ease)}
 .fav[aria-pressed=true]{color:var(--accent-text)}.fav[aria-pressed=true] svg{fill:currentColor}
 @media(hover:hover){.fav:hover{color:var(--accent-text)}.fav:hover svg{scale:1.12}}
 .fav:active svg{scale:.85}
-#now .fav{grid-area:1/2/span 3;margin:-4px -9px 0 6px}#now .fav svg{width:30px;height:30px}
+.rate{display:flex;grid-area:1/2/span 3;align-self:start;margin:-4px -9px 0 6px}.rate .fav{width:44px}.rate svg{width:28px;height:28px}
 #radio #now .fav:focus-visible{outline-color:var(--text-primary)}
 #now.swap>:is(#title,.by){animation:swap .36s var(--ease) both}
 #now.swap>.by{animation-delay:.05s}
@@ -366,7 +366,10 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
         <p id="from" hidden>Podeljena pesma</p>
         <p id="title" class="idle">Pritisni levo oko</p>
         <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b></p>
-        <button type="button" class="fav" id="fav" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg></button>
+        <div class="rate" id="rate" hidden>
+          <button type="button" class="fav" id="fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg></button>
+          <button type="button" class="fav" id="ban" title="Ne puštaj mi više ovu pesmu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v10l-4.2 7c-1.6 0-2.5-1.3-2.2-2.8l.7-3.2H5.2a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 6.6 4zM17 4h4v10h-4"/></svg></button>
+        </div>
       </div>
       <div class="eyes">
         <button type="button" id="play" aria-label="Pusti radio"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="call" cx="18" cy="18" r="18"/><circle id="reelL" class="wound" cx="18" cy="18" r="18"/><circle class="disc" cx="18" cy="18" r="13.5"/><path class="teeth" d="M18.00 4.40L18.00 7.20M29.78 11.20L27.35 12.60M29.78 24.80L27.35 23.40M18.00 31.60L18.00 28.80M6.22 24.80L8.65 23.40M6.22 11.20L8.65 12.60"/><svg class="sign" x="11" y="11" width="14" height="14" viewBox="0 0 24 24"><path id="playIcon" d="M7 4l13 8-13 8z"/></svg></svg><span id="playTxt">Pusti radio</span></button>
@@ -550,6 +553,10 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 :is(.keep,.more-favs,.undo) button:hover{color:var(--accent-text)}:is(.keep,.more-favs,.undo) button:active{color:var(--accent)}
 .undo{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-weight:600;font-size:15px}
 .favs [hidden]{display:none}
+.bans summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;list-style:none}
+.bans summary::-webkit-details-marker{display:none}
+.bans summary:hover{color:var(--accent-text)}.bans summary:active{color:var(--accent)}
+.bans [open] .shut,.bans details:not([open]) .open{display:none}
 /* Sve o autoru u jednom redu; ostatak se otvara na „više“ */
 .act .bio{margin:8px 0 0;min-height:1.5em;font-size:14px;line-height:1.5;color:var(--text-muted);text-wrap:pretty}
 .bio>*{white-space:nowrap}
@@ -575,6 +582,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   .act>div{padding-right:32px}
   .act ul{margin:-8px 0 0}
   .favs>div+div{padding-right:0}
+  .bans ul{margin-top:4px}
 }
 </style>
 <section class="view" id="izvodjaci"><div class="wrap page lineup">
@@ -583,7 +591,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   <section class="act favs" aria-labelledby="favTitle">
     <div>
       <h2 id="favTitle">Favoriti</h2>
-      <p><span id="favTxt"></span><span>Čuvaju se samo u ovom pregledaču.</span><span>Sačuvaj ih kao fajl, pa ih vrati ovde ili na drugom uređaju.</span></p>
+      <p><span id="favTxt"></span><span>Čuvaju se samo u ovom pregledaču.</span><span>Sačuvaj ih kao fajl, pa ih vrati ovde ili na drugom uređaju.</span><span>U fajl idu i dislajkovi.</span></p>
       <div class="keep"><button type="button" id="favSave">Sačuvaj kao fajl</button><button type="button" id="favLoad">Vrati iz fajla</button><input type="file" id="favFile" accept=".json,application/json" hidden></div>
     </div>
     <div>
@@ -595,6 +603,13 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   </section>
   <div class="tally" id="tally"><p id="tallyTxt" role="status"></p><button type="button" id="wipe"></button></div>
   <ol id="artists"></ol>
+  <section class="act favs bans" id="bans" aria-labelledby="banTitle" hidden>
+    <div>
+      <h2 id="banTitle">Dislajkovi</h2>
+      <p><span id="banTxt"></span><span>Radio ih više ne bira, a drugima sviraju kao i pre.</span><span>Pritisni palac i pesma se vraća u igru.</span></p>
+    </div>
+    <details><summary><span class="shut">Prikaži pesme</span><span class="open">Sakrij pesme</span></summary><ul id="banList"></ul></details>
+  </section>
   <div class="quiet" id="quiet">
     <h2>Još niko nije svirao.</h2>
     <p>Pusti radio, pa se vrati ovde. Svaka pesma koju čuješ ostaje na spisku, sa omotom, linkom ka celom izdanju i dugmetom za deljenje. Spisak se čuva samo u tvom pregledaču.</p>
@@ -911,11 +926,25 @@ body:has(#mini.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #mini b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis}#mini small{font-size:14px;opacity:.8}
 #mini button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:none;color:inherit}
 #mini #mPlay{background:var(--accent);color:var(--on-accent)}
-#mini button:hover{background:var(--accent-deep);color:var(--on-accent)}
+@media(hover:hover){#mini button:hover{background:var(--accent-deep);color:var(--on-accent)}}
+#mini button:active{background:var(--accent-deep);color:var(--on-accent)}
 #mini svg{width:20px;height:20px;fill:currentColor}
 #mini .fav svg{width:24px;height:24px}#mini .fav:not([aria-pressed=true]) svg{fill:none}
+@media(max-width:600px){#mini .wrap{gap:4px}#mini p{margin-inline:8px 4px}}
 #mProg{position:absolute;inset:0 0 auto;height:3px;background:var(--accent);transform-origin:0 0;transform:scaleX(0)}
 </style>
+
+<style>
+/* Poruka posle dislajka, sa poništavanjem. Stoji iznad malog plejera i menija. */
+.toast{position:fixed;z-index:7;inset:auto 16px calc(12px + var(--tabs,env(safe-area-inset-bottom)));width:fit-content;max-width:min(460px,100vw - 32px);margin-inline:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;border-radius:18px;background:var(--text-primary);color:var(--bg-primary);font-size:15px;line-height:1.4;box-shadow:0 0 0 2px var(--bg-primary);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s var(--ease),transform .25s var(--ease),visibility .25s}
+body:has(#mini.on) .toast{bottom:calc(76px + var(--tabs,env(safe-area-inset-bottom)))}
+.toast.on{opacity:1;visibility:visible;transform:none}
+.toast span span{display:block;overflow-wrap:anywhere}.toast b{font-weight:600}
+.toast button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;transition:background-color .2s var(--ease),scale .2s var(--ease)}
+.toast button:hover{background:var(--accent-deep)}.toast button:active{scale:.96}
+.toast button:focus-visible{outline-color:var(--bg-primary)}
+</style>
+<div class="toast" id="toast"><span id="toastTxt" role="status"></span><button type="button" id="toastDo"></button></div>
 
 <style>
 nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -941,6 +970,7 @@ nav svg:not(.mascot){display:none;width:24px;height:24px;fill:none;stroke:curren
   <button type="button" id="mPlay" aria-label="Pusti radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mIcon" d="M7 4l13 8-13 8z"/></svg></button>
   <p><b id="mTitle"></b><small id="mArtist"></small></p>
   <button type="button" class="fav" id="mFav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg></button>
+  <button type="button" class="fav" id="mBan" title="Ne puštaj mi više ovu pesmu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v10l-4.2 7c-1.6 0-2.5-1.3-2.2-2.8l.7-3.2H5.2a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 6.6 4zM17 4h4v10h-4"/></svg></button>
   <button type="button" id="mSkip" aria-label="Sledeća pesma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16 4h3v16h-3z"/></svg></button>
 </div></section>
 
@@ -1209,7 +1239,7 @@ const recent = () => [cur, ...queue].slice(-2).map(who);
 function enqueue(list) {
   // ista pesma ponekad postoji u dva izdanja: ne puštaj je dvaput
   const seen = new Set([cur, shared, ...queue, ...held, ...heard].filter(Boolean).map(key));
-  list.forEach(t => { if (!seen.has(key(t))) { seen.add(key(t)); held.push(t); } });
+  list.forEach(t => { if (!seen.has(key(t)) && !isBanned(t)) { seen.add(key(t)); held.push(t); } });
   let moved = true;
   while (moved) {
     moved = false;
@@ -1279,7 +1309,7 @@ async function release(id) {
   return { ai, allowed: ai || home || own || [].concat(m.collection || []).some(c => COLLECTION.includes(c)), home: home || approved, fresh, tracks };
 }
 // Za plejlistu: do 2 nasumične pesme sa izdanja
-const tracksFrom = async id => shuffle((await release(id)).tracks.filter(playable)).slice(0, 2);
+const tracksFrom = async id => shuffle((await release(id)).tracks.filter(t => playable(t) && !isBanned(t))).slice(0, 2);
 
 // Dva špila pesama koje se učitavaju odjednom, jer ih je malo. U "ours" su domaći bendovi i odobrena izdanja: kreće se od rezervnog
 // spiska iz playlist.js, da muzika ne čeka, a spisak sa Internet Archive-a ga zameni kad stigne. U "fresh" je sve sa oznakom spotifuj.
@@ -1324,7 +1354,7 @@ async function checkFresh() {
 const fits = t => genre.id === "domacica" ? t.home : genre === ALL || genre.id === "sveze" || t.genres.includes(genre.id);
 // Sledeća pesma iz špila: sve se izvrte pre nego što se neka ponovi
 function draw(pool, wanted) {
-  const free = t => wanted(t) && ![cur, shared, ...queue, ...held].some(x => x && same(x, t));
+  const free = t => wanted(t) && !isBanned(t) && ![cur, shared, ...queue, ...held].some(x => x && same(x, t));
   if (!pool.deck.some(free)) giveBack(pool, shuffle(pool.songs.filter(free)));
   const i = pool.deck.findIndex(free);
   return i < 0 ? null : pool.deck.splice(i, 1)[0];
@@ -1395,7 +1425,7 @@ function fill() {
           if (my !== gen || !items.length) break;
           try {
             const r = await release(items.pop());
-            const t = r.ai && shuffle(r.tracks.filter(t => playable(t) && ![cur, shared, ...queue].some(x => x && same(x, t))))[0];
+            const t = r.ai && shuffle(r.tracks.filter(t => playable(t) && !isBanned(t) && ![cur, shared, ...queue].some(x => x && same(x, t))))[0];
             if (t && my === gen) { queue.push(t); drawQueue(); }
           } catch (e) { if (e.name === "AbortError" && !queue.length) throw e; }
         }
@@ -1421,7 +1451,7 @@ function fill() {
       if (my === gen && !queue.length && held.length) queue.push(held.shift());
     } catch (e) {
       // Internet Archive pretraga ne radi: pusti rezervnu plejlistu iz playlist.js
-      if (my === gen && !queue.length && TRACKS.length) { enqueue(shuffle(TRACKS.slice())); if (!queue.length) queue.push(held.shift()); }
+      if (my === gen && !queue.length && TRACKS.length) { enqueue(shuffle(TRACKS.slice())); if (!queue.length && held.length) queue.push(held.shift()); }
     }
     if (my !== gen) return fill();   // žanr je promenjen usput: ko čeka na red, neka sačeka novi
     drawQueue();
@@ -1439,7 +1469,9 @@ function show(t) {
   if (menuFrom === $("share") || menuFrom === $("copy")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
   $("title").textContent = t.title; $("title").className = t.title.length > 26 ? "long" : "";
   $("artist").textContent = t.artist;
-  [$("fav"), $("mFav")].forEach(b => { b.dataset.fav = songId(t); b.setAttribute("aria-label", `Favorit: ${t.title}`); b.hidden = false; markFav(b); });
+  [$("fav"), $("mFav")].forEach(b => { b.dataset.fav = songId(t); b.setAttribute("aria-label", `Favorit: ${t.title}`); markFav(b); });
+  [$("ban"), $("mBan")].forEach(b => { b.dataset.ban = songId(t); b.setAttribute("aria-label", `Dislajk: ${t.title}`); markBan(b); });
+  $("rate").hidden = false;
   ["mTitle", "dTitle"].forEach(id => $(id).textContent = t.title); ["mArtist", "dArtist"].forEach(id => $(id).textContent = t.artist); showMini();
   const now = $("now"); now.classList.remove("swap"); void now.offsetWidth; now.classList.add("swap");
   $("tNow").textContent = fmt(0); $("tLen").textContent = fmt(t.len); drawProgress(0);
@@ -1503,37 +1535,65 @@ const count = (n, one, few, many) => {
   return `${n} ${!teen && d === 1 ? one : !teen && d > 1 && d < 5 ? few : many}`;
 };
 const HEART = $("fav").innerHTML;
+const THUMB = $("ban").innerHTML;
 const SHARE_ICON = $("share").querySelector("svg").outerHTML;
 
 // ---- Favoriti: pesme označene srcem, poslednja prva. Čuvaju se odvojeno od spiska, pa ih ni granica od 300 pesama ni „Obriši spisak“ ne diraju. ----
 const FAV_KEY = "spotifujFavoriti", FAV_ROWS = 6;   // toliko se vidi odmah, ostale na dugme
 let favs = [], removed = null, allFavs = false;     // removed: poslednja sklonjena { t, i }, da može da se vrati
+// Dislajkovi: pesme koje radio ovom slušaocu više ne bira. Važe i za istu pesmu sa drugog izdanja. Sam klik na pesmu i dalje je pušta.
+const BAN_KEY = "spotifujDislajkovi";
+let bans = [];
+const alike = (a, b) => same(a, b) || key(a) === key(b);
+const isBanned = t => bans.some(x => alike(x, t));
 const isFav = t => favs.some(x => same(x, t));
-const listed = id => [...log, ...favs].find(t => songId(t) === id);
+const listed = id => [...log, ...favs, ...bans].find(t => songId(t) === id);
 // Spisak može da stigne i iz fajla, pa se uzima samo ono što liči na pesmu
-function favsFrom(json) {
-  const list = JSON.parse(json)?.favoriti;
-  if (!Array.isArray(list)) throw new Error("nisu favoriti");
+function songsFrom(list) {
+  if (!Array.isArray(list)) throw new Error("nije spisak pesama");
   const good = list.filter(t => ["item", "file", "title", "artist", "album", "license", "licenseUrl"].every(k => typeof t?.[k] === "string") && /^[\w.-]+$/.test(t.item) && t.file && t.title && t.artist && t.len > 0)
     .map(({ item, file, title, artist, album, len, license, licenseUrl, solo, own }) => ({ item, file, title, artist, album, len: +len, license, licenseUrl, solo: !!solo, ...(own && { own: true }) }));
   return good.filter((t, i) => stays(t) && good.findIndex(x => same(x, t)) === i);
 }
-const favsJson = () => JSON.stringify({ favoriti: favs });
-function loadFavs() { try { const json = localStorage.getItem(FAV_KEY); favs = json ? favsFrom(json) : []; } catch (e) {} }
+const readSongs = (store, name) => { const json = localStorage.getItem(store); return json ? songsFrom(JSON.parse(json)?.[name]) : []; };
+function loadFavs() {
+  try { favs = readSongs(FAV_KEY, "favoriti"); } catch (e) {}
+  try { bans = readSongs(BAN_KEY, "dislajkovi"); } catch (e) {}
+}
 function changeFavs(change) {
   loadFavs();                       // druga kartica je možda u međuvremenu nešto dodala
+  const was = bans;
   change();
   let kept = true;
-  try { localStorage.setItem(FAV_KEY, favsJson()); } catch (e) { kept = false; }
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify({ favoriti: favs }));
+    if (bans !== was) localStorage.setItem(BAN_KEY, JSON.stringify({ dislajkovi: bans }));
+  } catch (e) { kept = false; }
   drawFavs();
+  if (bans !== was) applyBans();
   if (!kept) $("favMsg").textContent = "Pregledač ne dozvoljava čuvanje, pa sačuvaj favorite kao fajl.";
+  return kept;
 }
 function markFav(b) { b.setAttribute("aria-pressed", favs.some(t => songId(t) === b.dataset.fav)); }
+function markBan(b) { const t = [shown, ...bans].find(t => t && songId(t) === b.dataset.ban); b.setAttribute("aria-pressed", !!t && isBanned(t)); }
+// Dislajkovane pesme odmah silaze sa trake, a spiskovi se ponovo crtaju
+function applyBans() {
+  [queue, held] = [queue, held].map(l => l.filter(t => !isBanned(t)));
+  drawQueue(); drawBans(); drawArtists();
+  if (cur) fill();
+}
+function drawBans() {
+  $("bans").hidden = !bans.length;
+  $("banTxt").textContent = count(bans.length, "pesma", "pesme", "pesama") + ".";
+  $("banList").innerHTML = bans.map(t => songRow(t, "", esc(t.artist) + " · ")).join("");
+  document.querySelectorAll("#ban, #mBan").forEach(markBan);
+  markSong();
+}
 function drawFavs() {
   const rows = allFavs ? favs : favs.slice(0, FAV_ROWS);
   $("favList").innerHTML = rows.map(t => songRow(t, "", esc(t.artist) + " · ")).join("");
   $("favTxt").textContent = favs.length ? count(favs.length, "pesma", "pesme", "pesama") + "." : "";
-  $("favNone").hidden = !!favs.length; $("favSave").hidden = !favs.length;
+  $("favNone").hidden = !!favs.length; $("favSave").hidden = !favs.length && !bans.length;
   $("favMsg").textContent = removed ? `Sklonjena je „${removed.t.title}“.` : ""; $("favUndo").hidden = !removed;
   $("favAll").hidden = favs.length <= FAV_ROWS;
   $("favAll").textContent = allFavs ? "Prikaži manje" : `Prikaži sve (${favs.length})`;
@@ -1549,11 +1609,49 @@ document.addEventListener("click", e => {
   const top = b.getBoundingClientRect().top;
   changeFavs(() => {
     const i = favs.findIndex(x => same(x, t));
-    if (i < 0) { favs.unshift(t); removed = null; } else removed = { t: favs.splice(i, 1)[0], i };
+    if (i < 0) { favs.unshift(t); removed = null; if (isBanned(t)) bans = bans.filter(x => !alike(x, t)); } else removed = { t: favs.splice(i, 1)[0], i };
   });
   if (inList) $("favUndo").focus({ preventScroll: true });   // red je nestao zajedno sa dugmetom
   else window.scrollBy({ top: b.getBoundingClientRect().top - top, behavior: "instant" });   // favoriti su iznad: red ostaje pod prstom
 });
+// Dislajk na pesmu iz plejera je i preskače. Ako je bila favorit, više nije; poništavanje vraća i jedno i drugo.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ban]");
+  if (!b) return;
+  const id = b.dataset.ban, inRow = !!b.closest(".song");
+  const t = shown && songId(shown) === id ? shown : listed(id);
+  if (!t) return;
+  if (isBanned(t)) {
+    changeFavs(() => { bans = bans.filter(x => !alike(x, t)); });
+    toast(t, "Opet može da svira.", "Poništi", () => changeFavs(() => { if (!isBanned(t)) bans = [t, ...bans]; }));
+    if (inRow) $("toastDo").focus({ preventScroll: true });   // red je nestao ili dobio srce
+    return;
+  }
+  let at;
+  const kept = changeFavs(() => {
+    at = favs.findIndex(x => same(x, t));
+    if (at >= 0) favs.splice(at, 1);
+    removed = null; bans = [t, ...bans];
+  });
+  toast(t, kept ? "Neće ti se više puštati." : "Neće se puštati dok ne zatvoriš stranicu.", "Vrati pesmu", () => {
+    changeFavs(() => { bans = bans.filter(x => !alike(x, t)); if (at >= 0 && !isFav(t)) favs.splice(at, 0, t); });
+    queue.unshift(t); opening = null; playNow(t);
+  });
+  skip();
+});
+const TOAST_SECONDS = 8;
+let toastTimer, toastUndo;
+function toast(t, text, label, undo) {
+  $("toastTxt").innerHTML = `<span><b>${esc(t.title)}</b></span><span>${text}</span>`;
+  $("toastDo").textContent = label; toastUndo = undo;
+  $("toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, TOAST_SECONDS * 1000);
+}
+function hideToast() {
+  if ($("toast").matches(":hover, :focus-within")) { toastTimer = setTimeout(hideToast, 2000); return; }   // neko upravo cilja dugme
+  $("toast").classList.remove("on");
+}
+$("toastDo").addEventListener("click", () => { clearTimeout(toastTimer); $("toast").classList.remove("on"); toastUndo(); });
 $("favUndo").addEventListener("click", () => {
   const { t, i } = removed;
   removed = null;
@@ -1562,7 +1660,7 @@ $("favUndo").addEventListener("click", () => {
 });
 $("favAll").addEventListener("click", () => { allFavs = !allFavs; drawFavs(); });
 $("favSave").addEventListener("click", () => {
-  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([favsJson()], { type: "application/json" }));
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify({ favoriti: favs, dislajkovi: bans })], { type: "application/json" }));
   a.href = url; a.download = "spotifuj-favoriti.json"; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
@@ -1570,16 +1668,21 @@ $("favLoad").addEventListener("click", () => $("favFile").click());
 $("favFile").addEventListener("change", async e => {
   const file = e.target.files[0];
   if (!file) return;
-  let found = null;
-  try { found = favsFrom(await file.text()); } catch (err) {}
+  let found = [], foundBans = [];
+  try { const all = JSON.parse(await file.text()); found = songsFrom(all.favoriti); foundBans = songsFrom(all.dislajkovi || []); } catch (err) {}
   e.target.value = "";              // da isti fajl može da se izabere ponovo
-  if (!found?.length) { $("favMsg").textContent = "U ovom fajlu nema favorita."; return; }
+  if (!found.length && !foundBans.length) { $("favMsg").textContent = "U ovom fajlu nema pesama."; return; }
   let added;
   removed = null;
-  changeFavs(() => { added = found.filter(t => !isFav(t)); favs.push(...added); });
+  changeFavs(() => {                // ako se fajl i pregledač ne slažu, važi ono što je u pregledaču
+    const newFavs = found.filter(t => !isFav(t) && !isBanned(t)), newBans = foundBans.filter(t => !isBanned(t) && !favs.some(x => alike(x, t)));
+    favs.push(...newFavs);
+    if (newBans.length) bans = [...bans, ...newBans];
+    added = [...newFavs, ...newBans];
+  });
   if (!$("favMsg").textContent) $("favMsg").textContent = added.length ? `Iz fajla: ${count(added.length, "nova pesma", "nove pesme", "novih pesama")}.` : "Sve pesme iz fajla su već ovde.";
 });
-addEventListener("storage", e => { if (e.key === FAV_KEY) { loadFavs(); drawFavs(); } });
+addEventListener("storage", e => { if (e.key === FAV_KEY || e.key === BAN_KEY) { loadFavs(); drawFavs(); if (e.key === BAN_KEY) applyBans(); } });
 loadFavs();
 
 // Red o autoru: žanr, godine i broj izdanja. Traži se jednom, tek kad autor dođe na ekran, i to jedan po jedan, da ne uspori muziku.
@@ -1733,10 +1836,13 @@ $("izvodjaci").addEventListener("click", e => {
   opening = null; playNow(t);
 });
 
+// Pesma sa dislajkom umesto srca ima palac, kojim se dislajk skida
 function songRow(t, mark = "", by = "") {
+  const rate = isBanned(t) ? `<button type="button" class="fav" data-ban="${esc(songId(t))}" aria-pressed="true" aria-label="Dislajk: ${esc(t.title)}">${THUMB}</button>`
+    : `<button type="button" class="fav" data-fav="${esc(songId(t))}" aria-pressed="${isFav(t)}" aria-label="Favorit: ${esc(t.title)}">${HEART}</button>`;
   return `<li class="song"><div class="cover"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span>${mark}</div>
     <div><p class="t"><button type="button" data-play="${esc(songId(t))}">${esc(t.title)}</button></p><p class="from">${by}<a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
-    <div class="do"><button type="button" class="fav" data-fav="${esc(songId(t))}" aria-pressed="${isFav(t)}" aria-label="Favorit: ${esc(t.title)}">${HEART}</button><button type="button" data-song="${esc(songId(t))}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></div></li>`;
+    <div class="do">${rate}<button type="button" data-song="${esc(songId(t))}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></div></li>`;
 }
 function drawArtists() {
   const acts = new Map();
@@ -1835,7 +1941,7 @@ async function next() {
   if (my !== turn) return;
   if (!shared && !queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
   if (my !== turn) return;
-  if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
+  if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = genre.id === "domacica" && ours.songs.some(isBanned) ? "Ovde više nema pesama bez dislajka. Izaberi drugi žanr." : "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
   const sent = shared, picked = log.includes(sent) || queue.includes(sent);   // sa spiska ili sa trake, a ne iz tuđeg linka
   cur = sent || queue.shift(); shared = null; dropRef();
   if (sent) [queue, held] = [queue, held].map(l => l.filter(t => key(t) !== key(sent)));   // da ne svira ponovo iz plejliste
@@ -2253,7 +2359,7 @@ $("rewind").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
 });
 route();
-listGenres(); drawQueue(); drawArtists(); drawFavs(); setUI();
+listGenres(); drawQueue(); drawArtists(); drawFavs(); drawBans(); setUI();
 openShared();
 // ---- Razgovor slušalaca ----
 const CHAT_API = SERVER + "chat.php";
