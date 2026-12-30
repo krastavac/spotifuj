@@ -1036,7 +1036,7 @@ const COLLECTION = "(netlabels OR jamendo-albums)";  // Internet Archive kolekci
 // Domaći bendovi: sami postavljaju muziku na Internet Archive, pa nisu u kolekcijama gore. Važe izdanja sa oznakom „domaćica“ i tačno ovim imenom autora.
 const HOME_TAG = "domaćica";
 const HOME = { __proto__: null, "Ne Tamo": "https://netamo.bandcamp.com/" };   // ime autora: strana na koju vodi njegovo ime
-// Izvođači čiju muziku pravi veštačka inteligencija: sviraju samo u žanru „AI zika“, nikad među ostalima.
+// Izvođači čiju muziku pravi veštačka inteligencija: sviraju samo u žanru „AI ’zika“, nikad među ostalima.
 const AI = { __proto__: null, "Multiversum Mind": "https://archive.org/details/@multiversum_mind" };   // ime autora na Internet Archive-u: strana na koju vodi njegovo ime
 const HOME_EVERY = 5;                     // na toliko izdanja u ostalim žanrovima dođe jedna domaća ili odobrena pesma (otprilike svaka deseta)
 // Izdanje sa ovom oznakom na Internet Archive-u odmah svira u žanru „Sveže“, a u ostalima tek kad se njegov link upiše u izdanja.js
@@ -1046,7 +1046,7 @@ const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; I
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
 // Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
-// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "AI zika" je uvek dole levo (listGenres), a "Haus i dens" i "Klasika i klavir" u meniju.
+// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "AI ’zika" je uvek dole levo (listGenres), a "Haus i dens" i "Klasika i klavir" u meniju.
 // home: true znači da se među pesme tog žanra mešaju i domaći bendovi iz HOME.
 const TOP_GENRES = 15;
 const GENRES = [
@@ -1063,7 +1063,7 @@ const GENRES = [
   { id: "film", name: "Filmska muzika", n: 2232, q: 'soundtrack OR filmscore OR film OR cinematic OR score' },
   { id: "tehno", name: "Tehno", n: 2057, q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
   { id: "nojz", name: "Nojz", n: 1933, q: 'noise OR harsh OR "harsh noise" OR noiserock' },
-  { id: "ai", name: "AI zika", q: "ai" },              // ne traži se po oznaci, nego po imenima iz AI
+  { id: "ai", name: "AI ’zika", q: "ai" },              // ne traži se po oznaci, nego po imenima iz AI
   { id: "metal", name: "Metal i hardkor", n: 1688, q: 'metal OR "black metal" OR blackmetal OR deathmetal OR heavymetal OR thrashmetal OR doom OR doommetal OR metalcore OR grindcore OR hardcore' },
   { id: "dzez", name: "Džez", n: 1651, q: 'jazz OR acidjazz OR nujazz OR freejazz OR jazzfusion OR smoothjazz OR improvisation OR swing OR bebop' },
   { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
@@ -1489,7 +1489,7 @@ async function learn(k) {
   const years = (his.length ? his : heard).map(x => +x.year).filter(y => y > 1900 && y <= new Date().getFullYear());
   about[k] = {
     t: Date.now(), n: his.length, plus: total > docs.length,
-    g: songs[0].artist in AI ? "AI zika" : [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
+    g: songs[0].artist in AI ? "AI ’zika" : [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
     y: years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join("–") : "",
     d: Object.fromEntries(items.map(i => [i, heard.find(x => x.identifier === i)?.downloads || 0]))
   };
@@ -1941,7 +1941,7 @@ $("smCopy").addEventListener("click", async () => {
 });
 
 const CASSETTE = `<svg viewBox="0 0 138 60" aria-hidden="true"><path class="line" d="M12 .5h114v2H12z"/><rect class="slot" x="25" y="10" width="88" height="26" rx="13"/><path class="reel" d="M30 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM88 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0z"/><path class="hole" d="M36 19h8v8h-8zM94 19h8v8h-8z"/><path class="head" d="M37 60l5-14h54l5 14z"/><path class="slot" d="M9 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0zM125 51a2 2 0 0 1 4 0a2 2 0 0 1-4 0z"/><path class="lick" d="M60 53h18v6a9 9 0 0 1-18 0z"/></svg>`;
-// AI ume da nacrta šesti prst, pa kaseta za „AI zika“ ima treće oko
+// AI ume da nacrta šesti prst, pa kaseta za „AI ’zika“ ima treće oko
 const AI_CASSETTE = CASSETTE.replace("M30 23", "M59 23a10 10 0 0 1 20 0a10 10 0 0 1-20 0zM30 23").replace("M36 19", "M65 19h8v8h-8zM36 19");
 $("moreTxt").insertAdjacentHTML("afterend", CASSETTE);
 let moreGenres = [];
