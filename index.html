@@ -1046,7 +1046,7 @@ const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; I
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
 // Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
-// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "AI zika" je namerno među dugmadima, a "Haus i dens" i "Klasika i klavir" u meniju.
+// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "AI zika" je uvek dole levo (listGenres), a "Haus i dens" i "Klasika i klavir" u meniju.
 // home: true znači da se među pesme tog žanra mešaju i domaći bendovi iz HOME.
 const TOP_GENRES = 15;
 const GENRES = [
@@ -1060,10 +1060,10 @@ const GENRES = [
   { id: "pop", name: "Pop", n: 3658, q: 'pop OR "indie pop" OR indiepop OR poprock OR electropop' },
   { id: "eksperiment", name: "Eksperimentalno", n: 3542, q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic OR abstract' },
   { id: "lofi", name: "Lo-fi i čilaut", n: 2767, q: 'lofi OR "lo-fi" OR chillout OR chill OR chillhop OR downtempo OR lounge OR "trip hop" OR "trip-hop" OR triphop' },
-  { id: "ai", name: "AI zika", q: "ai" },              // ne traži se po oznaci, nego po imenima iz AI
   { id: "film", name: "Filmska muzika", n: 2232, q: 'soundtrack OR filmscore OR film OR cinematic OR score' },
   { id: "tehno", name: "Tehno", n: 2057, q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
   { id: "nojz", name: "Nojz", n: 1933, q: 'noise OR harsh OR "harsh noise" OR noiserock' },
+  { id: "ai", name: "AI zika", q: "ai" },              // ne traži se po oznaci, nego po imenima iz AI
   { id: "metal", name: "Metal i hardkor", n: 1688, q: 'metal OR "black metal" OR blackmetal OR deathmetal OR heavymetal OR thrashmetal OR doom OR doommetal OR metalcore OR grindcore OR hardcore' },
   { id: "dzez", name: "Džez", n: 1651, q: 'jazz OR acidjazz OR nujazz OR freejazz OR jazzfusion OR smoothjazz OR improvisation OR swing OR bebop' },
   { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
@@ -1946,7 +1946,9 @@ const AI_CASSETTE = CASSETTE.replace("M30 23", "M59 23a10 10 0 0 1 20 0a10 10 0 
 $("moreTxt").insertAdjacentHTML("afterend", CASSETTE);
 let moreGenres = [];
 function listGenres() {
-  const all = GENRES.filter(g => g.id !== "sveze" || hasFresh), topGenres = all.slice(0, TOP_GENRES);
+  const all = GENRES.filter(g => g.id !== "ai" && (g.id !== "sveze" || hasFresh));
+  all.splice(TOP_GENRES - 3, 0, GENRES.find(g => g.id === "ai"));   // prva u poslednjem redu, i kad se „Sveže“ pojavi
+  const topGenres = all.slice(0, TOP_GENRES);
   moreGenres = all.slice(TOP_GENRES);
   $("genres").innerHTML = topGenres.map(g => `<button type="button" class="genre" data-g="${g.id}">${esc(g.name)}${g.id === "ai" ? AI_CASSETTE : CASSETTE}</button>`).join("");
   $("moreGenres").innerHTML = '<option value="" hidden>Još žanrova</option>' + moreGenres.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
