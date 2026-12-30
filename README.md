@@ -20,8 +20,8 @@ Internet radio koji pušta slobodnu, copyleft muziku (CC BY-SA). Bez servera, be
 - Stranica „Nahrani kasetu“ je kaseta iz logoa u velikom: forma je njen jezik, oči gledaju u polje koje se popunjava, a kad muzika stigne, kaseta uvuče jezik.
 - Slušalac može da izabere žanr (Ambijent, Elektronika, Hip-hop…). Izbor se pamti u pregledaču. Žanr se traži po oznakama (subject) izdanja na Internet Archive-u; spisak oznaka za svaki žanr je u `GENRES` na vrhu skripte u `index.html`. Prvih petnaest sa spiska su male kasete, a ostali su u meniju „Još žanrova“. Rezervna plejlista nema žanrove.
 - Žanr „Domaćica“ su domaći bendovi, za sada Ne Tamo. Njihova izdanja se nalaze na Internet Archive-u po oznaci `domaćica` i imenu iz spiska `HOME`, pa se novo izdanje pojavi samo. Iste pesme se mešaju i u „Sve“, „Rok i indi“ i „Fank i soul“ (`home: true` u `GENRES`). Domaće i odobrene pesme (vidi „Pesme preko oznake spotifuj“) su zajedno otprilike svaka deseta. U Domaćici isti izvođač sme da ide zaredom, a kad se sve pesme izvrte, kreću ispočetka.
-- Žanr „AI zika“ su izvođači čiju muziku pravi veštačka inteligencija, za sada Multiversum Mind. Sajt sam nalazi sva njihova izdanja po imenu iz spiska `AI`. Te pesme sviraju samo tu, ni uz oznaku `spotifuj` ni uz odobrenje ne ulaze u ostale žanrove.
-- Isti izvođač ne svira dvaput zaredom, osim u žanrovima Domaćica, Sveže i AI zika: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
+- Žanr „AI ’zika“ su izvođači čiju muziku pravi veštačka inteligencija, za sada Multiversum Mind. Sajt sam nalazi sva njihova izdanja po imenu iz spiska `AI`. Te pesme sviraju samo tu, ni uz oznaku `spotifuj` ni uz odobrenje ne ulaze u ostale žanrove.
+- Isti izvođač ne svira dvaput zaredom, osim u žanrovima Domaćica, Sveže i AI ’zika: između dve njegove pesme uvek prođu bar dve pesme drugih izvođača. Ista pesma se ne pušta dvaput.
 - Za pretraživače: `slobodna-muzika/` je obična strana sa svojom adresom i stilom u `strana.css`. Ako dodaš još neku takvu, upiši je i u `sitemap.xml`. Početna namerno nema `og:url` ni upisan `canonical` (dodaje ga skripta), inače bi Facebook link ka pesmi pretvorio u link ka početnoj. Fajl sa dugim imenom od slova i brojeva je ključ za IndexNow, kojim se Bing-u javlja da je nešto promenjeno.
 - Promena žanra ne prekida pesmu koja svira: ona ide do kraja (ili dok slušalac ne pritisne „Sledeća“), a novi žanr kreće od sledeće.
 
@@ -62,7 +62,7 @@ Na vrhu skripte u `index.html`:
 - `SITE` — adresa sajta u linkovima ka pesmama; promenite je ako radio stavljate na svoj domen.
 - `COLLECTION` — Internet Archive kolekcije iz kojih se bira muzika (sada `netlabels` i `jamendo-albums`).
 - `HOME` — domaći bendovi i strana na koju vodi ime svakog. Za novi bend dodajte red, a izdanju na Internet Archive-u oznaku `domaćica` i Creative Commons licencu.
-- `AI` — izvođači za žanr „AI zika“ i strana na koju vodi ime svakog. Ime mora biti isto kao „Creator“ na Internet Archive-u.
+- `AI` — izvođači za žanr „AI ’zika“ i strana na koju vodi ime svakog. Ime mora biti isto kao „Creator“ na Internet Archive-u.
 - `HOME_EVERY` — na koliko izdanja dođe jedna domaća ili odobrena pesma u ostalim žanrovima.
 - `FRESH_TAG`, `FRESH_MAX` — oznaka za žanr „Sveže“ i koliko najnovijih izdanja ulazi u njega.
 - `POOL_PAGES` — koliko izdanja najviše ulazi u izbor (× 100). Internet Archive ne daje više od 100 stranica.
