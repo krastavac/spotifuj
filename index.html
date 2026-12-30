@@ -373,7 +373,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
       <ul class="credit" id="credit"></ul>
       <h2>Sledeće na traci</h2>
       <ol id="queue"></ol>
-      <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u, uz domaće bendove iz žanra Domaćica. Puštamo samo muziku pod licencama CC BY, CC BY-SA i CC0.</p>
+      <p class="note">Svaki slušalac dobija svoju nasumičnu plejlistu, sastavljenu iz kolekcija Netlabels i Jamendo na Internet Archive-u, uz domaće bendove iz žanra Domaćica. Biramo samo muziku pod licencama CC BY, CC BY-SA i CC0. Licence sa oznakama NC i ND puštamo samo kad nam se izvođač sam prijavi.</p>
     </div></div>
   </div>
 <style>
@@ -475,7 +475,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
   </div>
   <div class="intro">
     <h1>Slobodna muzika, bez reklama</h1>
-    <p>Spotifuj je besplatan internet radio koji pušta samo slobodnu muziku: pesme koje su autori sami objavili pod Creative Commons licencama, pa smeš da ih slušaš, deliš i prerađuješ uz njihovo ime.</p>
+    <p>Spotifuj je besplatan internet radio koji pušta slobodnu muziku: pesme koje su autori sami objavili pod Creative Commons licencama, pa smeš da ih slušaš, deliš i prerađuješ uz njihovo ime. Izvođači koji nam se sami prijave mogu da izaberu i strožu licencu, a ona piše uz pesmu.</p>
     <p>Radi u pregledaču, bez naloga i praćenja. Izabereš žanr, a program se slaže nasumično iz više od 30.000 izdanja sa Internet Archive-a.</p>
     <p class="more-links"><a href="slobodna-muzika/" target="_blank" rel="noopener">Šta je slobodna muzika</a></p>
   </div>
@@ -707,12 +707,12 @@ input,textarea,select{transition:border-color .2s var(--ease)}
 <section class="view" id="posalji"><div class="wrap feed">
   <div class="say">
     <h1>Nahrani kasetu</h1>
-    <p class="lead">Gladna je, a jede samo slobodnu muziku. Daj joj link ka svojim pesmama, mi ih preslušamo i ubacimo u program.</p>
+    <p class="lead">Gladna je, a jede samo muziku koju autori sami daju. Daj joj link ka svojim pesmama, mi ih preslušamo i ubacimo u program.</p>
   </div>
   <section class="fast" aria-labelledby="fastLbl">
     <h2 id="fastLbl">Najbrže je preko Archive.org</h2>
     <ol>
-      <li>Postavi pesme kao MP3, pod licencom CC&nbsp;BY&nbsp;ili&nbsp;CC&nbsp;BY-SA.<br>U „Creator“ upiši ime izvođača.</li>
+      <li>Postavi pesme kao MP3, pod bilo kojom Creative&nbsp;Commons licencom.<br>U „Creator“ upiši ime izvođača.</li>
       <li>U „Subject Tags“ upiši <b>spotifuj</b> i žanr, na&nbsp;primer&nbsp;<b>rock</b>.</li>
       <li>Domaći ste? Dodaj i <b>domaćica</b>.</li>
     </ol>
@@ -745,7 +745,7 @@ input,textarea,select{transition:border-color .2s var(--ease)}
           <legend>Šta drugi smeju s tvojom muzikom?</legend>
           <label class="lic"><input type="radio" name="sLic" value="CC BY-SA 4.0" checked><span><b>CC BY-SA 4.0</b><span>Sve, uz tvoje ime, a i prerade ostaju slobodne.</span></span></label>
           <label class="lic"><input type="radio" name="sLic" value="CC BY 4.0"><span><b>CC BY 4.0</b><span>Sve, samo da kažu čije je.</span></span></label>
-          <label class="lic"><input type="radio" name="sLic" value="Drugo (napiši u poruci)"><span><b>Nešto treće</b><span>Napiši u poruci koja je licenca.</span></span></label>
+          <label class="lic"><input type="radio" name="sLic" value="Drugo (napiši u poruci)"><span><b>Nešto treće</b><span>Na primer CC BY-NC-ND. Napiši u poruci koja je licenca.</span></span></label>
         </fieldset>
         <div class="f">
           <label for="sMail">Tvoj email</label>
@@ -760,7 +760,7 @@ input,textarea,select{transition:border-color .2s var(--ease)}
           <p class="bad" id="sNoteBad"></p>
         </div>
         <div class="f">
-          <label class="own"><input type="checkbox" id="sOk" required aria-describedby="sOkBad"><span>Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom slobodnom licencom.</span></label>
+          <label class="own"><input type="checkbox" id="sOk" required aria-describedby="sOkBad"><span>Ja sam autor ove muzike i vlasnik snimka, i puštam je pod navedenom licencom.</span></label>
           <p class="bad" id="sOkBad"></p>
         </div>
         <label class="hp" aria-hidden="true">Sajt <input type="text" id="sSite" tabindex="-1" autocomplete="off"></label>
@@ -773,8 +773,8 @@ input,textarea,select{transition:border-color .2s var(--ease)}
     </div></div>
   </form>
   <dl class="diet">
-    <div><dt>Jede</dt><dd>Tvoje pesme, bilo kog žanra, pod licencom CC BY ili CC BY-SA. I one snimljene u garaži.</dd></div>
-    <div><dt>Ne jede</dt><dd>Obrade tuđih pesama, tuđe semplove bez dozvole i licence sa oznakom NC ili ND. Od toga je boli stomak.</dd></div>
+    <div><dt>Jede</dt><dd>Tvoje pesme, bilo kog žanra, pod bilo kojom Creative Commons licencom. I one snimljene u garaži.</dd></div>
+    <div><dt>Ne jede</dt><dd>Obrade tuđih pesama i tuđe semplove bez dozvole. Od toga je boli stomak.</dd></div>
     <div><dt>Ne uzima kajmak</dt><dd>Muzika ostaje tvoja. Kad zasvira, pored nje stoje tvoje ime i link ka izdanju.</dd></div>
   </dl>
 </div></section>
@@ -810,7 +810,7 @@ footer .by-line:is(:hover,:active){color:var(--text-primary);text-decoration-col
   <div class="outro">
     <h2>Kraj trake.</h2>
     <button type="button" id="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L3 12zM21 5v14l-9-7z"/></svg>Premotaj na početak</button>
-    <p>Bez reklama, bez praćenja, bez posrednika. Autor i licenca (CC BY, CC BY-SA ili CC0) pišu uz svaku pesmu, a kod sajta je slobodan.</p>
+    <p>Bez reklama, bez praćenja, bez posrednika. Autor i licenca pišu uz svaku pesmu, a kod sajta je slobodan.</p>
     <div class="sign">
       <a class="by-line" href="https://dam-dam.net" target="_blank" rel="noopener">by daM daM!</a>
       <button type="button" class="coffee-open" popovertarget="coffee" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5v3M12 3.5v3"/></svg>Časti daM daM-a kaficom</button>
@@ -1036,6 +1036,8 @@ const COLLECTION = "(netlabels OR jamendo-albums)";  // Internet Archive kolekci
 // Domaći bendovi: sami postavljaju muziku na Internet Archive, pa nisu u kolekcijama gore. Važe izdanja sa oznakom „domaćica“ i tačno ovim imenom autora.
 const HOME_TAG = "domaćica";
 const HOME = { __proto__: null, "Ne Tamo": "https://netamo.bandcamp.com/" };   // ime autora: strana na koju vodi njegovo ime
+// Izvođači čiju muziku pravi veštačka inteligencija: sviraju samo u žanru „AI zika“, nikad među ostalima.
+const AI = { __proto__: null, "Multiversum Mind": "https://archive.org/details/@multiversum_mind" };   // ime autora na Internet Archive-u: strana na koju vodi njegovo ime
 const HOME_EVERY = 5;                     // na toliko izdanja u ostalim žanrovima dođe jedna domaća ili odobrena pesma (otprilike svaka deseta)
 // Izdanje sa ovom oznakom na Internet Archive-u odmah svira u žanru „Sveže“, a u ostalima tek kad se njegov link upiše u izdanja.js
 const FRESH_TAG = "spotifuj";
@@ -1044,7 +1046,7 @@ const POOL_PAGES = 100;                   // najviše stranica od 100 izdanja; I
 
 // Žanrovi: q su oznake (subject) izdanja na Internet Archive-u, n je broj slobodnih izdanja (decembar 2026).
 // Kolekcija Jamendo piše oznake spojeno (deephouse), a Netlabels s razmakom, pa su navedena oba oblika. Prazan q znači sve žanrove.
-// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "Haus i dens" je namerno u meniju.
+// Prvih TOP_GENRES su dugmad, ostali su u meniju. Posle "Sve", Domaćice i Svežeg poređani su po n; "AI zika" je namerno među dugmadima, a "Haus i dens" i "Klasika i klavir" u meniju.
 // home: true znači da se među pesme tog žanra mešaju i domaći bendovi iz HOME.
 const TOP_GENRES = 15;
 const GENRES = [
@@ -1058,13 +1060,14 @@ const GENRES = [
   { id: "pop", name: "Pop", n: 3658, q: 'pop OR "indie pop" OR indiepop OR poprock OR electropop' },
   { id: "eksperiment", name: "Eksperimentalno", n: 3542, q: 'experimental OR avantgarde OR "avant-garde" OR electroacoustic OR abstract' },
   { id: "lofi", name: "Lo-fi i čilaut", n: 2767, q: 'lofi OR "lo-fi" OR chillout OR chill OR chillhop OR downtempo OR lounge OR "trip hop" OR "trip-hop" OR triphop' },
-  { id: "klasika", name: "Klasika i klavir", n: 2380, q: 'classical OR piano OR orchestral OR orchestra OR symphonic OR "modern classical" OR chamber OR neoclassical' },
+  { id: "ai", name: "AI zika", q: "ai" },              // ne traži se po oznaci, nego po imenima iz AI
   { id: "film", name: "Filmska muzika", n: 2232, q: 'soundtrack OR filmscore OR film OR cinematic OR score' },
   { id: "tehno", name: "Tehno", n: 2057, q: 'techno OR minimal OR "minimal techno" OR "dub techno"' },
   { id: "nojz", name: "Nojz", n: 1933, q: 'noise OR harsh OR "harsh noise" OR noiserock' },
   { id: "metal", name: "Metal i hardkor", n: 1688, q: 'metal OR "black metal" OR blackmetal OR deathmetal OR heavymetal OR thrashmetal OR doom OR doommetal OR metalcore OR grindcore OR hardcore' },
   { id: "dzez", name: "Džez", n: 1651, q: 'jazz OR acidjazz OR nujazz OR freejazz OR jazzfusion OR smoothjazz OR improvisation OR swing OR bebop' },
   { id: "haus", name: "Haus i dens", n: 4828, q: 'house OR "deep house" OR deephouse OR "tech house" OR techhouse OR acidhouse OR electrohouse OR progressivehouse OR dance OR eurodance OR club OR disco' },
+  { id: "klasika", name: "Klasika i klavir", n: 2380, q: 'classical OR piano OR orchestral OR orchestra OR symphonic OR "modern classical" OR chamber OR neoclassical' },
   { id: "trans", name: "Trans", n: 1603, q: 'trance OR psytrance OR goa' },
   { id: "mracni", name: "Mračni ambijent", n: 1483, q: '"dark ambient" OR darkambient OR drone OR ritual' },
   { id: "fank", name: "Fank i soul", home: true, n: 1444, q: 'funk OR soul OR rnb OR rhythmandblues' },
@@ -1083,18 +1086,19 @@ const GENRES = [
   { id: "priroda", name: "Zvuci prirode i okoline", n: 406, q: '"field recording" OR "field recordings" OR nature' }
 ];
 
-// Dozvoljene licence: CC BY, CC BY-SA i CC0 / javno dobro. Bez NC (nekomercijalno) i ND (bez prerada).
-const okLicense = u => {
+// Dozvoljene licence: CC BY, CC BY-SA i CC0 / javno dobro. NC (nekomercijalno) i ND (bez prerada) samo ako se izvođač sam prijavio:
+// upisan je u HOME ili AI, izdanje je u ODOBRENA ili ima oznaku spotifuj.
+const okLicense = (u, applied) => {
   u = String(u || "").toLowerCase();
   if (/publicdomain/.test(u)) return true;
-  return /creativecommons\.org\/licenses\/by(-sa)?\//.test(u);
+  return (applied ? /creativecommons\.org\/licenses\/by(-nc)?(-sa|-nd)?\// : /creativecommons\.org\/licenses\/by(-sa)?\//).test(u);
 };
 const licName = u => {
   u = String(u || "").toLowerCase();
   if (/publicdomain\/zero/.test(u)) return "CC0";
   if (/publicdomain/.test(u)) return "Javno dobro";
   const v = (u.match(/\/(\d\.\d)\//) || [])[1];
-  return (/by-sa/.test(u) ? "CC BY-SA" : "CC BY") + (v ? " " + v : "");
+  return "CC " + (u.match(/licenses\/(by[a-z-]*)/) || [, "by"])[1].toUpperCase() + (v ? " " + v : "");
 };
 
 // Spiskovi iz izdanja.js: iz teksta se čitaju samo linkovi, i oni sa Archive.org i oni iz dugmeta „Podeli“
@@ -1110,9 +1114,9 @@ const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#";
 const dl = t => `https://archive.org/download/${encodeURIComponent(t.item)}/${t.file.split("/").map(encodeURIComponent).join("/")}`;
 const page = t => `https://archive.org/details/${encodeURIComponent(t.item)}`;
 const FREE = "(licenseurl:*by-sa* OR licenseurl:*licenses\\/by\\/* OR licenseurl:*publicdomain*)";
-const worksOf = t => `creator:"${t.artist.replace(/["\\]/g, " ")}" AND ${t.artist in HOME ? `subject:"${HOME_TAG}"` : t.own ? `mediatype:audio AND ${FREE}` : `collection:${COLLECTION}`}`;
+const worksOf = t => `creator:"${t.artist.replace(/["\\]/g, " ")}" AND ${t.artist in HOME ? `subject:"${HOME_TAG}"` : t.artist in AI ? "mediatype:audio" : t.own ? "mediatype:audio AND licenseurl:*creativecommons*" : `collection:${COLLECTION}`}`;
 // Autor vodi na njegova izdanja u istim kolekcijama (ili sva slobodna, ako ih sam postavlja), a domaći bend na svoju stranu; ako pesmu ne izvodi autor izdanja (kompilacije), vodi na samo izdanje
-const authorPage = t => t.solo ? HOME[t.artist] || `https://archive.org/search?query=${encodeURIComponent(worksOf(t))}` : page(t);
+const authorPage = t => t.solo ? HOME[t.artist] || AI[t.artist] || `https://archive.org/search?query=${encodeURIComponent(worksOf(t))}` : page(t);
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const m = Math.floor(s / 60), x = String(s % 60).padStart(2, "0"); return `${m}:${x}`; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = v => Array.isArray(v) ? v[0] : v;
@@ -1181,12 +1185,13 @@ async function ask(url) {
   } finally { clearTimeout(timer); }
 }
 
+const byNames = list => Object.keys(list).map(n => `creator:"${n}"`).join(" OR ");
 // 1) Nasumičan skup izdanja iz obe kolekcije (jedna stranica od 100, nasumično izabrana).
 // "random" je ispremeštan, ali stalan redosled: stranice se gotovo ne preklapaju i na svakoj su izmešane obe kolekcije.
 async function loadItems() {
   const asked = genre, g = asked.id === "sveze" ? ALL : asked;   // kad ponestane svežih pesama, ide sve ostalo
   const pageNo = 1 + Math.floor(Math.random() * Math.min(POOL_PAGES, pages[g.id] || Math.floor(g.n / 100) || 1));
-  const q = `collection:${COLLECTION} AND mediatype:audio AND ${FREE}` +
+  const q = g.id === "ai" ? `mediatype:audio AND (${byNames(AI)})` : `collection:${COLLECTION} AND mediatype:audio AND ${FREE}` +
     (g.q ? ` AND subject:(${g.q})` : "");
   const u = "https://archive.org/advancedsearch.php?" + new URLSearchParams({
     q, "fl[]": "identifier", "sort[]": "random", rows: "100", page: String(pageNo), output: "json"
@@ -1207,12 +1212,12 @@ async function release(id) {
   const d = await ask(`https://archive.org/metadata/${encodeURIComponent(id)}`);
   const m = d.metadata || {};
   const lic = pick(m.licenseurl);
-  if (!okLicense(lic)) return { allowed: false, tracks: [] };
-  const tags = tagsOf(m.subject), approved = APPROVED.has(id), fresh = FRESH_ON && tags.has(plain(FRESH_TAG)), own = approved || fresh;
+  const artist = pick(m.creator) || "Nepoznat izvođač", ai = artist in AI;
+  const tags = tagsOf(m.subject), approved = !ai && APPROVED.has(id), fresh = !ai && FRESH_ON && tags.has(plain(FRESH_TAG)), own = approved || fresh;
+  if (!okLicense(lic, ai || own || artist in HOME)) return { allowed: false, tracks: [] };
   const mp3 = (d.files || []).filter(f => /\.mp3$/i.test(f.name));
   let files = mp3.filter(f => f.source === "original");
   if (!files.length && own) files = mp3.filter(f => f.format === "VBR MP3");   // postavljen je samo WAV ili FLAC, a mp3 je napravila arhiva
-  const artist = pick(m.creator) || "Nepoznat izvođač";
   let album = (pick(m.title) || id).normalize("NFC");
   if (album.startsWith(artist + " - ")) album = album.slice(artist.length + 3);  // Jamendo: "Izvođač - Album"
   const home = (artist in HOME || approved) && tags.has(plain(HOME_TAG));
@@ -1226,7 +1231,7 @@ async function release(id) {
       license: licName(lic), licenseUrl: lic, ...(own && { own }), ...((home || own) && { home, genres })
     };
   });
-  return { allowed: home || own || [].concat(m.collection || []).some(c => COLLECTION.includes(c)), home: home || approved, fresh, tracks };
+  return { ai, allowed: ai || home || own || [].concat(m.collection || []).some(c => COLLECTION.includes(c)), home: home || approved, fresh, tracks };
 }
 // Za plejlistu: do 2 nasumične pesme sa izdanja
 const tracksFrom = async id => shuffle((await release(id)).tracks.filter(playable)).slice(0, 2);
@@ -1250,8 +1255,7 @@ function loadDeck(pool, find, keep) {
     .catch(e => { pool.loading = null; throw e; });   // sledeći put probaj ponovo
 }
 const loadHome = () => loadDeck(ours, async () => {
-  const names = Object.keys(HOME).map(n => `creator:"${n}"`).join(" OR ");
-  const found = ids(await search(`mediatype:audio AND subject:"${HOME_TAG}" AND (${names})`, ["identifier"], 100));
+  const found = ids(await search(`mediatype:audio AND subject:"${HOME_TAG}" AND (${byNames(HOME)})`, ["identifier"], 100));
   if (!found.length) throw new Error("spisak domaćih pesama je prazan");
   return [...found, ...APPROVED];
 }, r => r.home);
@@ -1294,7 +1298,7 @@ async function findShared(ref, name) {
   const is = t => t.item === id && (code || !name ? fileCode(t.file) === code : songName(t) === name);
   const known = TRACKS.find(is);
   if (known) return known;
-  // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije, domaći bend, oznaka spotifuj ili odobreno izdanje
+  // Link može da sastavi bilo ko, zato važe ista pravila kao za plejlistu: slobodna licenca i iste kolekcije, domaći bend, izvođač iz AI, oznaka spotifuj ili odobreno izdanje
   const { allowed, tracks } = await release(id);
   return allowed ? tracks.find(is) : null;
 }
@@ -1340,6 +1344,16 @@ function fill() {
         const news = loadHome();
         if (ours.songs.length) news.catch(() => {}); else await news;
         for (let t; my === gen && queue.length < 7 && (t = draw(ours, fits));) queue.push(t);
+      } else if (genre.id === "ai") {     // i ovde isti izvođač sme zaredom; kad se sve pesme izvrte, kreću ispočetka
+        for (let tries = 0; my === gen && queue.length < 7 && tries < 25; tries++) {
+          if (!items.length) await loadItems();
+          if (my !== gen || !items.length) break;
+          try {
+            const r = await release(items.pop());
+            const t = r.ai && shuffle(r.tracks.filter(t => playable(t) && ![cur, shared, ...queue].some(x => x && same(x, t))))[0];
+            if (t && my === gen) { queue.push(t); drawQueue(); }
+          } catch (e) { if (e.name === "AbortError" && !queue.length) throw e; }
+        }
       } else {
         if (genre.id === "sveze") {       // svaka sveža pesma jednom, i ovde isti izvođač sme zaredom, a posle njih ide sve ostalo
           await loadFresh().catch(() => {});
@@ -1454,7 +1468,7 @@ async function search(q, fields, rows, sort = "downloads asc") {   // retka izda
 
 function genresOf(subject) {
   const tags = tagsOf(subject);
-  const hit = GENRES.filter(g => g.q && g.id !== "sveze" && inGenre(tags, g));
+  const hit = GENRES.filter(g => g.q && !["sveze", "ai"].includes(g.id) && inGenre(tags, g));
   const own = hit.filter(g => g.id !== "elektronika");      // „Elektronika“ samo kad nema ničeg određenijeg
   const [a, b] = (own.length ? own : hit).map(g => g.name);
   const two = b && `${a}, ${b.charAt(0).toLowerCase()}${b.slice(1)}`;
@@ -1475,7 +1489,7 @@ async function learn(k) {
   const years = (his.length ? his : heard).map(x => +x.year).filter(y => y > 1900 && y <= new Date().getFullYear());
   about[k] = {
     t: Date.now(), n: his.length, plus: total > docs.length,
-    g: [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
+    g: songs[0].artist in AI ? "AI zika" : [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
     y: years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join("–") : "",
     d: Object.fromEntries(items.map(i => [i, heard.find(x => x.identifier === i)?.downloads || 0]))
   };
