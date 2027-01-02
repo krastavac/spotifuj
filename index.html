@@ -546,7 +546,8 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
 .song [data-song]:active{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .song [data-song] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .do{display:flex;gap:4px}
-@media(max-width:600px){.song{gap:12px}.do{gap:0;margin-right:-10px}.do button{width:44px}.song [data-song]{border-color:#0000}}
+/* Na telefonu dugmad stoje ispod teksta, da naziv pesme dobije celu širinu */
+@media(max-width:600px){.song{grid-template-columns:60px minmax(0,1fr);gap:0 12px;align-items:start}.do{grid-column:2;gap:8px;margin-left:-10px}.do button{width:44px;height:44px}.song [data-song]{width:44px;height:44px;border-color:#0000}}
 /* Favoriti: isti raspored kao kod autora, ime levo, a pesme desno */
 .favs{margin-top:clamp(28px,5vw,64px)}
 .favs>div>p{margin:8px 0 0;max-width:44ch;font-size:14px;line-height:1.5;color:var(--text-muted)}
@@ -1613,38 +1614,48 @@ document.addEventListener("click", e => {
   const id = b.dataset.fav, inList = $("favList").contains(b);
   const t = shown && songId(shown) === id ? shown : listed(id);
   if (!t) return;
-  const top = b.getBoundingClientRect().top;
-  changeFavs(() => {
+  keepPlace(b, () => changeFavs(() => {
     const i = favs.findIndex(x => same(x, t));
     if (i < 0) { favs.unshift(t); removed = null; if (isBanned(t)) bans = bans.filter(x => !alike(x, t)); } else removed = { t: favs.splice(i, 1)[0], i };
-  });
+  }));
   if (inList) $("favUndo").focus({ preventScroll: true });   // red je nestao zajedno sa dugmetom
-  else window.scrollBy({ top: b.getBoundingClientRect().top - top, behavior: "instant" });   // favoriti su iznad: red ostaje pod prstom
 });
-// Dislajk na pesmu iz plejera je i preskače. Ako je bila favorit, više nije; poništavanje vraća i jedno i drugo.
+// Spiskovi se ponovo crtaju, a favoriti su iznad ostalih: pritisnuto dugme i fokus ostaju pod prstom. Vraća false ako je red nestao.
+function keepPlace(b, change) {
+  const top = b.getBoundingClientRect().top, list = b.closest("#favList, #artists, #banList"), { fav, ban } = b.dataset;
+  change();
+  const now = list ? [...list.querySelectorAll(fav ? "[data-fav]" : "[data-ban]")].find(x => fav ? x.dataset.fav === fav : x.dataset.ban === ban) : b;
+  if (!now) return false;
+  window.scrollBy({ top: now.getBoundingClientRect().top - top, behavior: "instant" });
+  if (list) now.focus({ preventScroll: true });
+  return true;
+}
+// Dislajk na pesmu koja je u plejeru je i preskače, a sa spiska ne dira ono što svira. Ako je bila favorit, više nije; poništavanje vraća i jedno i drugo.
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ban]");
   if (!b) return;
-  const id = b.dataset.ban, inRow = !!b.closest(".song");
+  const id = b.dataset.ban;
   const t = shown && songId(shown) === id ? shown : listed(id);
   if (!t) return;
   if (isBanned(t)) {
-    changeFavs(() => { bans = bans.filter(x => !alike(x, t)); });
+    const stayed = keepPlace(b, () => changeFavs(() => { bans = bans.filter(x => !alike(x, t)); }));
     toast(t, "Opet može da svira.", "Poništi", () => changeFavs(() => { if (!isBanned(t)) bans = [t, ...bans]; }));
-    if (inRow) $("toastDo").focus({ preventScroll: true });   // red je nestao ili dobio srce
+    if (!stayed) $("toastDo").focus({ preventScroll: true });
     return;
   }
-  let at;
-  const kept = changeFavs(() => {
+  let at, kept;
+  const inPlayer = !!shown && alike(shown, t);
+  const stayed = keepPlace(b, () => kept = changeFavs(() => {
     at = favs.findIndex(x => same(x, t));
     if (at >= 0) favs.splice(at, 1);
     removed = null; bans = [t, ...bans];
-  });
-  toast(t, kept ? "Neće ti se više puštati." : "Neće se puštati dok ne zatvoriš stranicu.", "Vrati pesmu", () => {
+  }));
+  toast(t, kept ? "Neće ti se više puštati." : "Neće se puštati dok ne zatvoriš stranicu.", inPlayer ? "Vrati pesmu" : "Poništi", () => {
     changeFavs(() => { bans = bans.filter(x => !alike(x, t)); if (at >= 0 && !isFav(t)) favs.splice(at, 0, t); });
-    queue.unshift(t); opening = null; playNow(t);
+    if (inPlayer) { queue.unshift(t); opening = null; playNow(t); }
   });
-  skip();
+  if (!stayed) $("toastDo").focus({ preventScroll: true });
+  if (inPlayer) skip();
 });
 const TOAST_SECONDS = 8;
 let toastTimer, toastUndo;
@@ -1848,10 +1859,9 @@ $("izvodjaci").addEventListener("click", e => {
 });
 
 const kindOf = t => genreOf(t) && `<span class="kind">${esc(genreOf(t))}</span> · `;
-// Pesma sa dislajkom umesto srca ima palac, kojim se dislajk skida
 function songRow(t, mark = "", by = "") {
-  const rate = isBanned(t) ? `<button type="button" class="fav" data-ban="${esc(songId(t))}" aria-pressed="true" aria-label="Dislajk: ${esc(t.title)}">${THUMB}</button>`
-    : `<button type="button" class="fav" data-fav="${esc(songId(t))}" aria-pressed="${isFav(t)}" aria-label="Favorit: ${esc(t.title)}">${HEART}</button>`;
+  const rate = `<button type="button" class="fav" data-fav="${esc(songId(t))}" aria-pressed="${isFav(t)}" aria-label="Favorit: ${esc(t.title)}">${HEART}</button>` +
+    `<button type="button" class="fav" data-ban="${esc(songId(t))}" title="${isBanned(t) ? "Skini dislajk" : "Ne puštaj mi više ovu pesmu"}" aria-pressed="${isBanned(t)}" aria-label="Dislajk: ${esc(t.title)}">${THUMB}</button>`;
   return `<li class="song"><div class="cover"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span>${mark}</div>
     <div><p class="t"><button type="button" data-play="${esc(songId(t))}">${esc(t.title)}</button></p><p class="from">${by}<span data-kind>${kindOf(t)}</span><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
     <div class="do">${rate}<button type="button" data-song="${esc(songId(t))}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></div></li>`;
