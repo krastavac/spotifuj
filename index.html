@@ -190,6 +190,10 @@ for (const link of document.querySelectorAll(".logo, .treat")) {
 #title.long{font-size:clamp(23px,2.7vw,34px)}
 .by{margin:6px 0 0;font-size:clamp(16px,1.4vw,18px);line-height:1.35;overflow-wrap:anywhere}
 .by b{font-weight:600}
+.by:has(#songGenre:not(:empty)) b::after{content:" ·"}
+/* Žanr pored pesme: u plejeru, na traci i na spiskovima */
+.kind{display:inline-block;max-width:100%;color:var(--text-muted)}
+#songGenre{font-size:.9em}
 #from{margin:0 0 6px;font-weight:600;font-size:14px;line-height:1.3;color:var(--accent-text)}#from[hidden]{display:none}
 #now>p{grid-column:1}
 /* Srce i palac dole: prazni dok nisu pritisnuti, puni kad jesu */
@@ -365,7 +369,7 @@ body:not(.live) .eyes .call{animation:call 2.4s var(--ease) infinite}
       <div id="now">
         <p id="from" hidden>Podeljena pesma</p>
         <p id="title" class="idle">Pritisni levo oko</p>
-        <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b></p>
+        <p class="by"><b id="artist">Slobodna muzika nezavisnih izvođača</b> <span class="kind" id="songGenre"></span></p>
         <div class="rate" id="rate" hidden>
           <button type="button" class="fav" id="fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 3 12.5 3 9a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.5-2 6.5-9 11.5z"/></svg></button>
           <button type="button" class="fav" id="ban" title="Ne puštaj mi više ovu pesmu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v10l-4.2 7c-1.6 0-2.5-1.3-2.2-2.8l.7-3.2H5.2a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 6.6 4zM17 4h4v10h-4"/></svg></button>
@@ -1297,12 +1301,13 @@ async function release(id) {
   if (album.startsWith(artist + " - ")) album = album.slice(artist.length + 3);  // Jamendo: "Izvođač - Album"
   const home = (artist in HOME || approved) && tags.has(plain(HOME_TAG));
   const genres = GENRES.filter(g => artist in HOME ? g.home : g.q && inGenre(tags, g)).map(g => g.id);   // gde se meša među ostale pesme
+  const kind = ai ? AI_NAME : genresOf(m.subject, genre);
   const tracks = files.map(f => {
     const by = f.artist || f.creator || artist;
     return {
       item: id, file: f.name, len: secs(f.length),
       title: tidy(f.title || f.name.replace(/^\d+[\s._-]*/, ""), by),
-      artist: by, album: home && f.album || album, solo: by === pick(m.creator),
+      artist: by, album: home && f.album || album, genre: kind, solo: by === pick(m.creator),
       license: licName(lic), licenseUrl: lic, ...(own && { own }), ...((home || own) && { home, genres })
     };
   });
@@ -1468,7 +1473,7 @@ function show(t) {
   shown = t; $("share").disabled = $("copy").disabled = false; $("from").hidden = true;
   if (menuFrom === $("share") || menuFrom === $("copy")) $("smenu").hidePopover();   // meni iz plejera važi za prethodnu pesmu
   $("title").textContent = t.title; $("title").className = t.title.length > 26 ? "long" : "";
-  $("artist").textContent = t.artist;
+  $("artist").textContent = t.artist; $("songGenre").textContent = genreOf(t);
   [$("fav"), $("mFav")].forEach(b => { b.dataset.fav = songId(t); b.setAttribute("aria-label", `Favorit: ${t.title}`); markFav(b); });
   [$("ban"), $("mBan")].forEach(b => { b.dataset.ban = songId(t); b.setAttribute("aria-label", `Dislajk: ${t.title}`); markBan(b); });
   $("rate").hidden = false;
@@ -1502,7 +1507,7 @@ let queueRows = "";
 function drawQueue() {
   const was = queueRows, list = $("queue");
   queueRows = queue.slice(0, 6).map(t =>
-    `<li><button type="button" data-next="${esc(songId(t))}" aria-label="Pusti pesmu ${esc(t.title)}, ${esc(t.artist)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY}"/></svg><span><span class="t">${esc(t.title)}</span> <span class="a">${esc(t.artist)}</span></span><span class="d"><time>${fmt(t.len)}</time>${esc(t.license)}</span></button></li>`
+    `<li><button type="button" data-next="${esc(songId(t))}" aria-label="Pusti pesmu ${esc([t.title, t.artist, genreOf(t)].filter(Boolean).join(", "))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY}"/></svg><span><span class="t">${esc(t.title)}</span> <span class="a">${esc(t.artist)}${genreOf(t) && ` · <span class="kind">${esc(genreOf(t))}</span>`}</span></span><span class="d"><time>${fmt(t.len)}</time>${esc(t.license)}</span></button></li>`
   ).join("");
   if (was && queueRows.startsWith(was)) { list.insertAdjacentHTML("beforeend", queueRows.slice(was.length)); return; }
   // Kad se redovi pomere, fokus ostaje na istoj pesmi, a ako je ona otišla u plejer, na redu koji je došao na njeno mesto
@@ -1524,6 +1529,8 @@ try { log = JSON.parse(localStorage.getItem("spotifujCuo") || "[]").filter(t => 
 const saveLog = () => { try { localStorage.setItem("spotifujCuo", JSON.stringify(log)); } catch (e) {} };
 const songId = t => t.item + "/" + t.file;
 const same = (a, b) => a.item === b.item && a.file === b.file;
+// Pesme sačuvane pre nego što je žanr uveden nemaju ga: na spisku slušanih se dopuni (learn), a ostali ga uzimaju odatle
+const genreOf = t => t.genre ?? log.find(x => same(x, t))?.genre ?? "";
 function remember(t) {
   if (log.includes(t)) return;   // puštena je sa spiska: ostaje na svom mestu, da se redovi ne pomere pod prstom
   log = [t, ...log.filter(x => !same(x, t))].slice(0, LOG_MAX);
@@ -1552,7 +1559,7 @@ const listed = id => [...log, ...favs, ...bans].find(t => songId(t) === id);
 function songsFrom(list) {
   if (!Array.isArray(list)) throw new Error("nije spisak pesama");
   const good = list.filter(t => ["item", "file", "title", "artist", "album", "license", "licenseUrl"].every(k => typeof t?.[k] === "string") && /^[\w.-]+$/.test(t.item) && t.file && t.title && t.artist && t.len > 0)
-    .map(({ item, file, title, artist, album, len, license, licenseUrl, solo, own }) => ({ item, file, title, artist, album, len: +len, license, licenseUrl, solo: !!solo, ...(own && { own: true }) }));
+    .map(({ item, file, title, artist, album, genre, len, license, licenseUrl, solo, own }) => ({ item, file, title, artist, album, len: +len, license, licenseUrl, solo: !!solo, ...(typeof genre === "string" && { genre }), ...(own && { own: true }) }));
   return good.filter((t, i) => stays(t) && good.findIndex(x => same(x, t)) === i);
 }
 const readSongs = (store, name) => { const json = localStorage.getItem(store); return json ? songsFrom(JSON.parse(json)?.[name]) : []; };
@@ -1685,17 +1692,17 @@ $("favFile").addEventListener("change", async e => {
 addEventListener("storage", e => { if (e.key === FAV_KEY || e.key === BAN_KEY) { loadFavs(); drawFavs(); if (e.key === BAN_KEY) applyBans(); } });
 loadFavs();
 
-// Red o autoru: žanr, godine i broj izdanja. Traži se jednom, tek kad autor dođe na ekran, i to jedan po jedan, da ne uspori muziku.
+// Red o autoru: godine i broj izdanja, a usput i žanr pesama koje ga nemaju. Traži se jednom, tek kad autor dođe na ekran, i to jedan po jedan, da ne uspori muziku.
 // Opis i izdavač stižu tek na klik. Sve to pišu sami autori i izdavači: što fali, ne prikazuje se.
 const RARE = 150;                   // manje preuzimanja ima otprilike svako deseto Netlabels izdanje
 const ABOUT_ROWS = 100, ABOUT_DAYS = 30;
 const fromLabel = t => !t.item.startsWith("jamendo-");   // Jamendo nema opise ni izdavača, a preuzimanja sa Archive.org tu ne znače ništa
-let about = Object.create(null);                     // autor: { t vreme, g žanr, y godine, n broj izdanja, plus ima ih još, d preuzimanja po izdanju }
+let about = Object.create(null);                     // autor: { t vreme, y godine, n broj izdanja, plus ima ih još, d preuzimanja po izdanju }
 try { Object.assign(about, JSON.parse(localStorage.getItem("spotifujAutori"))); } catch (e) {}
 const releases = new Map();         // opisi izdanja, dok je stranica otvorena
 const opened = new Set();           // autori kod kojih je otvoreno „više“
 const songsOf = k => log.filter(t => who(t) === k);
-const known = k => about[k] && Date.now() - about[k].t < ABOUT_DAYS * 864e5 && songsOf(k).every(t => t.item in about[k].d);
+const known = k => about[k] && Date.now() - about[k].t < ABOUT_DAYS * 864e5 && songsOf(k).every(t => t.item in about[k].d && "genre" in t);
 function saveAbout() {
   const mine = new Set(log.map(who));
   try { localStorage.setItem("spotifujAutori", JSON.stringify(Object.fromEntries(Object.entries(about).filter(([k]) => mine.has(k))))); } catch (e) {}
@@ -1707,10 +1714,12 @@ async function search(q, fields, rows, sort = "downloads asc") {   // retka izda
   return { total: response.numFound, docs: response.docs };
 }
 
-function genresOf(subject) {
+// Žanr koji se ispisuje uz pesmu, najviše dva imena. „first“ je izabrani žanr: ako ga izdanje ima, ide prvi.
+const AI_NAME = GENRES.find(g => g.id === "ai").name;
+function genresOf(subject, first) {
   const tags = tagsOf(subject);
-  const hit = GENRES.filter(g => g.q && !["sveze", "ai"].includes(g.id) && inGenre(tags, g));
-  const own = hit.filter(g => g.id !== "elektronika");      // „Elektronika“ samo kad nema ničeg određenijeg
+  const hit = GENRES.filter(g => g.q && !["sveze", "ai"].includes(g.id) && inGenre(tags, g)).sort((a, b) => (b === first) - (a === first));
+  const own = hit.filter(g => g.id !== "elektronika" || g === first);      // „Elektronika“ samo kad nema ničeg određenijeg
   const [a, b] = (own.length ? own : hit).map(g => g.name);
   const two = b && `${a}, ${b.charAt(0).toLowerCase()}${b.slice(1)}`;
   return (two && two.length <= 24 ? two : a) || "";         // ceo red treba da stane i na telefon
@@ -1730,11 +1739,11 @@ async function learn(k) {
   const years = (his.length ? his : heard).map(x => +x.year).filter(y => y > 1900 && y <= new Date().getFullYear());
   about[k] = {
     t: Date.now(), n: his.length, plus: total > docs.length,
-    g: songs[0].artist in AI ? "AI ’zika" : [...heard, ...his].map(x => genresOf(x.subject)).find(Boolean) || "",
     y: years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join("–") : "",
     d: Object.fromEntries(items.map(i => [i, heard.find(x => x.identifier === i)?.downloads || 0]))
   };
-  saveAbout();
+  songs.forEach(t => { t.genre ??= t.artist in AI ? AI_NAME : genresOf(heard.find(x => x.identifier === t.item)?.subject); });
+  saveAbout(); saveLog();
 }
 
 // Opis je tuđi HTML: od njega ostaje samo običan tekst, najviše rečenica-dve
@@ -1764,7 +1773,7 @@ function story(t, several) {
 function bio(k) {
   const songs = songsOf(k), a = about[k], t = songs.find(fromLabel), on = opened.has(k);
   const all = a?.n && (a.plus ? `${a.n > 10 ? Math.floor(a.n / 10) * 10 : a.n}+ izdanja` : count(a.n, "izdanje", "izdanja", "izdanja"));
-  const bits = a ? [esc(a.g), a.y, all && (a.n > 1 ? `<a href="${esc(authorPage({ ...songs[0], solo: true }))}" target="_blank" rel="noopener">${all}</a>` : all)] : [];
+  const bits = a ? [a.y, all && (a.n > 1 ? `<a href="${esc(authorPage({ ...songs[0], solo: true }))}" target="_blank" rel="noopener">${all}</a>` : all)] : [];
   if (t) bits.push(`<button type="button" data-more="${esc(k)}" aria-expanded="${on}">${on ? "manje" : "više"}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>`);
   return `<p class="bio">${bits.filter(Boolean).map(b => `<span>${b}</span>`).join(" · ")}</p>` +
     (t && on ? `<div class="story" role="status">${story(t, new Set(songs.map(s => s.item)).size > 1)}</div>` : "");
@@ -1785,6 +1794,8 @@ function drawAbout(k) {
     li.querySelector(".rare")?.remove();
     if (t) li.querySelector(".cover").insertAdjacentHTML("beforeend", rare(t));
   });
+  // Dopunjen žanr upiši i u favorite i dislajkove, bez ponovnog crtanja redova
+  $("izvodjaci").querySelectorAll(".song").forEach(li => { li.querySelector("[data-kind]").innerHTML = kindOf(listed(li.querySelector("[data-play]").dataset.play)); });
 }
 let asking = Promise.resolve();
 const asked = new Set();
@@ -1836,12 +1847,13 @@ $("izvodjaci").addEventListener("click", e => {
   opening = null; playNow(t);
 });
 
+const kindOf = t => genreOf(t) && `<span class="kind">${esc(genreOf(t))}</span> · `;
 // Pesma sa dislajkom umesto srca ima palac, kojim se dislajk skida
 function songRow(t, mark = "", by = "") {
   const rate = isBanned(t) ? `<button type="button" class="fav" data-ban="${esc(songId(t))}" aria-pressed="true" aria-label="Dislajk: ${esc(t.title)}">${THUMB}</button>`
     : `<button type="button" class="fav" data-fav="${esc(songId(t))}" aria-pressed="${isFav(t)}" aria-label="Favorit: ${esc(t.title)}">${HEART}</button>`;
   return `<li class="song"><div class="cover"><img src="https://archive.org/services/img/${encodeURIComponent(t.item)}" alt="" width="60" height="60" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span>${mark}</div>
-    <div><p class="t"><button type="button" data-play="${esc(songId(t))}">${esc(t.title)}</button></p><p class="from">${by}<a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
+    <div><p class="t"><button type="button" data-play="${esc(songId(t))}">${esc(t.title)}</button></p><p class="from">${by}<span data-kind>${kindOf(t)}</span><a href="${page(t)}" target="_blank" rel="noopener">${esc(t.album)}</a> · <a href="${esc(safeUrl(t.licenseUrl))}" target="_blank" rel="noopener">${esc(t.license)}</a></p></div>
     <div class="do">${rate}<button type="button" data-song="${esc(songId(t))}" aria-label="Podeli pesmu ${esc(t.title)}" aria-haspopup="dialog">${SHARE_ICON}</button></div></li>`;
 }
 function drawArtists() {

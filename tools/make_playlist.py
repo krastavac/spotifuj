@@ -1,14 +1,14 @@
 # Generates playlist.js from a hand-checked track list (Internet Archive, CC BY-SA).
 import json, random
 A = {
- "badpanda023": ("Psykbryt / Vilse (Bad Panda)", "https://creativecommons.org/licenses/by-sa/3.0/"),
- "MNF033_AFM--Sometimes_EP": ("Sometimes EP", "https://creativecommons.org/licenses/by-sa/4.0/"),
- "dmitriy-samoylenko-life-we-dance": ("The Life We Dance", "https://creativecommons.org/licenses/by-sa/3.0/"),
- "RAR005_Derek_Scott_Tomorrow_EP": ("Tomorrow EP", "https://creativecommons.org/licenses/by-sa/2.5/"),
- "alma-sententia": ("Sententia", "https://creativecommons.org/licenses/by-sa/3.0/"),
- "ConcordantOpposition": ("Concordant Opposition", "https://creativecommons.org/licenses/by-sa/3.0/"),
- "EastCoastCoalition": ("East Coast Coalition", "https://creativecommons.org/licenses/by-sa/3.0/"),
- "GoodCopBadCop-robotbody": ("Who Are You Who Slips Into My Robot Body?", "https://creativecommons.org/licenses/by-sa/1.0/"),
+ "badpanda023": ("Psykbryt / Vilse (Bad Panda)", "https://creativecommons.org/licenses/by-sa/3.0/", ""),
+ "MNF033_AFM--Sometimes_EP": ("Sometimes EP", "https://creativecommons.org/licenses/by-sa/4.0/", "Eksperimentalno, tehno"),
+ "dmitriy-samoylenko-life-we-dance": ("The Life We Dance", "https://creativecommons.org/licenses/by-sa/3.0/", "Ambijent, džez"),
+ "RAR005_Derek_Scott_Tomorrow_EP": ("Tomorrow EP", "https://creativecommons.org/licenses/by-sa/2.5/", "Tehno, haus i dens"),
+ "alma-sententia": ("Sententia", "https://creativecommons.org/licenses/by-sa/3.0/", "Ambijent, lo-fi i čilaut"),
+ "ConcordantOpposition": ("Concordant Opposition", "https://creativecommons.org/licenses/by-sa/3.0/", "Rok i indi"),
+ "EastCoastCoalition": ("East Coast Coalition", "https://creativecommons.org/licenses/by-sa/3.0/", ""),
+ "GoodCopBadCop-robotbody": ("Who Are You Who Slips Into My Robot Body?", "https://creativecommons.org/licenses/by-sa/1.0/", "Eksperimentalno"),
 }
 T = """badpanda023|Ep1-Slutet-Tuner.mp3|Tuner|Slutet|282.73
 badpanda023|Ep3-Slutet-Vilse.mp3|Vilse|Slutet|392.88
@@ -56,14 +56,14 @@ GoodCopBadCop-robotbody|10-trois_gymnopedies_cynoceph.mp3|Trois Gymnopédies Cyn
 GoodCopBadCop-robotbody|14-who_are_you_who_slips_into.mp3|Who Are You Who Slips Into My Robot Body?|Good Cop Bad Cop|387.84"""
 rows=[]
 for l in T.splitlines():
-    i,f,t,a,d=l.split("|"); al,lic=A[i]
-    rows.append(dict(item=i,file=f,title=t,artist=a,album=al,len=float(d),license="CC BY-SA",licenseUrl=lic))
+    i,f,t,a,d=l.split("|"); al,lic,g=A[i]
+    rows.append(dict(item=i,file=f,title=t,artist=a,album=al,genre=g,len=float(d),license="CC BY-SA",licenseUrl=lic))
 # Spread artists apart: deterministic shuffle, then avoid same artist back-to-back.
 random.seed(7); random.shuffle(rows)
 out=[]
 while rows:
     k=next((j for j,r in enumerate(rows) if not out or r["artist"]!=out[-1]["artist"]),0)
     out.append(rows.pop(k))
-js = "// Plejlista radija. Da dodate pesmu, dodajte jedan red u ovaj niz.\n// item = Internet Archive identifikator, file = ime mp3 fajla, len = trajanje u sekundama.\nwindow.TRACKS = [\n" + ",\n".join("  "+json.dumps(r,ensure_ascii=False) for r in out) + "\n];\n"
+js = "// Plejlista radija. Da dodate pesmu, dodajte jedan red u ovaj niz.\n// item = Internet Archive identifikator, file = ime mp3 fajla, len = trajanje u sekundama, genre = žanr koji se ispisuje pored pesme.\nwindow.TRACKS = [\n" + ",\n".join("  "+json.dumps(r,ensure_ascii=False) for r in out) + "\n];\n"
 open("/home/claude/spotifuj/playlist.js","w").write(js)
 print(len(out), "pesama,", round(sum(r["len"] for r in out)/3600,2), "sati")
