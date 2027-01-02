@@ -1906,65 +1906,160 @@ $("izvodjaci").addEventListener("click", e => {
 
 // Učitavanje pesme. Kad se <audio> prepusti adresa sa Internet Archive-a, u Chrome-u ume da ostane na 0:00 iako podaci stižu,
 // zato sajt sam preuzima mp3 i predaje ga plejeru deo po deo (MediaSource). Gde to ne može, plejer dobija običnu adresu.
-const AHEAD = 180, BEHIND = 10;   // koliko sekundi pesme se čuva unapred i unazad
+// Preuzima se cela pesma koja svira, a čim ona stigne, i sledeća: kratak prekid veze se tako ne čuje, a pesme idu bez pauze.
+const AHEAD = 180, BEHIND = 10;      // koliko sekundi pesme plejer drži unapred i unazad
+const START = 160e3, REFILL = 400e3; // koliko bajtova čeka na početku pesme i kad zaliha presuši: bolje jedna pauza nego seckanje
+const MAX_TAPE = 30e6;               // najviše bajtova koje preuzimanje drži u memoriji
+const READ_SECONDS = 12;             // veza koja toliko ćuti se prekida i otvara ponovo
 const canStream = !!window.MediaSource?.isTypeSupported("audio/mpeg");
-let stream = null;                // preuzimanje pesme koja svira
+let stream = null;                   // pesma koja svira, ako je sajt sam preuzima
+let ahead = null;                    // preuzimanje sledeće pesme
+let blobUrl = "", resumeAt = 0;
+const rest = s => new Promise(r => {
+  const done = () => { clearTimeout(timer); removeEventListener("online", done); r(); };
+  const timer = setTimeout(done, s * 1000);
+  addEventListener("online", done);
+});
+
+// Preuzima pesmu u memoriju. Posle prekida veze nastavlja od bajta do kog se stiglo i ne odustaje dok ga neko ne zaustavi.
+function record(t) {
+  const all = new AbortController();
+  let wake = () => {};
+  const tape = {
+    id: songId(t), parts: [], size: 0, fails: 0, done: false, error: null, at: Date.now(),
+    stop: () => all.abort(),
+    more: () => new Promise(r => { const timer = setTimeout(r, 1000); wake = () => { clearTimeout(timer); r(); }; }),
+    take() {          // spojeni delovi, najviše oko pola megabajta odjednom
+      const list = [];
+      let n = 0;
+      while (tape.parts.length && n < 5e5) { list.push(tape.parts.shift()); n += list[list.length - 1].length; }
+      const out = new Uint8Array(n);
+      let i = 0;
+      list.forEach(p => { out.set(p, i); i += p.length; });
+      tape.size -= n;
+      return out;
+    },
+  };
+  (async () => {
+    let got = 0;
+    while (!tape.done && !tape.error && !all.signal.aborted) {
+      const ctl = new AbortController(), stop = () => ctl.abort();
+      all.signal.addEventListener("abort", stop);
+      const timed = async p => { const timer = setTimeout(stop, READ_SECONDS * 1000); try { return await p; } finally { clearTimeout(timer); } };
+      try {
+        const r = await timed(fetch(dl(t), { signal: ctl.signal, headers: got ? { Range: `bytes=${got}-` } : {} }));
+        if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) tape.error = new Error("mp3 " + r.status);
+        // Bez MediaSource-a treba cela pesma odjednom, pa se predugačka ne preuzima uzalud
+        else if (!canStream && +r.headers.get("Content-Length") > MAX_TAPE) tape.error = new Error("predugačka");
+        if (tape.error || r.status !== (got ? 206 : 200)) throw tape.error || new Error("mp3 " + r.status);
+        const body = r.body.getReader();
+        for (;;) {
+          while (canStream && tape.size > MAX_TAPE && !all.signal.aborted) await rest(1);
+          const { done, value } = await timed(body.read());
+          if (done) break;
+          tape.parts.push(value); tape.size += value.length; got += value.length;
+          tape.fails = 0; tape.at = Date.now();
+          wake();
+        }
+        tape.done = true;
+      } catch (e) {
+        if (all.signal.aborted) break;
+        ctl.abort(); tape.fails++;
+        if (!got && tape.fails > 2 && navigator.onLine) tape.error = tape.error || e;
+        if (!tape.error) await rest(Math.min(tape.fails, 5));
+      } finally { all.signal.removeEventListener("abort", stop); }
+    }
+    wake();
+  })();
+  return tape;
+}
+// Kad je pesma koja svira cela tu, počni sledeću. Ako se red u međuvremenu promenio, preuzimanje prelazi na novu pesmu.
+function prefetch() {
+  const t = shared || queue[0];
+  if (ahead && ahead.id !== (t && songId(t))) { ahead.stop(); ahead = null; }
+  if (ahead || !t || !playing || !cur) return;
+  const b = audio.buffered, left = b.length ? b.end(b.length - 1) - audio.currentTime : 0;
+  const safe = stream ? stream.done || stream.size > MAX_TAPE : left > 30 || (left > 0 && b.end(b.length - 1) > audio.duration - 1);
+  if (safe) ahead = record(t);
+}
+function unload() {
+  stream?.stop(); stream = null; resumeAt = 0;
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ""; }
+}
 function load(t) {
-  stream?.abort(); stream = null;
-  if (!canStream) { audio.src = dl(t); return; }
-  const ctl = stream = new AbortController(), ms = new MediaSource(), url = URL.createObjectURL(ms);
-  ms.addEventListener("sourceopen", () => { URL.revokeObjectURL(url); feed(t, ms, ctl); }, { once: true });
+  unload();
+  let tape = ahead; ahead = null;
+  if (tape && (tape.id !== songId(t) || tape.error || (!canStream && !tape.done))) { tape.stop(); tape = null; }
+  if (!canStream) {
+    if (tape) { stream = tape; blobUrl = URL.createObjectURL(new Blob(tape.parts, { type: "audio/mpeg" })); }
+    audio.src = blobUrl || dl(t);
+    return;
+  }
+  stream = tape = tape || record(t);
+  const ms = new MediaSource(), url = URL.createObjectURL(ms);
+  ms.addEventListener("sourceopen", () => { URL.revokeObjectURL(url); if (stream === tape) feed(t, ms, tape); }, { once: true });
   audio.src = url;
 }
-function loadPlain() {
-  stream?.abort(); stream = null;
-  audio.src = dl(cur); lastPos = 0;
+// Obična adresa, od mesta na kom je pesma stala
+function loadPlain(at = 0) {
+  unload();
+  audio.src = dl(cur); lastPos = resumeAt = at;
   if (playing) audio.play().catch(() => {});
 }
-async function feed(t, ms, ctl) {
-  const { signal } = ctl;
-  const pause = s => new Promise(r => setTimeout(r, s * 1000));
-  let got = 0, fails = 0;
+audio.addEventListener("loadedmetadata", () => { if (resumeAt) { audio.currentTime = resumeAt; resumeAt = 0; } });
+async function feed(t, ms, tape) {
+  const live = () => stream === tape && ms.readyState === "open";
   try {
     const sb = ms.addSourceBuffer("audio/mpeg");
     const run = f => new Promise((ok, no) => { sb.onupdateend = ok; sb.onerror = no; f(); });
+    const left = () => sb.buffered.length ? sb.buffered.end(sb.buffered.length - 1) - audio.currentTime : 0;
     if (t.len) ms.duration = t.len;
-    for (;;) {
-      try {
-        // Posle prekida veze nastavi od bajta do kog se stiglo
-        const r = await fetch(dl(t), { signal, headers: got ? { Range: `bytes=${got}-` } : {} });
-        if (r.status !== (got ? 206 : 200)) throw new Error("mp3 " + r.status);
-        const body = r.body.getReader();
-        for (;;) {
-          const { done, value } = await body.read();
-          if (done) break;
-          await run(() => sb.appendBuffer(value));
-          got += value.length; fails = 0;
-          while (!signal.aborted && sb.buffered.length && sb.buffered.end(sb.buffered.length - 1) - audio.currentTime > AHEAD) await pause(1);
-          if (signal.aborted) return;
-          if (sb.buffered.length && audio.currentTime - sb.buffered.start(0) > BEHIND * 3) await run(() => sb.remove(0, audio.currentTime - BEHIND));
-        }
-        break;
-      } catch (e) {
-        if (signal.aborted) return;
-        if (!got || ms.readyState !== "open" || ++fails > 5) throw e;
-        await pause(fails);
+    let need = START, started = false, fails = 0;
+    while (live()) {
+      if (started && !need && left() < .3) { need = REFILL; fails = tape.fails; }
+      if (need && tape.error) throw tape.error;
+      if (need && !tape.done && tape.size < need) {
+        if (started && navigator.onLine && tape.fails > fails + 3) throw new Error("preuzimanje ne može da se nastavi");
+        await tape.more();
+        continue;
+      }
+      if (!tape.parts.length && tape.done) break;
+      if (!tape.parts.length || left() > AHEAD) { await tape.more(); continue; }
+      need = 0; started = true;
+      const chunk = tape.take();
+      for (;;) {
+        if (sb.buffered.length && audio.currentTime - sb.buffered.start(0) > BEHIND * 3) await run(() => sb.remove(0, audio.currentTime - BEHIND));
+        if (!live()) return;
+        try { await run(() => sb.appendBuffer(chunk)); break; }
+        catch (e) { if (e.name !== "QuotaExceededError") throw e; await rest(2); }   // plejer je pun: sačekaj da odsvira deo
+        if (!live()) return;
       }
     }
-    if (!signal.aborted && ms.readyState === "open") ms.endOfStream();
+    if (live()) ms.endOfStream();
   } catch (e) {
-    if (stream === ctl) loadPlain();
+    if (stream === tape) loadPlain(lastPos);
   }
 }
 
+// Radio ne odustaje sam: kad ništa ne može da se učita, pokušava ponovo na RETRY_SECONDS i čim se internet vrati
+const RETRY_SECONDS = 15, NO_MUSIC = "Muzika trenutno ne može da se učita. Nastavljam čim veza proradi.";
 let failStreak = 0, turn = 0;
+function later(f, seconds, msg) {
+  const my = turn;
+  if (msg) $("msg").textContent = msg;
+  rest(seconds).then(() => { if (playing && my === turn) f(); });
+}
 async function next() {
   const my = ++turn;       // dok ovaj poziv čeka, noviji može da pusti drugu pesmu
   if (opening) await opening;
   if (my !== turn) return;
   if (!shared && !queue.length) { $("msg").textContent = "Biram muziku…"; await fill(); }
   if (my !== turn) return;
-  if (!shared && !queue.length) { playing = false; setUI(); $("msg").textContent = genre.id === "domacica" && ours.songs.some(isBanned) ? "Ovde više nema pesama bez dislajka. Izaberi drugi žanr." : "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
+  if (!shared && !queue.length) {
+    if (genre.id === "domacica" && ours.songs.some(isBanned)) { playing = false; setUI(); $("msg").textContent = "Ovde više nema pesama bez dislajka. Izaberi drugi žanr."; }
+    else later(next, RETRY_SECONDS, NO_MUSIC);
+    return;
+  }
   const sent = shared, picked = log.includes(sent) || queue.includes(sent);   // sa spiska ili sa trake, a ne iz tuđeg linka
   cur = sent || queue.shift(); shared = null; dropRef();
   if (sent) [queue, held] = [queue, held].map(l => l.filter(t => key(t) !== key(sent)));   // da ne svira ponovo iz plejliste
@@ -1972,36 +2067,39 @@ async function next() {
   if (sent && !["domacica", "ai", "sveze"].includes(genre.id)) { held = [...queue, ...held]; queue = []; }
   enqueue([]); show(cur); drawQueue(); fill();
   if (sent) $("from").hidden = picked;
-  markSong(); load(cur); waited = 0; lastPos = 0;
+  markSong(); load(cur); waited = 0; lastPos = 0; troubleAt = 0;
   $("msg").textContent = "Učitavam pesmu…";
   try { await audio.play(); $("msg").textContent = ""; failStreak = 0; }
   catch (e) { if (e.name === "NotAllowedError") { playing = false; setUI(); $("msg").textContent = ""; } }  // pregledač traži klik
 }
 
-// Pesma koja STALL_SECONDS ne mrdne se preskače. Posle MAX_SKIPS preskočenih zaredom spora je veza, a ne pesma:
-// sledeća dobija PATIENT_SECONDS da se učita, a ako ni to ne pomogne, radio staje umesto da preskače u nedogled.
+// Pesma koja STALL_SECONDS ne mrdne se preskače. Ako je već svirala ili podaci ipak stižu, dobija PATIENT_SECONDS,
+// a isto toliko i svaka posle MAX_SKIPS preskočenih zaredom, jer je tada spora veza, a ne pesma. Bez interneta se samo čeka.
 const STALL_SECONDS = 10, MAX_SKIPS = 3, PATIENT_SECONDS = 45;
-let waited = 0, lastPos = 0, stalls = 0, lastTick = Date.now();
+let waited = 0, lastPos = 0, stalls = 0, lastTick = Date.now(), lastFill = 0;
+let troubleAt = 0;       // otkad pesma koja je već svirala javlja grešku
 setInterval(() => {
   const gap = Math.min(5, (Date.now() - lastTick) / 1000);  // posle spavanja računara ne računaj celu pauzu kao zastoj
   lastTick = Date.now();
+  prefetch();
+  // Ako je veza pukla dok se red punio, dopuni ga pre nego što zatreba
+  if (playing && cur && queue.length < 3 && navigator.onLine && lastTick - lastFill > 30000) { lastFill = lastTick; fill(); }
   if (!playing || !cur || audio.paused || audio.ended || audio.error) { waited = 0; return; }
-  if (audio.currentTime !== lastPos) {
+  if (!resumeAt && Math.abs(audio.currentTime - lastPos) > .05) {
     lastPos = audio.currentTime;
     if (waited >= 3) $("msg").textContent = "";
-    waited = 0;
+    waited = troubleAt = 0;
     if (lastPos > STALL_SECONDS) stalls = 0;
     return;
   }
+  if (!navigator.onLine) { waited = 0; $("msg").textContent = "Nema interneta. Nastavljam čim se veza vrati."; return; }
   waited += gap;
-  const patient = stalls >= MAX_SKIPS;
+  const arriving = stream && lastTick - stream.at < STALL_SECONDS * 1000;
+  const patient = stalls >= MAX_SKIPS || (!stream?.done && (lastPos > 1 || arriving));
   if (waited >= 3) $("msg").textContent = patient ? "Veza sa arhivom je spora, čekam da se pesma učita…" : "Učitavam pesmu…";
+  if (!stream && lastPos > 1 && waited >= STALL_SECONDS && !troubleAt) { troubleAt = lastTick; return loadPlain(lastPos); }
   if (waited < (patient ? PATIENT_SECONDS : STALL_SECONDS)) return;
-  waited = 0;
-  if (patient) {
-    stalls = 0; playing = false; audio.pause(); setUI();
-    $("msg").textContent = "Veza sa arhivom je trenutno prespora. Pritisni „Pusti radio“ da probaš ponovo.";
-  } else { stalls++; next(); }
+  waited = 0; stalls++; next();
 }, 1000);
 
 // Mali plejer pri dnu: vidi se kad je pesma izabrana, a oči kasete nisu na ekranu (i na drugim stranicama)
@@ -2023,7 +2121,8 @@ const allowSound = () => { if (!cur) audio.load(); };
 const toggle = () => {
   playing = !playing; setUI();
   if (!playing) return audio.pause();
-  if (cur && audio.src) audio.play().catch(() => {});
+  if (cur && audio.error) loadPlain(lastPos);
+  else if (cur && audio.src && !audio.ended) audio.play().catch(() => {});
   else { allowSound(); $("msg").textContent = "Biram muziku…"; next(); }
 };
 const skip = () => { allowSound(); opening = shared = null; playing = true; setUI(); next(); };
@@ -2264,12 +2363,15 @@ audio.addEventListener("playing", () => { $("msg").textContent = ""; failStreak 
 audio.addEventListener("ended", () => { if (playing) next(); });
 audio.addEventListener("error", () => {
   if (!playing || !cur) return;
-  if (stream) return loadPlain();
-  if (++failStreak > 8) { playing = false; setUI(); $("msg").textContent = "Muzika trenutno ne može da se učita. Proveri internet vezu."; return; }
-  $("msg").textContent = "Ova pesma ne može da se učita, prelazim na sledeću.";
-  setTimeout(next, 500);
+  if (stream) return loadPlain(lastPos);
+  // Pesmu koja je već svirala nastavi od istog mesta, a bez interneta ne troši red na preskakanje
+  if (lastPos > 1) troubleAt = troubleAt || Date.now();
+  if (!navigator.onLine || (lastPos > 1 && Date.now() - troubleAt < PATIENT_SECONDS * 1000)) return later(() => loadPlain(lastPos), 3, "Veza je pukla, nastavljam čim se vrati…");
+  if (++failStreak > MAX_SKIPS) return later(next, RETRY_SECONDS, NO_MUSIC);
+  later(next, .5, "Ova pesma ne može da se učita, prelazim na sledeću.");
 });
 audio.addEventListener("timeupdate", () => {
+  if (resumeAt) return;
   const len = audio.duration || cur?.len || 1;
   $("tNow").textContent = fmt(audio.currentTime);
   if (audio.duration) $("tLen").textContent = fmt(audio.duration);
