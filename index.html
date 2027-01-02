@@ -1978,8 +1978,10 @@ function prefetch() {
   const t = shared || queue[0];
   if (ahead && ahead.id !== (t && songId(t))) { ahead.stop(); ahead = null; }
   if (ahead || !t || !playing || !cur) return;
-  const b = audio.buffered, left = b.length ? b.end(b.length - 1) - audio.currentTime : 0;
-  const safe = stream ? stream.done || stream.size > MAX_TAPE : left > 30 || (left > 0 && b.end(b.length - 1) > audio.duration - 1);
+  // Gleda se samo deo koji upravo svira: Safari ume unapred da uzme i sam kraj fajla, a sredina još nije stigla
+  const b = audio.buffered, now = audio.currentTime;
+  const end = Math.max(0, ...Array.from(b, (_, i) => b.start(i) <= now + .5 ? b.end(i) : 0));
+  const safe = stream ? stream.done || stream.size > MAX_TAPE : end > now + 30 || (end > now && end > audio.duration - 1);
   if (safe) ahead = record(t);
 }
 function unload() {
